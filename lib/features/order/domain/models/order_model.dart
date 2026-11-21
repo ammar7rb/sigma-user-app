@@ -89,6 +89,10 @@ class Orders {
   String? commerceFlowStatus;
   Map<String, dynamic>? refundSummary;
   Map<String, dynamic>? purchaseEligibility;
+  /// Every vendor part of this checkout; the app shows them as one order.
+  List<int> groupOrderIds = [];
+  int shipmentCount = 1;
+  String? customerCancelRequestStatus;
 
   Orders(
       {this.id,
@@ -161,6 +165,12 @@ class Orders {
     orderStatus = json['order_status'];
     customerFulfillmentStatus = json['customer_fulfillment_status'];
     purchaseEligibility = json['purchase_eligibility'] is Map ? Map<String, dynamic>.from(json['purchase_eligibility']) : null;
+    groupOrderIds = (json['group_order_ids'] is List ? json['group_order_ids'] as List : [])
+        .map((e) => int.tryParse(e.toString()))
+        .whereType<int>()
+        .toList();
+    shipmentCount = int.tryParse('${json['shipment_count'] ?? 1}') ?? 1;
+    customerCancelRequestStatus = json['customer_cancel_request_status']?.toString();
     customerPendingReasons = (json['customer_pending_reasons'] is List
             ? json['customer_pending_reasons'] as List
             : [])
