@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -170,7 +171,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
               : widget.inputType == TextInputType.visiblePassword ? [AutofillHints.password] : null,
           obscureText: widget.isPassword ? _obscureText : false,
           inputFormatters: widget.inputFormatters ?? (widget.inputType == TextInputType.phone
-              ? <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly]
+              ? EgyptPhoneHelper.inputFormatters
               : widget.isAmount ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))] : null),
           decoration: InputDecoration(
             isDense: widget.isDense,

@@ -96,17 +96,24 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                 CustomTextFieldWidget(
                   hintText: getTranslated('email', context),
                   prefixIcon: Images.email,
-                  required: true,
+                  required: false,
                   labelText: getTranslated('email', context),
                   controller: emailController,
-                  validator: (value) => ValidateCheck.validateEmail(value),
+                  // A phone number OR an email is enough to reach the customer.
+                  validator: (value) {
+                    final email = (value ?? '').trim();
+                    if (email.isEmpty) {
+                      return phoneController.text.trim().isEmpty ? 'أدخل رقم الموبايل أو البريد الإلكتروني' : null;
+                    }
+                    return ValidateCheck.validateEmail(email);
+                  },
                 ),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 CustomTextFieldWidget(
                   hintText: getTranslated('enter_mobile_number', context),
                   labelText: getTranslated('enter_mobile_number', context),
                   controller: phoneController,
-                  required: true,
+                  required: false,
                   showCodePicker: false,
                   countryDialCode: '+20',
                   isAmount: true,
@@ -114,7 +121,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   inputType: TextInputType.phone,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return getTranslated('phone_is_required', context);
+                      return emailController.text.trim().isEmpty ? 'أدخل رقم الموبايل أو البريد الإلكتروني' : null;
                     }
                     return EgyptPhoneHelper.isValidLocal(value)
                         ? null
@@ -192,8 +199,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
               if (contactFormKey.currentState?.validate() ?? false) {
                 String name = fullNameController.text.trim();
                 String email = emailController.text.trim();
-                String phone =
-                    EgyptPhoneHelper.toInternational(phoneController.text);
+                String phone = phoneController.text.trim().isEmpty
+                    ? ''
+                    : EgyptPhoneHelper.toInternational(phoneController.text);
                 String subject = subjectController.text.trim();
                 String message = messageController.text.trim();
 

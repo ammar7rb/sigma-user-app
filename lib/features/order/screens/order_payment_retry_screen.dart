@@ -100,7 +100,7 @@ class _OrderPaymentRetryScreenState extends State<OrderPaymentRetryScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                     controller: senderPhone,
-                    keyboardType: TextInputType.phone,
+                    keyboardType: TextInputType.phone, inputFormatters: EgyptPhoneHelper.inputFormatters,
                     textDirection: TextDirection.ltr,
                     decoration: const InputDecoration(
                         labelText: 'الرقم الذي حولت منه',
@@ -114,11 +114,8 @@ class _OrderPaymentRetryScreenState extends State<OrderPaymentRetryScreen> {
                     controller: senderName,
                     maxLength: 150,
                     decoration: const InputDecoration(
-                        labelText: 'اسم المحفظة أو الحساب الخاص بك',
-                        border: OutlineInputBorder()),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'أضف اسم الحساب أو المحفظة.'
-                        : null),
+                        labelText: 'اسم المحوّل (اختياري)',
+                        border: OutlineInputBorder())),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                     onPressed: busy

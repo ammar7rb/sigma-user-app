@@ -7,6 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
 
 class DioClient {
+  /// Called when the server answers that the signed-in account is suspended.
+  static void Function()? onAccountSuspended;
+
   final String baseUrl;
   final LoggingInterceptor loggingInterceptor;
   final SharedPreferences sharedPreferences;
@@ -36,6 +39,13 @@ class DioClient {
 
       };
     dio!.interceptors.add(loggingInterceptor);
+    dio!.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
+      final body = error.response?.data;
+      if (error.response?.statusCode == 403 && body is Map && body['account_suspended'] == true) {
+        onAccountSuspended?.call();
+      }
+      handler.next(error);
+    }));
   }
 
   void updateHeader(String? token, String? countryCode) {

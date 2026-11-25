@@ -5,7 +5,7 @@ import 'package:flutter_sixvalley_ecommerce/features/notification/controllers/no
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_image_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/notification/widget/notification_dialog_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/notification/screens/notification_details_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
 
@@ -26,10 +26,9 @@ class NotificationItemWidget extends StatelessWidget {
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MonthlySubscriptionScreen()));
                 return;
               }
-              showModalBottomSheet(
-                  backgroundColor: Colors.transparent,
-                  context: context, builder: (context) => NotificationDialogWidget(notificationModel: notificationItem),
-              );
+              // Opens the notification in full (it is marked read above).
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => NotificationDetailsScreen(notification: notificationItem)));
             },
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 

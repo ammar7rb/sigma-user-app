@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/auth/screens/customer_suspended_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_insurance/screens/customer_order_insurance_screen.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -1002,6 +1003,11 @@ class RouterHelper {
             state.matchedLocation != '/password-change-required') {
           return '/password-change-required';
         }
+        if (isLoggedIn &&
+            context.read<AuthController>().accountSuspended &&
+            state.matchedLocation != '/account-suspended') {
+          return '/account-suspended';
+        }
         final String? referralCode = state.uri.queryParameters['referral_code'];
 
         if (state.matchedLocation == initial && isLoggedIn) {
@@ -1023,6 +1029,9 @@ class RouterHelper {
           ctx, const DashBoardScreen(pageIndex: 0),
           path: '/', isBranchCheck: true),
       routes: [
+        GoRoute(
+            path: '/account-suspended',
+            builder: (_, __) => const CustomerSuspendedScreen()),
         GoRoute(
             path: '/password-change-required',
             builder: (_, __) =>

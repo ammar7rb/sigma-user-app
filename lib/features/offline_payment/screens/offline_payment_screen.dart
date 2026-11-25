@@ -384,10 +384,11 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                                                   value ?? '')) {
                                             return 'أدخل رقم موبايل مصري صحيحًا من 11 رقمًا.';
                                           }
-                                          if (isSenderName ||
-                                              isSenderIdentifier ||
-                                              methodInformation.isRequired ==
-                                                  1) {
+                                          // The sender's name is optional (website rule).
+                                          if (!isSenderName &&
+                                              (isSenderIdentifier ||
+                                                  methodInformation.isRequired ==
+                                                      1)) {
                                             return ValidateCheck
                                                 .validateEmptyText(value,
                                                     'transfer_field_required');
@@ -405,16 +406,13 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                             const SizedBox(height: 14),
                             CustomTextFieldWidget(
                               controller: senderNameController,
-                              required: true,
-                              labelText: getTranslated(
-                                  'transfer_sender_full_name', context),
+                              // Optional, like the website: never blocks the payment.
+                              labelText:
+                                  '${getTranslated('transfer_sender_full_name', context)} (اختياري)',
                               hintText: getTranslated(
                                   'transfer_sender_full_name_hint', context),
                               inputAction: TextInputAction.next,
                               inputType: TextInputType.name,
-                              validator: (value) =>
-                                  ValidateCheck.validateEmptyText(
-                                      value, 'transfer_field_required'),
                             ),
                           ],
                           if (_senderIdentifierIndex(checkoutProvider) < 0) ...[
@@ -472,8 +470,7 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                     final senderName = _senderName(checkoutProvider);
                     final senderIdentifier =
                         _senderIdentifier(checkoutProvider);
-                    if (senderName.isEmpty ||
-                        !EgyptPhoneHelper.isValidLocal(senderIdentifier)) {
+                    if (!EgyptPhoneHelper.isValidLocal(senderIdentifier)) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(getTranslated(

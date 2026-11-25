@@ -106,9 +106,9 @@ class _CustomerContactPhonesState extends State<CustomerContactPhones> {
                 child: TextField(
                     controller: phone,
                     enabled: !busy,
-                    keyboardType: TextInputType.phone,
+                    keyboardType: TextInputType.phone, inputFormatters: EgyptPhoneHelper.inputFormatters,
                     textDirection: TextDirection.ltr,
-                    maxLength: 20,
+                    maxLength: 11,
                     decoration: const InputDecoration(
                         labelText: 'رقم تواصل إضافي', counterText: ''))),
             IconButton(

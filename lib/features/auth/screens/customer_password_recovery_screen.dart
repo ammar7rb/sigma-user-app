@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 
 class CustomerPasswordRecoveryScreen extends StatefulWidget {
@@ -25,6 +26,8 @@ class _CustomerPasswordRecoveryScreenState
     extends State<CustomerPasswordRecoveryScreen> {
   final form = GlobalKey<FormState>();
   final identity = TextEditingController(),
+      name = TextEditingController(),
+      email = TextEditingController(),
       current = TextEditingController(),
       password = TextEditingController(),
       confirmation = TextEditingController();
@@ -107,6 +110,8 @@ class _CustomerPasswordRecoveryScreenState
     chatRefresh?.cancel();
     reply.dispose();
     identity.dispose();
+    name.dispose();
+    email.dispose();
     current.dispose();
     password.dispose();
     confirmation.dispose();
@@ -131,7 +136,12 @@ class _CustomerPasswordRecoveryScreenState
                   'password': password.text,
                   'password_confirmation': confirmation.text
                 }
-              : {'identity': identity.text.trim()},
+              // Same request as the website: name, phone, optional email.
+              : {
+                  'name': name.text.trim(),
+                  'phone': EgyptPhoneHelper.normalizeLocal(identity.text),
+                  if (email.text.trim().isNotEmpty) 'email': email.text.trim(),
+                },
           options: widget.changeRequired
               ? null
               : Options(headers: {'X-Support-Token': supportToken}));
@@ -166,7 +176,7 @@ class _CustomerPasswordRecoveryScreenState
               automaticallyImplyLeading: !widget.changeRequired,
               title: Text(widget.changeRequired
                   ? 'تغيير الكلمة المؤقتة'
-                  : 'استعادة كلمة المرور')),
+                  : 'نسيت كلمة السر؟')),
           body: SafeArea(
               child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
@@ -175,19 +185,65 @@ class _CustomerPasswordRecoveryScreenState
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(widget.changeRequired
-                                ? 'اختر كلمة مرور جديدة قبل متابعة استخدام الحساب. بعد الحفظ سجّل الدخول بالكلمة الجديدة.'
-                                : 'أدخل الموبايل أو البريد المسجل. ستتحقق الإدارة من صاحب الحساب ثم ترسل كلمة مؤقتة في محادثة الدعم هنا.'),
+                            if (widget.changeRequired)
+                              const Text(
+                                  'اختر كلمة مرور جديدة قبل متابعة استخدام الحساب. بعد الحفظ سجّل الدخول بالكلمة الجديدة.')
+                            else ...[
+                              // Same page as the website: the medical supplies and laptop picture and one line.
+                              AspectRatio(
+                                aspectRatio: 16 / 10,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      color: Theme.of(context).primaryColor.withValues(alpha: .08),
+                                      borderRadius: BorderRadius.circular(24)),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Stack(children: [
+                                    PositionedDirectional(
+                                        top: 14,
+                                        start: 18,
+                                        child: Icon(Icons.laptop_mac_rounded,
+                                            size: 110,
+                                            color: Theme.of(context).primaryColor.withValues(alpha: .85))),
+                                    PositionedDirectional(
+                                        bottom: 0,
+                                        end: 0,
+                                        width: 280,
+                                        child: Image.asset('assets/images/sigma_medical_supplies.webp',
+                                            fit: BoxFit.contain)),
+                                  ]),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text('تحكّم في مشترياتك بذكاء ونمِّ أعمالك',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      color: Theme.of(context).primaryColor, fontWeight: FontWeight.w700)),
+                            ],
                             const SizedBox(height: 24),
-                            if (!widget.changeRequired)
+                            if (!widget.changeRequired) ...[
+                              TextFormField(
+                                  controller: name,
+                                  maxLength: 100,
+                                  decoration: const InputDecoration(labelText: 'الاسم', counterText: ''),
+                                  autofillHints: const [AutofillHints.name],
+                                  validator: (v) => (v ?? '').trim().isEmpty ? 'اكتب اسمك' : null),
+                              const SizedBox(height: 12),
                               TextFormField(
                                   controller: identity,
-                                  decoration: const InputDecoration(
-                                      labelText: 'الموبايل أو البريد المسجل'),
-                                  autofillHints: const [AutofillHints.username],
-                                  validator: (v) => (v ?? '').trim().isEmpty
-                                      ? 'أدخل الموبايل أو البريد'
-                                      : null),
+                                  keyboardType: TextInputType.phone,
+                                  inputFormatters: EgyptPhoneHelper.inputFormatters,
+                                  decoration: const InputDecoration(labelText: 'رقم الموبايل المسجل', hintText: '01xxxxxxxxx'),
+                                  autofillHints: const [AutofillHints.telephoneNumber],
+                                  validator: (v) => EgyptPhoneHelper.isValidLocal(v ?? '')
+                                      ? null
+                                      : 'اكتب رقم موبايل مصري من 11 رقم.'),
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                  controller: email,
+                                  keyboardType: TextInputType.emailAddress,
+                                  decoration: const InputDecoration(labelText: 'البريد الإلكتروني (اختياري)'),
+                                  autofillHints: const [AutofillHints.email]),
+                            ],
                             if (widget.changeRequired) ...[
                               TextFormField(
                                   controller: current,
@@ -207,8 +263,8 @@ class _CustomerPasswordRecoveryScreenState
                                   autofillHints: const [
                                     AutofillHints.newPassword
                                   ],
-                                  validator: (v) => (v ?? '').length < 8
-                                      ? 'استخدم 8 أحرف على الأقل'
+                                  validator: (v) => (v ?? '').length < 6
+                                      ? 'استخدم 6 أحرف على الأقل'
                                       : null),
                               const SizedBox(height: 16),
                               TextFormField(
@@ -236,7 +292,14 @@ class _CustomerPasswordRecoveryScreenState
                                     ? 'جارٍ الحفظ…'
                                     : widget.changeRequired
                                         ? 'حفظ كلمة المرور الجديدة'
-                                        : 'إرسال طلب للإدارة')),
+                                        : 'تواصل مع الدعم')),
+                            if (!widget.changeRequired)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: OutlinedButton(
+                                    onPressed: () => Navigator.of(context).maybePop(),
+                                    child: const Text('العودة لتسجيل الدخول')),
+                              ),
                             if (!widget.changeRequired &&
                                 conversationCreated) ...[
                               const SizedBox(height: 24),

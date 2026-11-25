@@ -471,17 +471,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         snackBarType:
                                                             SnackBarType
                                                                 .warning);
-                                                  } else if (password.length <
-                                                      6) {
-                                                    showCustomSnackBarWidget(
-                                                        getTranslated(
-                                                            'password_should_be',
-                                                            context),
-                                                        context,
-                                                        snackBarType:
-                                                            SnackBarType
-                                                                .warning);
                                                   } else {
+                                                    // Any password the administration set is accepted (no length rule).
                                                     String userInput =
                                                         _emailPhoneController!
                                                             .text

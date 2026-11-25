@@ -99,7 +99,10 @@ class TransferRecipientCard extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
         for (final detail
-            in details.where((item) => item.value.trim().isNotEmpty))
+            // Only the number to transfer to, like the website: the account
+            // holder's name is not shown.
+            in details.where((item) => item.value.trim().isNotEmpty &&
+                !RegExp(r'name|owner|holder|اسم|صاحب', caseSensitive: false).hasMatch(item.label)))
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Container(

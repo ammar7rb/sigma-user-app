@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/domain/models/register_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/widgets/condition_check_box_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/widgets/required_registration_policy_links.dart';
@@ -205,10 +204,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
                       showCodePicker: false,
                       countryDialCode: '+20',
                       isAmount: true,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(11),
-                      ],
+                      inputFormatters: EgyptPhoneHelper.inputFormatters,
                       validator: (value) {
                         if ((value ?? '').trim().isEmpty) {
                           return getTranslated(

@@ -392,7 +392,7 @@ class SubscriptionTransferScreenState
             const SizedBox(height: 16),
             TextFormField(
                 controller: senderPhone,
-                keyboardType: TextInputType.phone,
+                keyboardType: TextInputType.phone, inputFormatters: EgyptPhoneHelper.inputFormatters,
                 textDirection: TextDirection.ltr,
                 decoration: const InputDecoration(
                     labelText: 'الرقم الذي حولت منه',
@@ -404,14 +404,9 @@ class SubscriptionTransferScreenState
             TextFormField(
                 controller: senderName,
                 maxLength: 150,
-                decoration: InputDecoration(
-                    labelText: widget.method['payment_channel'] == 'instapay'
-                        ? 'اسم الحساب الخاص بك'
-                        : 'اسم المحفظة الخاصة بك',
-                    prefixIcon: const Icon(Icons.person_outline)),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'أضف اسم الحساب أو المحفظة.'
-                    : null),
+                decoration: const InputDecoration(
+                    labelText: 'اسم المحوّل (اختياري)',
+                    prefixIcon: Icon(Icons.person_outline))),
             const SizedBox(height: 16),
             OutlinedButton.icon(
                 onPressed: busy

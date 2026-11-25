@@ -451,21 +451,18 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                             ])))
                                 : const SizedBox(),
 
+                            // Extra address details are optional, like the website.
                             CustomTextFieldWidget(
                               labelText:
-                                  getTranslated('delivery_address', context),
+                                  '${getTranslated('delivery_address', context)} (اختياري)',
                               hintText: getTranslated(
                                   'shipping_address_details', context),
                               inputType: TextInputType.streetAddress,
                               inputAction: TextInputAction.next,
                               focusNode: _addressNode,
                               prefixIcon: Images.address,
-                              required: true,
                               nextFocus: _zipNode,
                               controller: locationController.locationController,
-                              validator: (value) =>
-                                  ValidateCheck.validateEmptyText(
-                                      value, "address_is_required"),
                             ),
                             const SizedBox(
                                 height: Dimensions.paddingSizeDefaultAddress),

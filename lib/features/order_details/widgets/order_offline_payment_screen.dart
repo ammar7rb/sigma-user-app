@@ -135,7 +135,7 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
               const SizedBox(height: 16),
               TextFormField(
                   controller: phone,
-                  keyboardType: TextInputType.phone,
+                  keyboardType: TextInputType.phone, inputFormatters: EgyptPhoneHelper.inputFormatters,
                   textDirection: TextDirection.ltr,
                   decoration:
                       const InputDecoration(labelText: 'الرقم الذي حولت منه'),
@@ -146,13 +146,9 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
               TextFormField(
                   controller: name,
                   maxLength: 150,
-                  decoration: InputDecoration(
-                      labelText: selected?.paymentChannel == 'instapay'
-                          ? 'اسم الحساب الخاص بك'
-                          : 'اسم المحفظة الخاصة بك'),
-                  validator: (v) => v == null || v.trim().isEmpty
-                      ? 'أضف اسم الحساب أو المحفظة.'
-                      : null),
+                  // Optional, like the website: never blocks the payment.
+                  decoration: const InputDecoration(
+                      labelText: 'اسم المحوّل (اختياري)')),
               OutlinedButton.icon(
                   onPressed: busy
                       ? null

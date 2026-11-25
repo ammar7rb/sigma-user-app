@@ -35,6 +35,15 @@ class AuthController with ChangeNotifier {
   bool _isLoading = false;
   bool _mustChangePassword = false;
   bool get mustChangePassword => _mustChangePassword;
+
+  /// A suspended customer signs in but only reaches the support chat (same as the website).
+  bool _accountSuspended = false;
+  bool get accountSuspended => _accountSuspended;
+  void setAccountSuspended(bool value) {
+    if (_accountSuspended == value) return;
+    _accountSuspended = value;
+    notifyListeners();
+  }
   void setPasswordChangeRequired(bool value) {
     _mustChangePassword = value;
     notifyListeners();
@@ -342,6 +351,7 @@ class AuthController with ChangeNotifier {
       if (token != null && token.isNotEmpty) {
         await authServiceInterface.saveUserToken(token);
         setPasswordChangeRequired(map['must_change_password'] == true);
+        setAccountSuspended(map['account_suspended'] == true);
         if (!mustChangePassword) await authServiceInterface.updateDeviceToken();
       } else if (temporaryToken != null) {
         await sendVerificationCode(

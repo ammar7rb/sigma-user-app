@@ -1,6 +1,7 @@
 import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
 import 'dart:math';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/features/wallet/screens/customer_withdrawal_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -205,6 +206,24 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                                 MaterialPageRoute(
                                     builder: (_) =>
                                         const MonthlySubscriptionScreen()));
+                            await load();
+                          })),
+                  // Same as the website wallet: a «طلب سحب» entry.
+                  Card(
+                      child: ListTile(
+                          contentPadding: const EdgeInsets.all(16),
+                          leading: const Icon(Icons.account_balance_wallet_outlined),
+                          title: const Text('طلب سحب',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'حوّل رصيدك لمحفظتك أو InstaPay أو حسابك البنكي'),
+                          trailing: const Icon(Icons.chevron_left),
+                          onTap: () async {
+                            await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const CustomerWithdrawalScreen()));
                             await load();
                           })),
                   const SizedBox(height: 20),
@@ -468,12 +487,8 @@ class _CustomerDepositScreenState extends State<CustomerDepositScreen> {
                   maxLength: 100,
                   decoration: InputDecoration(
                       counterText: '',
-                      labelText: channel == 'instapay'
-                          ? 'اسم الحساب الخاص بك'
-                          : 'اسم المحفظة الخاصة بك',
-                      hintText: tr('transfer_sender_full_name_hint')),
-                  validator: (value) =>
-                      (value?.trim().isEmpty ?? true) ? tr('required') : null),
+                      labelText: 'اسم المحوّل (اختياري)',
+                      hintText: tr('transfer_sender_full_name_hint'))),
               TextFormField(
                   controller: note,
                   maxLength: 1000,
@@ -482,8 +497,8 @@ class _CustomerDepositScreenState extends State<CustomerDepositScreen> {
                       counterText: '', labelText: tr('wallet_deposit_note'))),
               TextFormField(
                   controller: senderPhone,
-                  keyboardType: TextInputType.phone,
-                  maxLength: 30,
+                  keyboardType: TextInputType.phone, inputFormatters: EgyptPhoneHelper.inputFormatters,
+                  maxLength: 11,
                   decoration: InputDecoration(
                       counterText: '',
                       labelText: 'الرقم الذي حولت منه',

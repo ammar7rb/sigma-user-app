@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 class EgyptPhoneHelper {
   EgyptPhoneHelper._();
 
@@ -16,6 +18,15 @@ class EgyptPhoneHelper {
     else if (digits.startsWith('20')) { digits = '0${digits.substring(2)}'; }
     return digits;
   }
+
+  static final List<TextInputFormatter> inputFormatters = [
+    TextInputFormatter.withFunction((oldValue, newValue) {
+      final text = normalizeLocal(newValue.text).replaceAll(RegExp(r'[^0-9]'), '');
+      if (text == newValue.text) return newValue;
+      return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    }),
+    LengthLimitingTextInputFormatter(11),
+  ];
 
   static bool isValidLocal(String value) => _localPattern.hasMatch(normalizeLocal(value));
 

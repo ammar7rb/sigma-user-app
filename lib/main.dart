@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/features/dashboard/widgets/customer_account_notices.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
 import 'dart:async';
@@ -153,6 +154,13 @@ Future<void> main() async {
     await FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: false);
   }
   await di.init();
+  // Same as the website: a suspended account only reaches the support chat.
+  DioClient.onAccountSuspended = () {
+    final context = Get.context;
+    if (context == null) return;
+    Provider.of<AuthController>(context, listen: false).setAccountSuspended(true);
+    RouterHelper.goRoutes.go('/account-suspended');
+  };
 
   flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
