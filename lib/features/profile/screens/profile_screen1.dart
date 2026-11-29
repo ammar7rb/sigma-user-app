@@ -224,8 +224,9 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                       Positioned(
                         right: 15, top: 15,
                         child: InkWell(
-                          onTap: () => showModalBottomSheet(backgroundColor: Colors.transparent,
-                              context: context, builder: (_)=>  DeleteAccountBottomSheet(customerId: profile.userID)),
+                          onTap: () => showModalBottomSheet(isScrollControlled: true,
+                              useSafeArea: true,
+                              context: context, builder: (_) => DeleteAccountBottomSheet(customerId: profile.userID)),
 
                           child: Container(
                             height: 30, width: 30,

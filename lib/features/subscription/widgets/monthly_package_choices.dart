@@ -20,8 +20,6 @@ class MonthlyPackageChoices extends StatefulWidget {
 }
 
 class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
-  int quantity = 1;
-  int? selectedOfferId;
   double number(dynamic value) => double.tryParse('$value') ?? 0;
   String money(dynamic value) =>
       NumberFormat('#,##0.###', 'ar').format(number(value));
@@ -36,12 +34,6 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
     final pending = sub['open_payment'] as Map?;
     final locked = widget.busy;
     final packages = widget.data['packages'] as List? ?? [];
-    final offers =
-        List<dynamic>.from(widget.data['increase_offers'] as List? ?? []);
-    final offer = offers.isEmpty
-        ? null
-        : offers.firstWhere((item) => item['id'] == selectedOfferId,
-            orElse: () => offers.first) as Map;
     final accent = dark ? const Color(0xFFFFB985) : SigmaCare.primary;
     final muted = theme.colorScheme.onSurfaceVariant;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -62,7 +54,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               Text(
-                  'اختر باقة أعلى للترقية، أو حدد زيادة الحد المناسبة لك أدناه.',
+                  'اختر باقة أعلى للترقية، أو جدد حد باقتك الحالية.',
                   style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
             ])),
       if (packages.isEmpty)
@@ -212,99 +204,6 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                             theme.textTheme.bodySmall?.copyWith(color: muted)),
                   ]));
         }),
-      if (active) ...[
-        const SizedBox(height: 32),
-        const Divider(),
-        const SizedBox(height: 20),
-        Text('زيادة الحد الائتماني',
-            style: theme.textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        Text('اختيارات بسيطة على قدر احتياجك. تنتهي الزيادة مع باقتك الحالية.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-        const SizedBox(height: 18),
-        if (offer == null)
-          const Text('لا توجد عروض زيادة متاحة حاليًا.')
-        else ...[
-          if (offers.length > 1)
-            DropdownButtonFormField<int>(
-                initialValue: offer['id'] as int,
-                decoration: const InputDecoration(labelText: 'عرض الزيادة'),
-                items: [
-                  for (final item in offers)
-                    DropdownMenuItem(
-                        value: item['id'] as int,
-                        child: Text('${item['name']}'))
-                ],
-                onChanged: locked
-                    ? null
-                    : (value) => setState(() {
-                          selectedOfferId = value;
-                          quantity = 1;
-                        }))
-          else
-            Text('${offer['name']}', style: theme.textTheme.titleSmall),
-          const SizedBox(height: 14),
-          LayoutBuilder(builder: (context, constraints) {
-            final columns = constraints.maxWidth > 600 ? 5 : 2;
-            final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
-            return Wrap(spacing: 10, runSpacing: 10, children: [
-              for (int count = 1; count <= 5; count++)
-                SizedBox(
-                    width: width,
-                    child: Semantics(
-                        selected: quantity == count,
-                        button: true,
-                        label:
-                            'زيادة ${money(number(offer['allowance']) * count)} جنيه، دفع ${money(number(offer['price']) * count)} جنيه',
-                        child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 14, horizontal: 8),
-                                backgroundColor: quantity == count
-                                    ? theme.colorScheme.primaryContainer
-                                    : theme.colorScheme.surface,
-                                foregroundColor: theme.colorScheme.onSurface,
-                                side: BorderSide(
-                                    color: quantity == count
-                                        ? theme.colorScheme.primary
-                                        : theme.dividerColor,
-                                    width: quantity == count ? 2 : 1),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12))),
-                            onPressed: locked
-                                ? null
-                                : () => setState(() => quantity = count),
-                            child: Column(children: [
-                              Text(
-                                  '${money(number(offer['allowance']) * count)} ج.م',
-                                  style: theme.textTheme.titleSmall
-                                      ?.copyWith(fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 4),
-                              Text(
-                                  'دفع ${money(number(offer['price']) * count)} ج.م',
-                                  style: theme.textTheme.bodySmall
-                                      ?.copyWith(color: muted)),
-                            ])))),
-            ]);
-          }),
-          const SizedBox(height: 18),
-          Text('المبلغ المطلوب ${money(number(offer['price']) * quantity)} ج.م',
-              style: theme.textTheme.titleSmall),
-          const SizedBox(height: 12),
-          FilledButton(
-              onPressed: locked
-                  ? null
-                  : () {
-                      if (widget.onIncrease != null) {
-                        widget.onIncrease!(offer['id'] as int, quantity);
-                      } else {
-                        widget.onBuy(null, offer['id'] as int);
-                      }
-                    },
-              child: const Text('زيادة الحد من رصيد المحفظة')),
-        ],
-      ],
     ]);
   }
 }

@@ -16,9 +16,13 @@ class DeletionAdapter implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions options,
       Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
-    return ResponseBody.fromString(
-        '{"errors":{"deletion":["لا يمكن حذف الحساب أثناء وجود طلبات جارية."]}}',
-        422,
+    final path = options.path;
+    final body = path.endsWith('/begin')
+        ? '{"flow_token":"${'a' * 64}","stage":2}'
+        : path.endsWith('/reason')
+            ? '{"stage":3}'
+            : '{"errors":{"deletion":["لا يمكن حذف الحساب أثناء وجود طلبات جارية."]}}';
+    return ResponseBody.fromString(body, path.endsWith('/finish') ? 422 : 200,
         headers: {
           Headers.contentTypeHeader: ['application/json']
         });
@@ -57,6 +61,7 @@ void main() {
                     body: TextButton(
                         onPressed: () => showModalBottomSheet<void>(
                             context: context,
+                            isScrollControlled: true,
                             builder: (_) => const DeleteAccountBottomSheet(
                                 customerId: '123')),
                         child: const Text('Open')))))));
@@ -64,28 +69,56 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('cancel closes confirmation without making a deletion request',
+  testWidgets('cancel closes the sheet without any deletion request',
       (tester) async {
     await show(tester);
-    expect(find.byType(TextField), findsNothing);
-    expect(find.text('نعم، حذف الحساب'), findsOneWidget);
+    expect(find.text('كلمة المرور الحالية'), findsOneWidget);
     await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
     expect(adapter.requests, isEmpty);
     expect(find.byType(DeleteAccountBottomSheet), findsNothing);
   });
 
-  testWidgets(
-      'confirm submits once without password or reason and shows server errors',
+  testWidgets('deletion takes the password, the reason and the password again',
       (tester) async {
     await show(tester);
-    await tester.tap(find.text('نعم، حذف الحساب'));
-    await tester.tap(find.text('نعم، حذف الحساب'));
+    await tester.enterText(find.byType(TextField), 'secret-1');
+    await tester.pump();
+    await tester.tap(find.text('متابعة'));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.single.path,
+        '/api/v1/customer/account-deletion/begin');
+    expect(adapter.requests.single.data, {'password': 'secret-1'});
+
+    // The reason needs 150 letters before it can be sent.
+    await tester.enterText(find.byType(TextField), 'قصير');
+    await tester.pump();
+    await tester.tap(find.text('متابعة'));
     await tester.pumpAndSettle();
     expect(adapter.requests, hasLength(1));
-    expect(adapter.requests.single.path,
-        '/api/v1/customer/account-deletion/confirm');
-    expect(adapter.requests.single.data, {'confirmation': true});
+    await tester.enterText(find.byType(TextField), 'س' * 150);
+    await tester.pump();
+    await tester.tap(find.text('متابعة'));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.path,
+        '/api/v1/customer/account-deletion/reason');
+
+    // The last step needs the password and the checkbox.
+    await tester.enterText(find.byType(TextField), 'secret-1');
+    await tester.pump();
+    await tester.tap(find.text('حذف الحساب').last);
+    await tester.pumpAndSettle();
+    expect(adapter.requests, hasLength(2));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.text('حذف الحساب').last);
+    await tester.pumpAndSettle();
+    expect(adapter.requests, hasLength(3));
+    expect(adapter.requests.last.path,
+        '/api/v1/customer/account-deletion/finish');
+    expect(adapter.requests.last.data,
+        {'flow_token': 'a' * 64, 'password': 'secret-1', 'confirmation': true});
+    expect(adapter.requests.any((r) => r.path.endsWith('/confirm')), isFalse);
     expect(find.text('لا يمكن حذف الحساب أثناء وجود طلبات جارية.'),
         findsOneWidget);
     expect(find.byType(DeleteAccountBottomSheet), findsOneWidget);

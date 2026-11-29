@@ -7,6 +7,8 @@ import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_contr
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
 
+/// Account deletion with the website's three steps (owner's rule, 2026-11-29):
+/// 1. the current password, 2. the reason (150 letters at least), 3. the password again and the confirmation.
 class DeleteAccountBottomSheet extends StatefulWidget {
   final String customerId;
   const DeleteAccountBottomSheet({super.key, required this.customerId});
@@ -16,98 +18,200 @@ class DeleteAccountBottomSheet extends StatefulWidget {
 }
 
 class _DeleteAccountBottomSheetState extends State<DeleteAccountBottomSheet> {
-  String? error;
-  bool busy = false;
-  bool get arabic =>
+  static const _base = '/api/v1/customer/account-deletion';
+  static const _minReason = 150;
+
+  final _password = TextEditingController();
+  final _reason = TextEditingController();
+  int _stage = 1;
+  String? _token;
+  bool _confirmed = false;
+  bool _busy = false;
+  bool _hidden = true;
+  String? _error;
+
+  bool get _arabic =>
       Provider.of<LocalizationController>(context, listen: false)
           .locale
           .languageCode ==
       'ar';
 
-  Future<void> submit() async {
-    if (busy) return;
+  @override
+  void dispose() {
+    _password.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  bool get _canContinue {
+    if (_busy) return false;
+    if (_stage == 2) return _reason.text.trim().length >= _minReason;
+    if (_password.text.isEmpty) return false;
+    return _stage == 1 || _confirmed;
+  }
+
+  Future<void> _submit() async {
+    if (!_canContinue) return;
     setState(() {
-      busy = true;
-      error = null;
+      _busy = true;
+      _error = null;
     });
+    final dio = di.sl<DioClient>();
     try {
-      final response = await di.sl<DioClient>().post(
-          '/api/v1/customer/account-deletion/confirm',
-          data: {'confirmation': true});
-      if (response.data is! Map || response.data['deleted'] != true) {
-        throw StateError('Deletion was not confirmed');
-      }
-      if (!mounted) return;
-      await Provider.of<AuthController>(context, listen: false)
-          .clearSharedData();
-      if (mounted) {
-        RouterHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
+      if (_stage == 1) {
+        final response =
+            await dio.post('$_base/begin', data: {'password': _password.text});
+        _token = '${response.data['flow_token']}';
+        _password.clear();
+        setState(() => _stage = 2);
+      } else if (_stage == 2) {
+        await dio.post('$_base/reason',
+            data: {'flow_token': _token, 'reason': _reason.text.trim()});
+        setState(() => _stage = 3);
+      } else {
+        final response = await dio.post('$_base/finish', data: {
+          'flow_token': _token,
+          'password': _password.text,
+          'confirmation': true,
+        });
+        if (response.data is! Map || response.data['deleted'] != true) {
+          throw StateError('Deletion was not confirmed');
+        }
+        if (!mounted) return;
+        await Provider.of<AuthController>(context, listen: false)
+            .clearSharedData();
+        if (mounted) {
+          RouterHelper.getLoginRoute(
+              action: RouteAction.pushNamedAndRemoveUntil);
+        }
       }
     } catch (e) {
-      if (mounted) {
-        final body = e is DioException ? e.response?.data : null;
-        String? message;
-        if (body is Map && body['errors'] is Map) {
-          final errors = body['errors'] as Map;
-          if (errors.isNotEmpty) {
-            final first = errors.values.first;
-            message =
-                first is List && first.isNotEmpty ? '${first.first}' : '$first';
-          }
-        }
-        setState(() => error = message ??
-            (arabic
-                ? 'تعذر حذف الحساب. تحقق من الاتصال وأعد المحاولة.'
-                : 'Could not delete your account. Check your connection and try again.'));
-      }
+      if (mounted) setState(() => _error = _message(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  String _message(Object e) {
+    final body = e is DioException ? e.response?.data : null;
+    if (body is Map && body['errors'] is Map) {
+      final errors = body['errors'] as Map;
+      if (errors.isNotEmpty) {
+        final first = errors.values.first;
+        return first is List && first.isNotEmpty ? '${first.first}' : '$first';
+      }
+    }
+    if (body is Map && body['message'] is String) return body['message'];
+    return _arabic
+        ? 'تعذر حذف الحساب. تحقق من الاتصال وأعد المحاولة.'
+        : 'Could not delete your account. Check your connection and try again.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final isArabic =
+    final ar =
         context.watch<LocalizationController>().locale.languageCode == 'ar';
-    return SafeArea(
+    final error = Theme.of(context).colorScheme.error;
+    final reasonLength = _reason.text.trim().length;
+    return Material(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        child: SafeArea(
         child: SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.fromLTRB(
+          24, 24, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(isArabic ? 'حذف الحساب' : 'Delete account',
+            Text(ar ? 'حذف الحساب' : 'Delete account',
                 style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 6),
+            Text(ar ? 'الخطوة $_stage من 3' : 'Step $_stage of 3',
+                style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
-            Text(isArabic
-                ? 'هل أنت متأكد من حذف حسابك؟ بعد التأكيد سيتم إغلاق الحساب وتسجيل خروجك.'
-                : 'Are you sure you want to delete your account? Confirming will close your account and sign you out.'),
-            if (error != null)
+            if (_stage == 2) ...[
+              TextField(
+                controller: _reason,
+                minLines: 4,
+                maxLines: 8,
+                maxLength: 5000,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: ar
+                      ? 'سبب حذف الحساب (150 حرفًا على الأقل)'
+                      : 'Why are you deleting the account? (150 characters at least)',
+                  alignLabelWithHint: true,
+                  helperText: reasonLength < _minReason
+                      ? (ar
+                          ? 'باقي ${_minReason - reasonLength} حرف'
+                          : '${_minReason - reasonLength} more characters')
+                      : null,
+                ),
+              ),
+            ] else ...[
+              if (_stage == 3)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(ar
+                      ? 'اكتب كلمة المرور تاني عشان تأكد حذف الحساب. بعدها هيتقفل الحساب ويتعمل تسجيل خروج.'
+                      : 'Enter your password again to confirm. The account will close and you will be signed out.'),
+                ),
+              TextField(
+                controller: _password,
+                obscureText: _hidden,
+                autofillHints: const [AutofillHints.password],
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: ar ? 'كلمة المرور الحالية' : 'Current password',
+                  suffixIcon: IconButton(
+                    tooltip: ar ? 'إظهار كلمة المرور' : 'Show password',
+                    icon: Icon(_hidden
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _hidden = !_hidden),
+                  ),
+                ),
+              ),
+              if (_stage == 3)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _confirmed,
+                  onChanged: (v) => setState(() => _confirmed = v ?? false),
+                  title: Text(ar
+                      ? 'أؤكد إغلاق حسابي وتسجيل الخروج.'
+                      : 'I confirm closing my account and signing out.'),
+                ),
+            ],
+            if (_error != null)
               Padding(
-                  padding: const EdgeInsets.only(top: 16),
+                  padding: const EdgeInsets.only(top: 12),
                   child: Semantics(
                       liveRegion: true,
-                      child: Text(error!,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)))),
-            const SizedBox(height: 24),
+                      child: Text(_error!, style: TextStyle(color: error)))),
+            const SizedBox(height: 20),
             FilledButton(
-                onPressed: busy ? null : submit,
-                style: FilledButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Theme.of(context).colorScheme.onError),
-                child: busy
+                onPressed: _canContinue ? _submit : null,
+                style: _stage == 3
+                    ? FilledButton.styleFrom(
+                        backgroundColor: error,
+                        foregroundColor: Theme.of(context).colorScheme.onError)
+                    : null,
+                child: _busy
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white))
-                    : Text(
-                        isArabic ? 'نعم، حذف الحساب' : 'Yes, delete account')),
+                    : Text(_stage == 3
+                        ? (ar ? 'حذف الحساب' : 'Delete account')
+                        : (ar ? 'متابعة' : 'Continue'))),
             TextButton(
-                onPressed: busy ? null : () => Navigator.pop(context),
-                child: Text(isArabic ? 'إلغاء' : 'Cancel')),
+                onPressed: _busy ? null : () => Navigator.pop(context),
+                child: Text(ar ? 'إلغاء' : 'Cancel')),
           ]),
-    ));
+    )));
   }
 }

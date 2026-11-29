@@ -90,8 +90,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     Provider.of<ShippingController>(context, listen: false)
         .clearSelectedQuote();
     Provider.of<AddressController>(context, listen: false).getAddressList();
-    Provider.of<CheckoutController>(context, listen: false)
-        .getReferralAmount('0');
+    // Refer & earn is removed (owner, 2026-11-29): no referral discount request.
 
     Provider.of<CartController>(context, listen: false).getCartData(context);
     Provider.of<CheckoutController>(context, listen: false)

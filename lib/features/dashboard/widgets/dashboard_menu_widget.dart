@@ -25,8 +25,8 @@ class CustomMenuWidget extends StatelessWidget {
     switch (name) {
       case 'home':
         return SigmaLine.home;
-      case 'inbox':
-        return SigmaLine.chat;
+      case 'medical_devices':
+        return SigmaLine.stethoscope;
       case 'CATEGORY':
         return SigmaLine.category;
       case 'cart':

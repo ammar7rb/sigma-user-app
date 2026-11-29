@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_image_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_line_icon.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_responsive_content.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/domain/models/category_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/category/widgets/sigma_category_rows.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:provider/provider.dart';
 
+/// Categories: the main categories in a rail at the start, and the chosen one's sub categories beside it.
 class CategoryScreen extends StatefulWidget {
   final bool fromDashboard;
   const CategoryScreen({super.key, this.fromDashboard = false});
@@ -20,120 +20,46 @@ class CategoryScreen extends StatefulWidget {
 }
 
 class _CategoryScreenState extends State<CategoryScreen> {
-  bool _initialized = false;
-
-  void _selectCategory(int index, CategoryController controller,
-      {bool update = true}) {
-    final category = controller.categoryList[index];
-    controller.onChangeSelectedIndex(index, isUpdate: update);
-    Provider.of<ProductController>(context, listen: false)
-        .initBrandOrCategoryProductList(
-      isBrand: false,
-      id: category.id,
-      offset: 1,
-      isUpdate: update,
-    );
-  }
+  int _selected = 0;
 
   @override
   Widget build(BuildContext context) {
+    final arabic = Directionality.of(context) == TextDirection.rtl;
+    final title = arabic ? 'التصنيفات' : 'Categories';
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: widget.fromDashboard
-          ? null
-          : CustomAppBar(title: getTranslated('CATEGORY', context)),
+      backgroundColor: SigmaCare.page,
+      appBar: widget.fromDashboard ? null : CustomAppBar(title: title),
       body: SafeArea(
         child: SigmaResponsiveContent(
           child: Consumer<CategoryController>(
-            builder: (context, categoryController, _) {
-              final categories = categoryController.categoryList;
+            builder: (context, controller, _) {
+              final categories = controller.categoryList;
               if (categories.isEmpty) {
-                return Center(
-                  child: CircularProgressIndicator(
-                      color: Theme.of(context).primaryColor),
-                );
+                return const Center(child: CircularProgressIndicator());
               }
-
-              if (!_initialized) {
-                _initialized = true;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) {
-                    _selectCategory(0, categoryController, update: false);
-                  }
-                });
-              }
-
-              final selectedIndex =
-                  (categoryController.categorySelectedIndex ?? 0)
-                      .clamp(0, categories.length - 1);
-              final selectedCategory = categories[selectedIndex];
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (widget.fromDashboard)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-                      child: Row(children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: .10),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Icon(Icons.grid_view_rounded,
-                              color: Theme.of(context).primaryColor),
+              final selected = _selected.clamp(0, categories.length - 1);
+              return Column(children: [
+                if (widget.fromDashboard)
+                  _Header(title: title, arabic: arabic),
+                Expanded(
+                  child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Rail(
+                          categories: categories,
+                          selected: selected,
+                          onSelect: (index) =>
+                              setState(() => _selected = index),
                         ),
-                        const SizedBox(width: 12),
-                        Text(getTranslated('CATEGORY', context) ?? 'Categories',
-                            style: textBold.copyWith(fontSize: 24)),
+                        Expanded(
+                          child: _CategoryDetails(
+                              key: ValueKey(categories[selected].id),
+                              category: categories[selected],
+                              arabic: arabic),
+                        ),
                       ]),
-                    ),
-                  SizedBox(
-                    height: 126,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeDefault,
-                          vertical: 8),
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 10),
-                      itemBuilder: (context, index) => CategoryItem(
-                        title: categories[index].name,
-                        icon: categories[index].imageFullUrl?.path,
-                        isSelected: selectedIndex == index,
-                        onTap: () => _selectCategory(index, categoryController),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Container(
-                      margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: Theme.of(context)
-                              .dividerColor
-                              .withValues(alpha: .28),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: .045),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: _CategoryDetails(category: selectedCategory),
-                    ),
-                  ),
-                ],
-              );
+                ),
+              ]);
             },
           ),
         ),
@@ -142,232 +68,302 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 }
 
+class _Header extends StatelessWidget {
+  final String title;
+  final bool arabic;
+  const _Header({required this.title, required this.arabic});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: SigmaCare.surface,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: SigmaCare.ink)),
+              const SizedBox(height: 10),
+              Material(
+                color: SigmaCare.page,
+                borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
+                  onTap: () =>
+                      RouterHelper.getSearchRoute(action: RouteAction.push),
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      borderRadius:
+                          BorderRadius.circular(SigmaCare.radiusControl),
+                      border: Border.all(color: SigmaCare.border),
+                    ),
+                    child: Row(children: [
+                      const SigmaLineIcon(SigmaLine.search,
+                          size: 18, color: SigmaCare.muted),
+                      const SizedBox(width: 10),
+                      Text(arabic ? 'ابحث عن منتج' : 'Search for a product',
+                          style: const TextStyle(
+                              fontSize: 13, color: SigmaCare.placeholder)),
+                    ]),
+                  ),
+                ),
+              ),
+            ]),
+      );
+}
+
+class _Rail extends StatelessWidget {
+  final List<CategoryModel> categories;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  const _Rail(
+      {required this.categories,
+      required this.selected,
+      required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 96,
+        decoration: const BoxDecoration(
+          color: SigmaCare.surface,
+          border: BorderDirectional(
+              end: BorderSide(color: SigmaCare.subtleBorder)),
+        ),
+        child: ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          itemCount: categories.length,
+          itemBuilder: (context, index) {
+            final active = index == selected;
+            return Semantics(
+              selected: active,
+              button: true,
+              child: InkWell(
+                onTap: () => onSelect(index),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: active ? SigmaCare.primaryLight : null,
+                    border: BorderDirectional(
+                        start: BorderSide(
+                            color:
+                                active ? SigmaCare.primary : Colors.transparent,
+                            width: 3)),
+                  ),
+                  child: Column(children: [
+                    SigmaCategoryCircle(
+                        category: categories[index], size: 44, selected: active),
+                    const SizedBox(height: 6),
+                    Text(categories[index].name ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 11,
+                            height: 1.35,
+                            fontWeight:
+                                active ? FontWeight.w700 : FontWeight.w500,
+                            color: active ? SigmaCare.primary : SigmaCare.ink)),
+                  ]),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+}
+
 class _CategoryDetails extends StatelessWidget {
   final CategoryModel category;
-  const _CategoryDetails({required this.category});
+  final bool arabic;
+  const _CategoryDetails(
+      {super.key, required this.category, required this.arabic});
+
+  void _openAll() => RouterHelper.getBrandCategoryRoute(
+        action: RouteAction.push,
+        isBrand: false,
+        id: category.id,
+        name: category.name,
+        categoryModel: category,
+        isAllProduct: true,
+      );
 
   @override
   Widget build(BuildContext context) {
     final subCategories = category.subCategories ?? <SubCategory>[];
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-        child: Row(children: [
-          Expanded(
-            child: Text(category.name ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textBold.copyWith(fontSize: 19)),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+      children: [
+        // The chosen category with a button to all its products.
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: SigmaCare.surface,
+            borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
+            border: Border.all(color: SigmaCare.subtleBorder, width: .8),
           ),
-          FilledButton.icon(
-            onPressed: () => RouterHelper.getBrandCategoryRoute(
-              isBrand: false,
-              id: category.id,
-              name: category.name,
-              categoryModel: category,
-              isAllProduct: true,
+          child: Row(children: [
+            SigmaCategoryCircle(category: category, size: 46),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(category.name ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: SigmaCare.ink)),
             ),
-            icon: const Icon(Icons.apps_rounded, size: 18),
-            label:
-                Text(getTranslated('view_all_products', context) ?? 'View all'),
-            style: FilledButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        _LinkTile(
+          title: arabic ? 'كل منتجات القسم' : 'All products in this category',
+          emphasized: true,
+          onTap: _openAll,
+        ),
+        if (subCategories.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+            child: Text(arabic ? 'الأقسام الفرعية' : 'Sub categories',
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: SigmaCare.muted)),
           ),
-        ]),
-      ),
-      Divider(height: 1, color: Theme.of(context).dividerColor),
-      Expanded(
-        child: subCategories.isEmpty
-            ? Center(
-                child: Text(
-                    getTranslated('no_data_found', context) ?? 'No data found',
-                    style: TextStyle(color: Theme.of(context).hintColor)),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.all(12),
-                itemCount: subCategories.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final subCategory = subCategories[index];
-                  final nested = subCategory.subSubCategories ?? [];
-                  if (nested.isNotEmpty) {
-                    return _SubCategoryExpansion(
-                        subCategory: subCategory, nested: nested);
-                  }
-                  return _CategoryRow(
-                    title: subCategory.name ?? '',
-                    icon: Icons.category_outlined,
-                    onTap: () => RouterHelper.getBrandCategoryRoute(
-                      action: RouteAction.push,
-                      isBrand: false,
-                      id: subCategory.id,
-                      name: category.name,
-                      categoryModel: category,
-                    ),
-                  );
-                },
-              ),
-      ),
-    ]);
+          for (final sub in subCategories)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _SubCategoryCard(
+                  parent: category, subCategory: sub, arabic: arabic),
+            ),
+        ] else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 24, 8, 0),
+            child: Text(
+                arabic
+                    ? 'مفيش أقسام فرعية للقسم ده. اعرض كل منتجاته من فوق.'
+                    : 'No sub categories. Open all its products above.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 12.5, height: 1.6, color: SigmaCare.muted)),
+          ),
+      ],
+    );
   }
 }
 
-class _SubCategoryExpansion extends StatelessWidget {
+class _SubCategoryCard extends StatelessWidget {
+  final CategoryModel parent;
   final SubCategory subCategory;
-  final List<dynamic> nested;
-  const _SubCategoryExpansion({
-    required this.subCategory,
-    required this.nested,
-  });
+  final bool arabic;
+  const _SubCategoryCard(
+      {required this.parent, required this.subCategory, required this.arabic});
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withValues(alpha: .045),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: ExpansionTile(
-          shape: const Border(),
-          collapsedShape: const Border(),
-          leading: const _IconTile(icon: Icons.folder_copy_outlined),
-          title: Text(subCategory.name ?? '',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          children: [
-            _CategoryRow(
-              title: getTranslated('all_products', context) ?? 'All products',
-              icon: Icons.apps_rounded,
-              onTap: () => RouterHelper.getBrandCategoryRoute(
-                action: RouteAction.push,
-                isBrand: false,
-                id: subCategory.id,
-                name: subCategory.name,
-                subCategory: subCategory,
-                isAllProduct: true,
-              ),
-            ),
-            ...nested.map((item) => Padding(
-                  padding: const EdgeInsets.only(top: 7),
-                  child: _CategoryRow(
-                    title: item.name ?? '',
-                    icon: Icons.subdirectory_arrow_left_rounded,
-                    onTap: () => RouterHelper.getBrandCategoryRoute(
-                      action: RouteAction.push,
-                      isBrand: false,
-                      id: item.id,
-                      name: subCategory.name,
-                      subCategory: subCategory,
-                    ),
+  Widget build(BuildContext context) {
+    final nested = subCategory.subSubCategories ?? [];
+    final open = nested.isEmpty
+        ? () => RouterHelper.getBrandCategoryRoute(
+              action: RouteAction.push,
+              isBrand: false,
+              id: subCategory.id,
+              name: parent.name,
+              categoryModel: parent,
+            )
+        : () => RouterHelper.getBrandCategoryRoute(
+              action: RouteAction.push,
+              isBrand: false,
+              id: subCategory.id,
+              name: subCategory.name,
+              subCategory: subCategory,
+              isAllProduct: true,
+            );
+    return Container(
+      decoration: BoxDecoration(
+        color: SigmaCare.surface,
+        borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
+        border: Border.all(color: SigmaCare.subtleBorder, width: .8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _LinkTile(title: subCategory.name ?? '', onTap: open, plain: true),
+        if (nested.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final item in nested)
+                ActionChip(
+                  label: Text(item.name ?? ''),
+                  labelStyle: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: SigmaCare.primary),
+                  backgroundColor: SigmaCare.primaryLight,
+                  side: BorderSide.none,
+                  visualDensity: VisualDensity.compact,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(SigmaCare.radiusPill)),
+                  onPressed: () => RouterHelper.getBrandCategoryRoute(
+                    action: RouteAction.push,
+                    isBrand: false,
+                    id: item.id,
+                    name: subCategory.name,
+                    subCategory: subCategory,
                   ),
-                )),
-          ],
-        ),
-      );
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
 }
 
-class _CategoryRow extends StatelessWidget {
+class _LinkTile extends StatelessWidget {
   final String title;
-  final IconData icon;
   final VoidCallback onTap;
-  const _CategoryRow(
-      {required this.title, required this.icon, required this.onTap});
+  final bool emphasized;
+  final bool plain;
+  const _LinkTile(
+      {required this.title,
+      required this.onTap,
+      this.emphasized = false,
+      this.plain = false});
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(15),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(15),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(children: [
-              _IconTile(icon: icon),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-              ),
-              Icon(Icons.chevron_right_rounded,
-                  color: Theme.of(context).hintColor),
-            ]),
-          ),
-        ),
-      );
-}
-
-class _IconTile extends StatelessWidget {
-  final IconData icon;
-  const _IconTile({required this.icon});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withValues(alpha: .10),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, size: 21, color: Theme.of(context).primaryColor),
-      );
-}
-
-class CategoryItem extends StatelessWidget {
-  final String? title;
-  final String? icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-  const CategoryItem({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: isSelected
-            ? Theme.of(context).primaryColor
-            : Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            width: 104,
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isSelected
-                    ? Theme.of(context).primaryColor
-                    : Theme.of(context).dividerColor,
-              ),
-            ),
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(13),
-                child: CustomImageWidget(
-                    fit: BoxFit.cover, image: '$icon', height: 48, width: 48),
-              ),
-              const SizedBox(height: 7),
-              Text(title ?? '',
-                  maxLines: 1,
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final color = emphasized ? SigmaCare.primary : SigmaCare.ink;
+    return Material(
+      color: plain
+          ? Colors.transparent
+          : (emphasized ? SigmaCare.primaryLight : SigmaCare.surface),
+      borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(children: [
+            Expanded(
+              child: Text(title,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: textBold.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: isSelected ? Colors.white : null,
-                  )),
-            ]),
-          ),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: color)),
+            ),
+            Icon(rtl ? SigmaIcons.arrowLeft : SigmaIcons.arrowRight,
+                size: 14, color: emphasized ? SigmaCare.primary : SigmaCare.muted),
+          ]),
         ),
-      );
+      ),
+    );
+  }
 }

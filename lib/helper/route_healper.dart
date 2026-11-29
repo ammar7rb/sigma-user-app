@@ -1089,19 +1089,10 @@ class RouterHelper {
             path: dashboardScreen,
             builder: (context, state) {
               String? page = state.uri.queryParameters['page'];
-              return DashBoardScreen(
-                pageIndex: page == 'home'
-                    ? 0
-                    : page == 'inbox'
-                        ? 1
-                        : page == 'cart'
-                            ? 2
-                            : page == 'orders'
-                                ? 3
-                                : page == 'more'
-                                    ? 4
-                                    : 0,
-              );
+              // Same order as the bottom bar in DashBoardScreen.
+              const tabs = ['home', 'category', 'medical_devices', 'cart', 'more'];
+              final index = tabs.indexOf(page ?? 'home');
+              return DashBoardScreen(pageIndex: index < 0 ? 0 : index);
             }),
         GoRoute(
             path: loginScreen,

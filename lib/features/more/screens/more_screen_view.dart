@@ -370,10 +370,11 @@ class _MoreScreenState extends State<MoreScreen> {
                         () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) =>
                                 const PendingPostPurchaseInvoicesScreen()))),
+                    // The messages left the bottom bar: the administration's replies and the device reports.
                     menu(
-                        SigmaIcons.headset,
-                        'المساعدة والدعم',
-                        'Help & support',
+                        SigmaIcons.chatDots,
+                        'الرسائل والدعم الفني',
+                        'Messages & support',
                         () => RouterHelper.getSupportTicketRoute(
                             action: RouteAction.push)),
                   ],

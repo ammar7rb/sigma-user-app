@@ -15,7 +15,7 @@ import 'package:flutter_sixvalley_ecommerce/helper/network_info.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/features/dashboard/widgets/app_exit_card_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/chat/screens/inbox_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/features/medical_device/screens/medical_devices_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/aster_theme_home_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/fashion_theme_home_screen.dart';
@@ -97,10 +97,11 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         icon: Images.category,
         screen: const CategoryScreen(fromDashboard: true),
       ),
+      // The middle tab is the company's medical devices; messages live in the profile page.
       NavigationModel(
-        name: 'inbox',
-        icon: Images.messageImage,
-        screen: const InboxScreen(),
+        name: 'medical_devices',
+        icon: Images.category,
+        screen: const MedicalDevicesScreen(fromDashboard: true),
       ),
       NavigationModel(
           name: 'cart',

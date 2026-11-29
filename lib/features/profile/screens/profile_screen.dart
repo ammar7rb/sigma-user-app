@@ -209,7 +209,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                           horizontal: Dimensions.paddingSizeDefault),
                       child: InkWell(
                         onTap: () => showModalBottomSheet(
-                            backgroundColor: Colors.transparent,
+                            isScrollControlled: true,
+                            useSafeArea: true,
                             context: context,
                             builder: (_) => DeleteAccountBottomSheet(
                                 customerId: profile.userID)),

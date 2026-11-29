@@ -14,7 +14,7 @@ void main() {
         .load();
   });
   testWidgets(
-      'active package exposes paid state and separate upgrade and increase',
+      'active package exposes paid state and upgrade, and no limit increase',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -22,6 +22,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     int? chosenPackage;
     int? chosenQuantity;
+    // Owner's rule (2026-11-29): the limit increase is stopped, even if an old server still sends offers.
     await tester.pumpWidget(MaterialApp(
         theme: ThemeData(
             fontFamily: 'Care',
@@ -79,11 +80,9 @@ void main() {
     await tester.ensureVisible(find.text('ترقية من رصيد المحفظة'));
     await tester.tap(find.text('ترقية من رصيد المحفظة'));
     expect(chosenPackage, 2);
-    await tester.ensureVisible(find.text('5,000 ج.م').last);
-    await tester.tap(find.text('5,000 ج.م').last);
-    await tester.ensureVisible(find.text('زيادة الحد من رصيد المحفظة'));
-    await tester.tap(find.text('زيادة الحد من رصيد المحفظة'));
-    expect(chosenQuantity, 5);
+    expect(find.text('زيادة الحد الائتماني'), findsNothing);
+    expect(find.text('زيادة الحد من رصيد المحفظة'), findsNothing);
+    expect(chosenQuantity, isNull);
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
     await expectLater(find.byType(Scaffold),

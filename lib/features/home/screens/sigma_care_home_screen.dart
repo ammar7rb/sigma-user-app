@@ -11,7 +11,9 @@ import 'package:flutter_sixvalley_ecommerce/features/home/domain/homepage_produc
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/features/banner/widgets/banners_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_list_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_shimmer_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/category/widgets/sigma_category_rows.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/home_screens.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/search_home_page_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/product_model.dart';
@@ -115,7 +117,7 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
                         RouterHelper.getSearchRoute(action: RouteAction.push),
                     child: const SearchHomePageWidget()),
                 BannersWidget(),
-                const CategoryListWidget(isHomePage: true),
+                const _CategoriesSection(),
                 const CreditLimitStrip(),
                 if (_sections == null && !_failed)
                   const Padding(
@@ -340,4 +342,51 @@ class _RowHeading extends StatelessWidget {
             ),
         ]),
       );
+}
+
+class _CategoriesSection extends StatelessWidget {
+  const _CategoriesSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = Directionality.of(context) == TextDirection.rtl;
+    final categories = context.watch<CategoryController>().categoryList;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      padding: const EdgeInsets.only(top: 12, bottom: 10),
+      decoration: BoxDecoration(
+        color: SigmaCare.surface,
+        borderRadius: BorderRadius.circular(SigmaCare.radiusShelf),
+        border: Border.all(color: SigmaCare.subtleBorder, width: .8),
+      ),
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 6, 4),
+          child: Row(children: [
+            Expanded(
+                child: Text(arabic ? 'التصنيفات' : 'Categories',
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: SigmaCare.ink))),
+            TextButton.icon(
+              onPressed: categories.isEmpty
+                  ? null
+                  : () => RouterHelper.getCategoryScreenRoute(
+                      action: RouteAction.push),
+              icon: Icon(arabic ? SigmaIcons.arrowLeft : SigmaIcons.arrowRight,
+                  size: 13),
+              iconAlignment: IconAlignment.end,
+              label: Text(arabic ? 'عرض الكل' : 'View all',
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ),
+        categories.isEmpty
+            ? const CategoryShimmerWidget()
+            : SigmaCategoryRows(categories: categories),
+      ]),
+    );
+  }
 }

@@ -426,10 +426,12 @@ class ProductDetailsModel {
     _digitalProductType = json['digital_product_type'];
     _digitalFileReady = json['digital_file_ready'];
     // _images = json['images'].cast<String>();
-    if (json['images_full_url'] != null) {
+    // gallery_full_url starts with the main image like the website; older servers only send images_full_url.
+    final gallery = json['gallery_full_url'] ?? json['images_full_url'];
+    if (gallery != null) {
       _imagesFullUrl = <ImageFullUrl>[];
       _productImagesNull = true;
-      json['images_full_url'].forEach((v) {
+      gallery.forEach((v) {
         ImageFullUrl img = ImageFullUrl.fromJson(v);
         if(img.path !='' && _productImagesNull == true ){
           _productImagesNull = false;

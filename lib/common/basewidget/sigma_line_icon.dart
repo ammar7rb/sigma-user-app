@@ -15,7 +15,8 @@ enum SigmaLine {
   lock,
   delivery,
   orderPlaced,
-  chat
+  chat,
+  stethoscope
 }
 
 class SigmaLineIcon extends StatelessWidget {
@@ -47,6 +48,9 @@ class SigmaLineIcon extends StatelessWidget {
         '<path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4M12 11v11"/>',
     // Not on the website set: same stroke style, for the app's messages tab.
     SigmaLine.chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    // Not on the website set either: the medical devices tab, same stroke style.
+    SigmaLine.stethoscope:
+        '<path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
   };
 
   @override
