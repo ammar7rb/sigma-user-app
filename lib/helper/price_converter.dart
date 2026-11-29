@@ -3,6 +3,13 @@ import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_c
 import 'package:provider/provider.dart';
 
 class PriceConverter {
+  /// Formats like the website: "1,500.00 ج.م", read left to right even in Arabic
+  /// (one LTR isolate), so the number and the symbol never swap places.
+  static String withSymbol(String number, String? symbol, bool symbolOnRight) {
+    if (symbol == null || symbol.isEmpty) return '\u2066$number\u2069';
+    return symbolOnRight ? '\u2066$number\u00A0$symbol\u2069' : '\u2066$symbol\u00A0$number\u2069';
+  }
+
   static String convertPrice(BuildContext context, double? price, {double? discount, String? discountType}) {
     if(discount != null && discountType != null){
       if(discountType == 'amount' || discountType == 'flat') {
@@ -14,19 +21,13 @@ class PriceConverter {
     bool singleCurrency = Provider.of<SplashController>(context, listen: false).configModel!.currencyModel == 'single_currency';
     bool inRight = Provider.of<SplashController>(context, listen: false).configModel!.currencySymbolPosition == 'right';
 
-    // return '${inRight ? '' : Provider.of<SplashController>(context, listen: false).myCurrency!.symbol}'
-    //     '${(singleCurrency? price : price! * Provider.of<SplashController>(context, listen: false).myCurrency!.exchangeRate!
-    //     * (1/Provider.of<SplashController>(context, listen: false).usdCurrency!.exchangeRate!))!.toStringAsFixed(Provider.of<SplashController>(context,listen: false).configModel!.decimalPointSettings??1).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}'
-    //     '${inRight ? Provider.of<SplashController>(context, listen: false).myCurrency!.symbol : ''}';
-
     try{
-      return '${inRight ? '' : Provider.of<SplashController>(context, listen: false).myCurrency!.symbol}'
-          '${(singleCurrency? price : price! * Provider.of<SplashController>(context, listen: false).myCurrency!.exchangeRate!
-          * (1/Provider.of<SplashController>(context, listen: false).usdCurrency!.exchangeRate!))!.toStringAsFixed(Provider.of<SplashController>(context,listen: false).configModel!.decimalPointSettings??1).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}'
-          '${inRight ? Provider.of<SplashController>(context, listen: false).myCurrency!.symbol : ''}';
+      final splash = Provider.of<SplashController>(context, listen: false);
+      final amount = singleCurrency ? price! : price! * splash.myCurrency!.exchangeRate! * (1 / splash.usdCurrency!.exchangeRate!);
+      return withSymbol(amount.toStringAsFixed(splash.configModel!.decimalPointSettings ?? 1)
+          .replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},'), splash.myCurrency!.symbol, inRight);
     }catch(e) {
       return price.toString();
-      // print(e.toString());
     }
 
   }
@@ -59,10 +60,10 @@ class PriceConverter {
     bool singleCurrency = Provider.of<SplashController>(context, listen: false).configModel!.currencyModel == 'single_currency';
     bool inRight = Provider.of<SplashController>(context, listen: false).configModel!.currencySymbolPosition == 'right';
 
-    return '${inRight ? '' : Provider.of<SplashController>(context, listen: false).myCurrency!.symbol}'
-      '${(singleCurrency? price : price!)!
-        .toStringAsFixed(Provider.of<SplashController>(context,listen: false).configModel!.decimalPointSettings??1).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}'
-      '${inRight ? Provider.of<SplashController>(context, listen: false).myCurrency!.symbol : ''}';
+    final splash = Provider.of<SplashController>(context, listen: false);
+    return withSymbol((singleCurrency ? price : price!)!
+        .toStringAsFixed(splash.configModel!.decimalPointSettings ?? 1)
+        .replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},'), splash.myCurrency!.symbol, inRight);
   }
 
   static String convertPriceWithoutSymbol(BuildContext context, double? price, {double? discount, String? discountType}) {

@@ -1,5 +1,7 @@
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/credit_products/screens/credit_products_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/credit_limit_strip.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -85,7 +87,7 @@ class _AccountOverviewSection extends StatelessWidget {
                           'Wallet Balance',
                       value:
                           '${_compact(data!.purchaseBalance)} ${getTranslated('egp_short', context) ?? 'EGP'}',
-                      icon: Icons.account_balance_wallet_rounded,
+                      icon: SigmaIcons.wallet2,
                       color: Theme.of(context).primaryColor,
                       onTap: () async {
                         await Navigator.of(context).push(MaterialPageRoute(
@@ -103,8 +105,8 @@ class _AccountOverviewSection extends StatelessWidget {
                       value: data!.subscriptionActive
                           ? 'مدفوع · ${data!.subscriptionPackageName ?? ''}\nمتبقي ${data!.subscriptionRemainingDays} يومًا'
                           : 'اشترك أو جدّد',
-                      icon: data!.subscriptionActive ? Icons.verified : Icons.calendar_month_outlined,
-                      color: const Color(0xFF14A673),
+                      icon: SigmaIcons.calendarCheck,
+                      color: SigmaCare.success,
                       onTap: () async {
                         await Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) => const MonthlySubscriptionScreen(),
@@ -190,7 +192,7 @@ class _AccountOverviewSection extends StatelessWidget {
                                       fontWeight: FontWeight.w700)),
                             ),
                           const SizedBox(width: 6),
-                          const Icon(Icons.chevron_right_rounded),
+                          const Icon(Icons.chevron_right_rounded, color: SigmaCare.muted),
                         ]),
                       ),
                     ),
@@ -321,7 +323,7 @@ class _MoreScreenState extends State<MoreScreen> {
         ListTile(
             leading: Icon(icon, color: Theme.of(context).primaryColor),
             title: Text(arabic ? ar : en),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const Icon(Icons.chevron_right_rounded, color: SigmaCare.muted),
             onTap: action);
     return Scaffold(
         body: SigmaResponsiveContent(
@@ -338,51 +340,51 @@ class _MoreScreenState extends State<MoreScreen> {
                         onRetry: _loadWalletOverview,
                         onChanged: _loadWalletOverview),
                     menu(
-                        Icons.credit_score_outlined,
+                        SigmaIcons.creditCard2Front,
                         'اشتر الآن وادفع لاحقًا',
                         'Buy now, pay later',
                         () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => const CreditProductsScreen()))),
                     menu(
-                        Icons.person_outline,
+                        SigmaIcons.person,
                         'الملف الشخصي',
                         'Profile',
                         () => RouterHelper.getProfileScreen1Route(
                             action: RouteAction.push)),
                     menu(
-                        Icons.location_on_outlined,
+                        SigmaIcons.geoAlt,
                         'العناوين المحفوظة',
                         'Saved addresses',
                         () => RouterHelper.getAddressListScreen(
                             action: RouteAction.push)),
                     menu(
-                        Icons.receipt_long_outlined,
+                        SigmaIcons.boxSeam,
                         'الطلبات السابقة',
                         'Order history',
                         () => RouterHelper.getOrderScreenRoute(
                             action: RouteAction.push, isBackButtonExist: true)),
                     menu(
-                        Icons.pending_actions,
+                        SigmaIcons.clockHistory,
                         'الطلبات المعلقة',
                         'Pending orders',
                         () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) =>
                                 const PendingPostPurchaseInvoicesScreen()))),
                     menu(
-                        Icons.support_agent,
+                        SigmaIcons.headset,
                         'المساعدة والدعم',
                         'Help & support',
                         () => RouterHelper.getSupportTicketRoute(
                             action: RouteAction.push)),
                   ],
                   menu(
-                      Icons.lock_reset,
+                      SigmaIcons.lock,
                       'نسيت كلمة المرور؟',
                       'Forgot password?',
                       () => RouterHelper.getForgetPasswordScreenRoute(
                           action: RouteAction.push)),
                   menu(
-                      Icons.logout,
+                      SigmaIcons.boxArrowLeft,
                       auth.isLoggedIn() ? 'تسجيل الخروج' : 'تسجيل الدخول',
                       auth.isLoggedIn() ? 'Sign out' : 'Sign in', () {
                     if (!auth.isLoggedIn()) {

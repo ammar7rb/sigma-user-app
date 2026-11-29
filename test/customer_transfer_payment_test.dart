@@ -7,8 +7,8 @@ import 'package:flutter_sixvalley_ecommerce/theme/dark_theme.dart';
 
 void main() {
   setUpAll(() async {
-    await (FontLoader('Cairo')
-          ..addFont(rootBundle.load('assets/fonts/brand/Cairo.ttf')))
+    await (FontLoader('Care')
+          ..addFont(rootBundle.load('assets/fonts/care/IBMPlexSansArabic-400.ttf')))
         .load();
     await (FontLoader('MaterialIcons')
           ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))

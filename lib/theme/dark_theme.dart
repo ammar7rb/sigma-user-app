@@ -4,7 +4,7 @@ Color _primaryColor = const Color(0xFF3B9BFF);
 Color _secondaryColor = const Color(0xFFF58300);
 
 ThemeData dark = ThemeData(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   primaryColor: _primaryColor,
   brightness: Brightness.dark,
   highlightColor: const Color(0xFF182943),

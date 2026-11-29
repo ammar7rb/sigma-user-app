@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
@@ -219,7 +220,7 @@ class _CreditProductsScreenState extends State<CreditProductsScreen> {
               Chip(
                   label: Text(_statusLabel('${r['status']}')),
                   backgroundColor:
-                      responded ? const Color(0xFFDFF5E8) : const Color(0xFFFFF3D9)),
+                      responded ? const Color(0xFFDFF5E8) : SigmaCare.warningSurface),
               if (responded && '${r['admin_response'] ?? ''}'.isNotEmpty)
                 Container(
                   width: double.infinity,

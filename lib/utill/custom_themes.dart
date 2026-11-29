@@ -3,57 +3,57 @@ import 'package:flutter_sixvalley_ecommerce/theme/controllers/theme_controller.d
 import 'package:provider/provider.dart';
 
 const titilliumRegular = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontSize: 12,
 );
 const titleRegular = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontWeight: FontWeight.w500,
   fontSize: 14,
 
 );
 const titleHeader = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontWeight: FontWeight.w600,
   fontSize: 16,
 
 );
 const titilliumSemiBold = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontSize: 12,
   fontWeight: FontWeight.w600,
 );
 
 const titilliumBold = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontSize: 14,
   fontWeight: FontWeight.w700,
 );
 const titilliumItalic = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontSize: 14,
   fontStyle: FontStyle.italic,
 );
 
 const textRegular = TextStyle(
-  fontFamily: 'Cairo',
-  fontWeight: FontWeight.w300,
+  fontFamily: 'Care',
+  fontWeight: FontWeight.w400,
   fontSize: 14,
 );
 
 const textMedium = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontSize: 14,
   fontWeight: FontWeight.w500
 );
 const textBold = TextStyle(
-    fontFamily: 'Cairo',
+    fontFamily: 'Care',
     fontSize: 14,
     fontWeight: FontWeight.w600
 );
 
 const robotoBold = TextStyle(
-  fontFamily: 'Cairo',
+  fontFamily: 'Care',
   fontSize: 14,
   fontWeight: FontWeight.w700,
 );

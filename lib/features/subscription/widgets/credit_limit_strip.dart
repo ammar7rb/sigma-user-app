@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'dart:async';
 import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile_contrroller.dart';
 import 'package:provider/provider.dart';
@@ -160,10 +161,10 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
     final projected = available - (amount == reserved ? 0 : amount);
     final ratio = granted > 0 ? projected / granted : 0;
     final color = ratio > .5
-        ? const Color(0xFF14613D)
+        ? SigmaCare.success
         : ratio > .1
-            ? const Color(0xFF885000)
-            : const Color(0xFFB42318);
+            ? SigmaCare.warning
+            : SigmaCare.danger;
     final text = ratio > .5
         ? 'متاح'
         : ratio > .1

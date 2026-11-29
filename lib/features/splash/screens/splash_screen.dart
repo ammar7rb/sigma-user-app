@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -463,11 +464,11 @@ class _SplashWidgetState extends State<SplashWidget>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: const Color(0xFF001C68),
+        systemNavigationBarColor: SigmaCare.primaryDark,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: ColoredBox(
-        color: const Color(0xFF00349A),
+        color: SigmaCare.primary,
         child: Stack(
           fit: StackFit.expand,
           children: [

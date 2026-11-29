@@ -1,6 +1,7 @@
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/customer_account_number_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/customer_communication_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/profile_image_shortcut.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
@@ -62,12 +63,12 @@ class ProfileInfoSectionWidget extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF075ACB), Color(0xFF249DEB)],
+                  colors: [SigmaCare.primary, SigmaCare.primaryDark],
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF075ACB).withValues(alpha: .20),
+                    color: SigmaCare.primary.withValues(alpha: .20),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   )

@@ -113,17 +113,16 @@ flutter:
     - assets/svg/
 
   fonts:
-    - family: Cairo
+    - family: Care
       fonts:
-        - asset: assets/fonts/brand/Cairo.ttf
-    - family: NotoKufiArabic
-      fonts:
-        - asset: assets/fonts/brand/NotoKufiArabic.ttf
-    - family: SF-Pro-Rounded-Regular
-      fonts:
-        - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
+        - asset: assets/fonts/care/IBMPlexSansArabic-400.ttf
           weight: 400
-        - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
+        - asset: assets/fonts/care/IBMPlexSansArabic-500.ttf
           weight: 500
-        - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
+        - asset: assets/fonts/care/IBMPlexSansArabic-600.ttf
           weight: 600
+        - asset: assets/fonts/care/IBMPlexSansArabic-700.ttf
+          weight: 700
+    - family: BootstrapIcons
+      fonts:
+        - asset: assets/fonts/care/bootstrap-icons.ttf

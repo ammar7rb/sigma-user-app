@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
@@ -48,7 +49,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                 Stack(children: [
                   Container(height: 150, decoration: const BoxDecoration(gradient: LinearGradient(
                     begin: Alignment.topRight, end: Alignment.bottomLeft,
-                    colors: [Color(0xFF59C9FA), Color(0xFF0878F9)]))),
+                    colors: [SigmaCare.primary, SigmaCare.primaryDark]))),
                   Image.asset(Images.loginBg,fit: BoxFit.cover,height: 150, opacity : const AlwaysStoppedAnimation(.15)),
 
                   if(widget.referCode != null)

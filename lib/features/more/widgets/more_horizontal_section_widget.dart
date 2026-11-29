@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
@@ -17,26 +18,26 @@ class MoreHorizontalSection extends StatelessWidget {
     final items = <_QuickItem>[
       if (!isGuestMode)
         _QuickItem(
-            Icons.account_balance_wallet_rounded,
+            SigmaIcons.wallet2,
             getTranslated('wallet_my_wallet', context) ?? 'Wallet',
             () => RouterHelper.getWalletRoute(
                 action: RouteAction.push, isBackButtonExist: true)),
       _QuickItem(
-          Icons.shopping_cart_rounded,
+          SigmaIcons.cart3,
           getTranslated('cart', context) ?? 'Cart',
           () => RouterHelper.getCartScreenRoute(action: RouteAction.push),
           badge: Provider.of<CartController>(context, listen: false)
               .cartList
               .length),
       _QuickItem(
-          Icons.favorite_rounded,
+          SigmaIcons.heart,
           getTranslated('wishlist', context) ?? 'Wishlist',
           () => RouterHelper.getWishListRoute(action: RouteAction.push),
           badge:
               Provider.of<WishListController>(context).wishList?.length ?? 0),
       if (isGuestMode)
         _QuickItem(
-            Icons.local_offer_rounded,
+            SigmaIcons.tag,
             getTranslated('offers', context) ?? 'Offers',
             () => RouterHelper.getOfferProductListScreenRoute(
                 action: RouteAction.push)),

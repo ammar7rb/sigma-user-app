@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:intl/intl.dart';
 
 class MonthlySubscriptionSummary extends StatelessWidget {
@@ -29,11 +30,11 @@ class MonthlySubscriptionSummary extends StatelessWidget {
               child: Text('${subscription['package_name'] ?? 'باقتك الحالية'}',
                   style: theme.textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w800))),
-          const Icon(Icons.check_circle, size: 18, color: Color(0xFF238451)),
+          const Icon(Icons.check_circle, size: 18, color: SigmaCare.success),
           const SizedBox(width: 6),
           Text('مدفوع',
               style: theme.textTheme.labelLarge
-                  ?.copyWith(color: const Color(0xFF238451)))
+                  ?.copyWith(color: SigmaCare.success))
         ]),
         const SizedBox(height: 8),
         Text(

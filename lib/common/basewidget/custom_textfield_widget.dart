@@ -1,4 +1,5 @@
 import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -67,7 +68,7 @@ class CustomTextFieldWidget extends StatefulWidget {
     this.titleText,
     this.nextFocus,
     this.isEnabled = true,
-    this.borderColor = const Color(0xFFBFBFBF),
+    this.borderColor = SigmaCare.border,
     this.inputType = TextInputType.text,
     this.inputAction = TextInputAction.next,
     this.maxLines = 1,
@@ -142,7 +143,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
           RichText(text: TextSpan(
               text: widget.titleText ?? "", style: Theme.of(context).textTheme.titleMedium!.copyWith(
               fontWeight: FontWeight.w400,
-              fontSize: 14, color: const Color(0xFF202532)), children: [
+              fontSize: 14, color: SigmaCare.ink), children: [
                 if (widget.isRequiredFill)
                   TextSpan(text: " *", style: Theme.of(context).textTheme.titleMedium!.copyWith(
                         fontWeight: FontWeight.w500, fontSize: 16, color: Colors.red))])),

@@ -6,7 +6,7 @@ import 'package:flutter_sixvalley_ecommerce/features/auth/widgets/checkout_regis
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    final font = FontLoader('Cairo')..addFont(rootBundle.load('assets/fonts/brand/Cairo.ttf'));
+    final font = FontLoader('Care')..addFont(rootBundle.load('assets/fonts/care/IBMPlexSansArabic-400.ttf'));
     await font.load();
     final icons = FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
@@ -34,7 +34,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(theme: ThemeData(fontFamily: 'Cairo', colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff1a428a)), useMaterial3: true),
+    await tester.pumpWidget(MaterialApp(theme: ThemeData(fontFamily: 'Care', colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff1a428a)), useMaterial3: true),
       home: Directionality(textDirection: TextDirection.rtl, child: Scaffold(appBar: AppBar(title: const Text('إكمال الشراء')),
         body: RepaintBoundary(key: const Key('preview'), child: Padding(padding: const EdgeInsets.all(24), child: CheckoutRegistrationForm(onSubmit: (_, __, ___) async {}, onLogin: () {}))),
       ))));

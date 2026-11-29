@@ -7,7 +7,7 @@ import 'package:flutter_sixvalley_ecommerce/features/more/domain/models/account_
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    await (FontLoader('Cairo')..addFont(rootBundle.load('assets/fonts/brand/Cairo.ttf'))).load();
+    await (FontLoader('Care')..addFont(rootBundle.load('assets/fonts/care/IBMPlexSansArabic-400.ttf'))).load();
     await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
@@ -36,7 +36,7 @@ void main() {
   testWidgets('RTL active subscription preview has no overflow', (tester) async {
     tester.view.physicalSize=const Size(430,932);tester.view.devicePixelRatio=1;
     addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(theme:ThemeData(fontFamily:'Cairo',useMaterial3:true,
+    await tester.pumpWidget(MaterialApp(theme:ThemeData(fontFamily:'Care',useMaterial3:true,
       colorScheme:ColorScheme.fromSeed(seedColor:const Color(0xff1a428a))),
       home:Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('الاشتراك الشهري')),
         body:const Padding(padding:EdgeInsets.all(20),child:MonthlySubscriptionSummary(subscription:{

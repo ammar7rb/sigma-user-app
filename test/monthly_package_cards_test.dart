@@ -6,8 +6,8 @@ import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/monthl
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    await (FontLoader('Cairo')
-          ..addFont(rootBundle.load('assets/fonts/brand/Cairo.ttf')))
+    await (FontLoader('Care')
+          ..addFont(rootBundle.load('assets/fonts/care/IBMPlexSansArabic-400.ttf')))
         .load();
     await (FontLoader('MaterialIcons')
           ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
@@ -24,7 +24,7 @@ void main() {
     int? chosenQuantity;
     await tester.pumpWidget(MaterialApp(
         theme: ThemeData(
-            fontFamily: 'Cairo',
+            fontFamily: 'Care',
             useMaterial3: true,
             colorScheme:
                 ColorScheme.fromSeed(seedColor: const Color(0xFF1A428A))),

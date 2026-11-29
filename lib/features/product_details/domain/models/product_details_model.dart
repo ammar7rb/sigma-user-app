@@ -492,12 +492,12 @@ class ProductDetailsModel {
     }
 
     _published = json['published'];
-    _unitPrice = json['unit_price'].toDouble();
-    _purchasePrice = json['purchase_price'].toDouble();
+    _unitPrice = (json['unit_price'] as num?)?.toDouble() ?? 0;
+    _purchasePrice = (json['purchase_price'] as num?)?.toDouble() ?? 0;
     // _tax = json['tax'].toDouble();
     _taxModel = json['tax_model'];
     _taxType = json['tax_type'];
-    _discount = json['discount'].toDouble();
+    _discount = (json['discount'] as num?)?.toDouble() ?? 0;
     _discountType = json['discount_type'];
     _currentStock = json['current_stock'];
     if(json['minimum_order_qty'] != null){
@@ -519,7 +519,7 @@ class ProductDetailsModel {
     _metaImage = json['meta_image'];
     _requestStatus = int.parse(json['request_status'].toString());
     _deniedNote = json['denied_note'];
-    _shippingCost = json['shipping_cost'].toDouble();
+    _shippingCost = (json['shipping_cost'] as num?)?.toDouble() ?? 0;
     _multiplyQty = json['multiply_qty'];
     _code = json['code'];
     if(json['reviews_count'] != null){

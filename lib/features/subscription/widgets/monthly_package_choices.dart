@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:intl/intl.dart';
 
 class MonthlyPackageChoices extends StatefulWidget {
@@ -41,7 +42,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
         ? null
         : offers.firstWhere((item) => item['id'] == selectedOfferId,
             orElse: () => offers.first) as Map;
-    final accent = dark ? const Color(0xFFFFB985) : const Color(0xFFAB430C);
+    final accent = dark ? const Color(0xFFFFB985) : SigmaCare.primary;
     final muted = theme.colorScheme.onSurfaceVariant;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 24),
@@ -94,7 +95,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                       number(allowance['base_limit']));
           final emphasized = i % 3 == 1;
           final border = current
-              ? const Color(0xFF238451)
+              ? SigmaCare.success
               : selected
                   ? theme.colorScheme.primary
                   : emphasized
@@ -107,7 +108,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                   color: emphasized
                       ? (dark
                           ? const Color(0xFF35261D)
-                          : const Color(0xFFFFF8F1))
+                          : SigmaCare.primaryLight)
                       : theme.colorScheme.surface,
                   border: Border.all(
                       color: border, width: current || selected ? 2 : 1),
@@ -133,7 +134,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                                 current ? 'مدفوع · الباقة الحالية' : 'مختارة',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                     color: current
-                                        ? const Color(0xFF14613D)
+                                        ? SigmaCare.success
                                         : theme
                                             .colorScheme.onPrimaryContainer))),
                     ]),
@@ -154,8 +155,8 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                       FilledButton(
                           style: FilledButton.styleFrom(
                               backgroundColor: emphasized
-                                  ? const Color(0xFFAB430C)
-                                  : const Color(0xFF242D3D),
+                                  ? SigmaCare.primary
+                                  : SigmaCare.ink,
                               foregroundColor: Colors.white,
                               minimumSize: const Size.fromHeight(48)),
                           onPressed: locked

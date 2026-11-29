@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
@@ -142,9 +143,9 @@ class _CustomerWithdrawalScreenState extends State<CustomerWithdrawalScreen> {
 
   Widget statusChip(String? status) {
     final (label, color) = switch (status) {
-      'approved' => ('معتمدة', const Color(0xFF12805C)),
-      'rejected' => ('مرفوضة', const Color(0xFFB42318)),
-      _ => ('الإدارة بتراجعها', const Color(0xFF9A5B06)),
+      'approved' => ('معتمدة', SigmaCare.success),
+      'rejected' => ('مرفوضة', SigmaCare.danger),
+      _ => ('الإدارة بتراجعها', SigmaCare.warning),
     };
     return Chip(label: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700)), visualDensity: VisualDensity.compact);
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -42,10 +43,10 @@ class CustomButton extends StatelessWidget {
     final surface = onTap == null
         ? Theme.of(context).disabledColor
         : backgroundColor ??
-            (isBuy ? const Color(0xffFE961C) : Theme.of(context).primaryColor);
+            (isBuy ? SigmaCare.primary : Theme.of(context).primaryColor);
     final foreground = textColor ??
         (surface.computeLuminance() > 0.18
-            ? const Color(0xFF172942)
+            ? SigmaCare.ink
             : Colors.white);
     final progressColor = loadingColor ?? foreground;
     return TextButton(

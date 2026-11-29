@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
+import 'package:flutter_sixvalley_ecommerce/features/product/enums/product_type.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_product_card.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/credit_limit_strip.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/domain/homepage_product_sections.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
@@ -8,9 +15,6 @@ import 'package:flutter_sixvalley_ecommerce/features/category/widgets/category_l
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/home_screens.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/widgets/search_home_page_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/product_model.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_image_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/favourite_button_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 
 class SigmaCareHomeScreen extends StatefulWidget {
@@ -35,8 +39,11 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
     try {
       final response =
           await di.sl<DioClient>().get('/api/v1/banners/homepage-layout');
-      final data = await readHomepageProductSections(Map<String, dynamic>.from(response.data), () async {
-        final latest = await di.sl<DioClient>().get('/api/v1/products/latest?guest_id=1&limit=20&offset=1');
+      final data = await readHomepageProductSections(
+          Map<String, dynamic>.from(response.data), () async {
+        final latest = await di
+            .sl<DioClient>()
+            .get('/api/v1/products/latest?guest_id=1&limit=20&offset=1');
         return Map<String, dynamic>.from(latest.data);
       });
       if (mounted) {
@@ -55,11 +62,38 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final arabic = Directionality.of(context) == TextDirection.rtl;
+    // Same titles and descriptions as the website home rows.
     const labels = {
-      'latest_products': ['أحدث المنتجات', 'Latest Products'],
-      'featured_products': ['المنتجات المميزة', 'Featured Products'],
-      'featured_deals': ['اشتري ووفر', 'Shop & Save'],
-      'savings_offers': ['عروض التوفير', 'Savings Offers'],
+      'latest_products': [
+        'أحدث المنتجات',
+        'Latest Products',
+        'اكتشف أحدث الإضافات إلى متجر سيجما.',
+        'Explore the latest additions to SIGMA.'
+      ],
+      'featured_products': [
+        'المنتجات المميزة',
+        'Featured Products',
+        'المنتجات المميزة في مكان واحد.',
+        'Discover our featured products.'
+      ],
+      'featured_deals': [
+        'اشتري ووفر',
+        'Shop & Save',
+        'تصفح المنتجات المتاحة بأسعار مخفضة.',
+        'Explore products with current discounts.'
+      ],
+      'savings_offers': [
+        'عروض التوفير',
+        'Savings Offers',
+        'كل المنتجات المتاحة في مكان واحد.',
+        'All available products in one place.'
+      ],
+    };
+    const viewAll = {
+      'latest_products': ProductType.latestProduct,
+      'featured_products': ProductType.featuredProduct,
+      'featured_deals': ProductType.discountedProduct,
+      'savings_offers': ProductType.allProduct,
     };
     return SafeArea(
         child: RefreshIndicator(
@@ -72,11 +106,10 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
               children: [
                 Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                    child: Text('SIGMA',
-                        style: TextStyle(
-                            fontSize: 25,
-                            fontWeight: FontWeight.w800,
-                            color: Theme.of(context).primaryColor))),
+                    child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Image.asset(Images.sigmaPrimaryLogo,
+                            height: 34, semanticLabel: 'SIGMA'))),
                 InkWell(
                     onTap: () =>
                         RouterHelper.getSearchRoute(action: RouteAction.push),
@@ -103,22 +136,22 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20),
-                                  child: Text(
-                                      labels[section['key']]?[arabic ? 0 : 1] ??
-                                          section['title'] as String,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w700))),
+                              _RowHeading(
+                                title: labels[section['key']]
+                                        ?[arabic ? 0 : 1] ??
+                                    section['title'] as String,
+                                description: labels[section['key']]
+                                    ?[arabic ? 2 : 3],
+                                viewAllLabel: arabic ? 'عرض الكل' : 'View all',
+                                productType: viewAll[section['key']],
+                              ),
                               const SizedBox(height: 12),
                               _CareProductRail(
                                   products: (section['products'] as List)
                                       .map((p) => Product.fromJson(p))
                                       .toList()),
                             ])),
+                _TrackOrderBand(arabic: arabic),
                 const SizedBox(height: 28),
               ],
             )));
@@ -158,7 +191,7 @@ class _CareProductRailState extends State<_CareProductRail>
         MediaQuery.disableAnimationsOf(context)) {
       return;
     }
-    final cycle = widget.products.length * 232.0;
+    final cycle = widget.products.length * (sigmaRailCardWidth(context) + 12);
     final next = _scroll.offset + seconds.clamp(0.0, .1) * 22;
     _scroll.jumpTo(next >= cycle * 2
         ? next - cycle
@@ -181,7 +214,7 @@ class _CareProductRailState extends State<_CareProductRail>
         onPointerUp: (_) => _paused = false,
         onPointerCancel: (_) => _paused = false,
         child: SizedBox(
-            height: 310,
+            height: sigmaRailHeight(sigmaRailCardWidth(context)),
             child: ListView.separated(
               controller: _scroll,
               scrollDirection: Axis.horizontal,
@@ -191,86 +224,120 @@ class _CareProductRailState extends State<_CareProductRail>
                   : widget.products.length * 3,
               separatorBuilder: (context, index) => const SizedBox(width: 12),
               itemBuilder: (_, index) => SizedBox(
-                  width: 220,
-                  child: _CareProductCard(
+                  width: sigmaRailCardWidth(context),
+                  child: SigmaProductCard(
                       product:
                           widget.products[index % widget.products.length])),
             )),
       ));
 }
 
-class _CareProductCard extends StatelessWidget {
-  final Product product;
-  const _CareProductCard({required this.product});
+/// The website's closing band: «تتبع الطلب» and «تواصل معنا».
+class _TrackOrderBand extends StatelessWidget {
+  final bool arabic;
+  const _TrackOrderBand({required this.arabic});
+
   @override
   Widget build(BuildContext context) {
-    final discounted = (product.discount ?? 0) > 0;
-    return Material(
-      color: Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-            color: Theme.of(context).dividerColor.withValues(alpha: .15)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => RouterHelper.getProductDetailsRoute(
-            action: RouteAction.push,
-            productId: product.id,
-            slug: product.slug ?? ''),
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Stack(children: [
-            Padding(
-                padding: const EdgeInsets.all(12),
-                child: CustomImageWidget(
-                    image: product.thumbnailFullUrl?.path ?? '',
-                    height: 176,
-                    width: double.infinity,
-                    fit: BoxFit.contain)),
-            PositionedDirectional(
-                top: 10,
-                end: 10,
-                child: SizedBox(
-                    width: 34,
-                    height: 34,
-                    child: FavouriteButtonWidget(productId: product.id))),
-          ]),
-          Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Text(product.name ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 15, height: 1.4, fontWeight: FontWeight.w600))),
-          const Spacer(),
-          Padding(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (discounted)
-                      Text(
-                          PriceConverter.convertPrice(
-                              context, product.unitPrice),
-                          style: TextStyle(
-                              fontSize: 12,
-                              decoration: TextDecoration.lineThrough,
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.color)),
-                    Text(
-                        PriceConverter.convertPrice(context, product.unitPrice,
-                            discount: product.discount,
-                            discountType: product.discountType),
-                        style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).primaryColor)),
-                  ])),
+    final loggedIn =
+        Provider.of<AuthController>(context, listen: false).isLoggedIn();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(SigmaCare.space20),
+        decoration: BoxDecoration(
+            color: SigmaCare.primary,
+            borderRadius: BorderRadius.circular(SigmaCare.radiusShelf)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(arabic ? 'تتبع الطلب' : 'Track order',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: SigmaCare.space4),
+          Text(
+              arabic
+                  ? 'تابع طلبك وتواصل معنا في أي خطوة.'
+                  : 'Track your order and contact us whenever you need help.',
+              style: const TextStyle(
+                  color: Colors.white, fontSize: 13, height: 1.7)),
+          const SizedBox(height: SigmaCare.space16),
+          Wrap(
+              spacing: SigmaCare.space12,
+              runSpacing: SigmaCare.space8,
+              children: [
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: SigmaCare.primary),
+                  onPressed: () => loggedIn
+                      ? RouterHelper.getOrderScreenRoute(
+                          action: RouteAction.push)
+                      : RouterHelper.getGuestTrackOrderRoute(
+                          action: RouteAction.push),
+                  child: Text(arabic ? 'تتبع الطلب' : 'Track order'),
+                ),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white)),
+                  onPressed: () => loggedIn
+                      ? RouterHelper.getSupportTicketRoute(
+                          action: RouteAction.push)
+                      : RouterHelper.getContactUsScreenRoute(
+                          action: RouteAction.push),
+                  child: Text(arabic ? 'تواصل معنا' : 'Contact us'),
+                ),
+              ]),
         ]),
       ),
     );
   }
+}
+
+/// Centered row title, description and «عرض الكل», like `.care-row-title` on the website.
+class _RowHeading extends StatelessWidget {
+  final String title;
+  final String? description;
+  final String viewAllLabel;
+  final ProductType? productType;
+  const _RowHeading(
+      {required this.title,
+      this.description,
+      required this.viewAllLabel,
+      this.productType});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(children: [
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 21,
+                  height: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: SigmaCare.ink)),
+          if (description != null) ...[
+            const SizedBox(height: SigmaCare.space4),
+            Text(description!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: SigmaCare.muted)),
+          ],
+          if (productType != null)
+            TextButton.icon(
+              onPressed: () => RouterHelper.getViewAllProductScreenRoute(
+                  productType: productType!, action: RouteAction.push),
+              icon: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? SigmaIcons.arrowLeft
+                      : SigmaIcons.arrowRight,
+                  size: 14),
+              iconAlignment: IconAlignment.end,
+              label: Text(viewAllLabel,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600)),
+            ),
+        ]),
+      );
 }

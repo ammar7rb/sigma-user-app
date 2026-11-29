@@ -147,7 +147,7 @@ void main() {
     expect(transfer, contains('senderIdentifierController'));
     expect(transfer, contains('_pickedImage'));
     expect(insurance, contains("getTranslated('deposit_insurance_balance', context)"));
-    expect(pubspec, contains('family: Cairo'));
+    expect(pubspec, contains('family: Care'));
   });
 
   test('every visual preview has an API-backed production counterpart', () {

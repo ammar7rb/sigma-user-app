@@ -1,5 +1,6 @@
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/sigma_care_home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/controllers/cart_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/screens/cart_screen.dart';
@@ -139,21 +140,11 @@ class DashBoardScreenState extends State<DashBoardScreen> {
             body:
                 PageStorage(bucket: bucket, child: _screens[_pageIndex].screen),
             bottomNavigationBar: Container(
-                height: 76,
-                decoration: BoxDecoration(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(24)),
-                  border: Border(
-                      top: BorderSide(color: Theme.of(context).dividerColor)),
-                  color: Theme.of(context).navigationBarTheme.backgroundColor ??
-                      Theme.of(context).cardColor,
-                  boxShadow: [
-                    BoxShadow(
-                        offset: const Offset(0, -4),
-                        blurRadius: 18,
-                        spreadRadius: 0,
-                        color: Colors.black.withValues(alpha: .08))
-                  ],
+                padding: EdgeInsets.fromLTRB(
+                    4, 9, 4, 9 + MediaQuery.paddingOf(context).bottom),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: SigmaCare.border)),
                 ),
                 child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,

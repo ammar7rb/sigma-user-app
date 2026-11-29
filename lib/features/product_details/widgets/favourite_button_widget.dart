@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/controllers/search_product_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shop/domain/models/shop_navigation_model.dart';
@@ -14,12 +16,17 @@ class FavouriteButtonWidget extends StatelessWidget {
   final int? productId;
   final bool? fromProductDetails;
   final SellerNavigationModel? sellerNavigationModel;
+
+  /// The website product-card style: a 36px white circle with a primary heart,
+  /// filled primary when the product is in the wishlist.
+  final bool sigmaCircle;
   const FavouriteButtonWidget(
       {super.key,
       this.backgroundColor = Colors.black,
       this.productId,
       this.fromProductDetails = false,
-      this.sellerNavigationModel});
+      this.sellerNavigationModel,
+      this.sigmaCircle = false});
   @override
   Widget build(BuildContext context) {
     bool isDarkMode = Provider.of<ThemeController>(context).darkTheme;
@@ -53,49 +60,65 @@ class FavouriteButtonWidget extends StatelessWidget {
                   : wishProvider.addWishList(productId);
             }
           },
-          child: Container(
-            height: (fromProductDetails ?? false) ? 40 : null,
-            width: (fromProductDetails ?? false) ? 40 : null,
-            decoration: BoxDecoration(
-              color:
-                  isDarkMode ? Colors.transparent : Theme.of(context).cardColor,
-              border: Border.all(
-                  color: isDarkMode
-                      ? Theme.of(context).primaryColor
-                      : Colors.transparent,
-                  width: 1),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context)
-                      .textTheme
-                      .bodyLarge!
-                      .color!
-                      .withValues(alpha: 0.10),
-                  spreadRadius: 0,
-                  blurRadius: 15,
-                  offset: const Offset(0, 3),
-                )
-              ],
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeEight),
-              transform: Matrix4.translationValues(0, 1, 0),
-              child: Icon(
-                wishProvider.addedIntoWish.contains(productId)
-                    ? CupertinoIcons.heart_fill
-                    : CupertinoIcons.heart,
-                color: wishProvider.addedIntoWish.contains(productId)
-                    ? Theme.of(context).primaryColor
-                    : isDarkMode
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).textTheme.bodyLarge?.color,
-                size: Dimensions.paddingSizeDefaultAddress,
-              ),
-            ),
-          ),
+          child: sigmaCircle
+              ? _sigmaCircle(wishProvider.addedIntoWish.contains(productId))
+              : Container(
+                  height: (fromProductDetails ?? false) ? 40 : null,
+                  width: (fromProductDetails ?? false) ? 40 : null,
+                  decoration: BoxDecoration(
+                    color: isDarkMode
+                        ? Colors.transparent
+                        : Theme.of(context).cardColor,
+                    border: Border.all(
+                        color: isDarkMode
+                            ? Theme.of(context).primaryColor
+                            : Colors.transparent,
+                        width: 1),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Theme.of(context)
+                            .textTheme
+                            .bodyLarge!
+                            .color!
+                            .withValues(alpha: 0.10),
+                        spreadRadius: 0,
+                        blurRadius: 15,
+                        offset: const Offset(0, 3),
+                      )
+                    ],
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(Dimensions.paddingSizeEight),
+                    transform: Matrix4.translationValues(0, 1, 0),
+                    child: Icon(
+                      wishProvider.addedIntoWish.contains(productId)
+                          ? CupertinoIcons.heart_fill
+                          : CupertinoIcons.heart,
+                      color: wishProvider.addedIntoWish.contains(productId)
+                          ? Theme.of(context).primaryColor
+                          : isDarkMode
+                              ? Theme.of(context).primaryColor
+                              : Theme.of(context).textTheme.bodyLarge?.color,
+                      size: Dimensions.paddingSizeDefaultAddress,
+                    ),
+                  ),
+                ),
         );
       });
     });
   }
+
+  Widget _sigmaCircle(bool active) => Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: active ? SigmaCare.primary : SigmaCare.surface,
+          shape: BoxShape.circle,
+          border: Border.all(
+              color: active ? SigmaCare.primary : SigmaCare.subtleBorder),
+        ),
+        child: Icon(active ? SigmaIcons.heartFill : SigmaIcons.heart,
+            size: 15, color: active ? Colors.white : SigmaCare.primary),
+      );
 }

@@ -97,6 +97,12 @@ class _ViewAllProductScreenState extends State<ViewAllProductScreen> {
       case ProductType.justForYou:
         return 'just_for_you';
 
+      case ProductType.discountedProduct:
+        return 'discounted_product';
+
+      case ProductType.allProduct:
+        return 'all_products';
+
       default:
         return 'latest_product';
     }
