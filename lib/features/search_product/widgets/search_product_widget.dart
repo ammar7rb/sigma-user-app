@@ -56,7 +56,7 @@ class _SearchProductWidgetState extends State<SearchProductWidget> {
 
                 InkWell(onTap: () => showModalBottomSheet(context: context,
                   isScrollControlled: true, backgroundColor: Colors.transparent,
-                  builder: (c) =>  const ProductFilterDialog(fromShop: false)),
+                  builder: (c) =>  const ProductFilterDialog()),
 
                   child: Stack(children: [
                       Container(padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),

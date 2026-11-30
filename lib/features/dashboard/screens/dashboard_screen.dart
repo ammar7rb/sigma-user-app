@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/auth/screens/customer_suspended_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/sigma_care_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
@@ -49,11 +50,13 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         .getBusinessPagesList('default');
     Provider.of<SplashController>(context, listen: false)
         .getBusinessPagesList('pages');
-    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-      Provider.of<CartController>(context, listen: false).mergeGuestCart();
-      Provider.of<WishListController>(context, listen: false).getWishList('');
-      Provider.of<RestockController>(context, listen: false)
-          .getRestockProductList(1, getAll: true);
+    final auth = context.read<AuthController>();
+    if (auth.isLoggedIn()) {
+      if (!auth.accountSuspended) {
+        context.read<CartController>().mergeGuestCart();
+        context.read<WishListController>().getWishList('');
+        context.read<RestockController>().getRestockProductList(1, getAll: true);
+      }
       Provider.of<ProfileController>(context, listen: false)
           .getUserInfo(context);
     }
@@ -117,6 +120,9 @@ class DashBoardScreenState extends State<DashBoardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthController>();
+    final blocked = auth.isLoggedIn() && auth.accountSuspended &&
+        (_screens[_pageIndex].name == 'cart' || _screens[_pageIndex].name == 'profile');
     return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) async {
@@ -139,7 +145,9 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         child: Scaffold(
             key: _scaffoldKey,
             body:
-                PageStorage(bucket: bucket, child: _screens[_pageIndex].screen),
+                PageStorage(bucket: bucket, child: blocked
+                    ? CustomerSuspendedScreen(onBrowse: () => _setPage(0))
+                    : _screens[_pageIndex].screen),
             bottomNavigationBar: Container(
                 padding: EdgeInsets.fromLTRB(
                     4, 9, 4, 9 + MediaQuery.paddingOf(context).bottom),

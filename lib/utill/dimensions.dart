@@ -61,6 +61,5 @@ class Dimensions {
   static const double radiusHundred = 100.0;
   static const double menuIconSize = 25.0;
   static const double featuredProductCard = 370.0;
-  static const double compareCardWidget = 200.0;
   static const double clearanceHomeTitleHeight = 60.0;
 }

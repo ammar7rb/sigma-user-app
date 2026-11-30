@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/support/screens/support_ticket_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 
-/// Same as the website: a suspended customer stays signed in, but can only
-/// message the administration until the account is reactivated.
+const customerSuspendedMessage =
+    'حسابك موقوف مؤقتًا من الإدارة، فمش هتقدر تشتري أو تعمل أي إجراء لحد ما يرجع. تقدر تتصفح المنتجات وتراسل الإدارة من «الدعم الفني».';
+
 class CustomerSuspendedScreen extends StatelessWidget {
-  const CustomerSuspendedScreen({super.key});
+  final VoidCallback? onBrowse;
+
+  const CustomerSuspendedScreen({super.key, this.onBrowse});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
+    return Scaffold(
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -33,7 +33,7 @@ class CustomerSuspendedScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 10),
-                  Text('الإدارة وقفت الحساب مؤقتًا. تقدر تراسل الدعم وتعرف السبب، وأول ما الحساب يرجع هتقدر تستخدمه عادي.',
+                  Text(customerSuspendedMessage,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant, height: 1.7)),
                   const SizedBox(height: 26),
@@ -41,11 +41,17 @@ class CustomerSuspendedScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 52,
                     child: FilledButton.icon(
-                      onPressed: () => Navigator.of(context)
-                          .push(MaterialPageRoute(builder: (_) => const SupportTicketScreen())),
+                      onPressed: () => RouterHelper.getSupportTicketRoute(
+                          action: RouteAction.push),
                       icon: const Icon(Icons.support_agent_rounded),
                       label: const Text('راسل الإدارة'),
                     ),
+                  ),
+                  TextButton(
+                    onPressed: onBrowse ??
+                        () => RouterHelper.getDashboardRoute(
+                            action: RouteAction.pushNamedAndRemoveUntil),
+                    child: const Text('تصفح المنتجات'),
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -56,7 +62,6 @@ class CustomerSuspendedScreen extends StatelessWidget {
                         final auth = Provider.of<AuthController>(context, listen: false);
                         await auth.logOut();
                         await auth.clearSharedData();
-                        auth.setAccountSuspended(false);
                         RouterHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
                       },
                       child: const Text('تسجيل الخروج'),
@@ -67,7 +72,6 @@ class CustomerSuspendedScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }

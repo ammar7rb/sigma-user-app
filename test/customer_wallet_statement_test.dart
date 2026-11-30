@@ -75,7 +75,7 @@ void main() {
   });
   tearDown(() async => di.sl.reset());
   testWidgets(
-      'statement renders operation method reference invoice and admin note, pages independently',
+      'statement renders operation method reference order and admin note, pages independently',
       (tester) async {
     await tester.pumpWidget(ChangeNotifierProvider<SplashController>(
         create: (_) => WalletSplash(),
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تجديد الحد الائتماني · Silver'), findsOneWidget);
     expect(find.textContaining('PKG-5'), findsOneWidget);
-    expect(find.textContaining('INV-12'), findsOneWidget);
+    expect(find.textContaining('طلب #12'), findsOneWidget);
     expect(find.textContaining('ملاحظة الإدارة: تمت المطابقة'), findsOneWidget);
     await tester.ensureVisible(find.text('wallet_next').last);
     await tester.tap(find.text('wallet_next').last);

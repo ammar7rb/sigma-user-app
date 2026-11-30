@@ -5,15 +5,13 @@ import 'package:intl/intl.dart';
 class MonthlyPackageChoices extends StatefulWidget {
   final Map<String, dynamic> data;
   final bool busy;
-  final void Function(int? packageId, int? offerId) onBuy;
-  final void Function(int offerId, int quantity)? onIncrease;
+  final void Function(int packageId) onBuy;
   final void Function(int packageId)? onRenew;
   const MonthlyPackageChoices(
       {super.key,
       required this.data,
       required this.busy,
       required this.onBuy,
-      this.onIncrease,
       this.onRenew});
   @override
   State<MonthlyPackageChoices> createState() => _MonthlyPackageChoicesState();
@@ -153,7 +151,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                               minimumSize: const Size.fromHeight(48)),
                           onPressed: locked
                               ? null
-                              : () => widget.onBuy(p['id'] as int, null),
+                              : () => widget.onBuy(p['id'] as int),
                           child: Text(active
                               ? 'ترقية من رصيد المحفظة'
                               : 'اشتراك من رصيد المحفظة'))

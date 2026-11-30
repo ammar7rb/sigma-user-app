@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/local/cache_response.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
@@ -30,7 +31,7 @@ class FlashDealController extends ChangeNotifier {
   Future<void> getFlashDealList(bool reload, bool notify) async {
 
 
-    var localData =  await database.getCacheResponseById(AppConstants.flashDealUri);
+    final localData = kIsWeb ? null : await database.getCacheResponseById(AppConstants.flashDealUri);
     CacheResponseData? localData2;
 
     if(localData != null) {
@@ -69,13 +70,13 @@ class FlashDealController extends ChangeNotifier {
         _flashDeal = FlashDealModel.fromJson(apiResponse.response!.data);
 
 
-        if(localData != null) {
+        if (!kIsWeb && localData != null) {
           await database.updateCacheResponse(AppConstants.flashDealUri, CacheResponseCompanion(
             endPoint: const Value(AppConstants.flashDealUri),
             header: Value(jsonEncode(apiResponse.response!.headers.map)),
             response: Value(jsonEncode(apiResponse.response!.data)),
           ));
-        } else {
+        } else if (!kIsWeb) {
           await database.insertCacheResponse(
             CacheResponseCompanion(
               endPoint: const Value(AppConstants.flashDealUri),
@@ -105,13 +106,13 @@ class FlashDealController extends ChangeNotifier {
             megaDealResponse.response!.data.forEach((flashDeal) => _flashDealList.add(Product.fromJson(flashDeal)));
             _currentIndex = 0;
 
-            if(localData2 != null) {
+            if (!kIsWeb && localData2 != null) {
               await database.updateCacheResponse(AppConstants.flashDealProductUri, CacheResponseCompanion(
                 endPoint: const Value(AppConstants.flashDealProductUri),
                 header: Value(jsonEncode(megaDealResponse.response!.headers.map)),
                 response: Value(jsonEncode(megaDealResponse.response!.data)),
               ));
-            } else {
+            } else if (!kIsWeb) {
               await database.insertCacheResponse(
                 CacheResponseCompanion(
                   endPoint: const Value(AppConstants.flashDealProductUri),

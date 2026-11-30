@@ -40,20 +40,11 @@ import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/repositorie
 import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/repositories/checkout_repository_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/services/checkout_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/services/checkout_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/controllers/compare_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/domain/repositories/compare_repository.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/domain/repositories/compare_repository_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/domain/services/compare_service.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/domain/services/compare_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/contact_us/controllers/contact_us_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/contact_us/domain/repository/contact_us_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/contact_us/domain/repository/contact_us_repository_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/contact_us/domain/services/contact_us_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/contact_us/domain/services/contact_us_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/domain/repositories/coupon_repository.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/domain/repositories/coupon_repository_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/domain/services/coupon_service.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/domain/services/coupon_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/address/domain/repositories/address_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/deal/controllers/featured_deal_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/deal/controllers/flash_deal_controller.dart';
@@ -70,10 +61,6 @@ import 'package:flutter_sixvalley_ecommerce/features/location/domain/repositorie
 import 'package:flutter_sixvalley_ecommerce/features/location/domain/repositories/location_repository_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/location/domain/services/location_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/location/domain/services/location_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/loyaltyPoint/controllers/loyalty_point_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/loyaltyPoint/domain/repositories/loyalty_point_repository_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/loyaltyPoint/domain/services/loyalty_poin_service.dart';
-import 'package:flutter_sixvalley_ecommerce/features/loyaltyPoint/domain/services/loyalty_point_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/notification/controllers/notification_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/notification/domain/repositories/notification_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/notification/domain/repositories/notification_repository_interface.dart';
@@ -95,15 +82,10 @@ import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/reposi
 import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/services/order_details_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/controllers/seller_product_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/repositories/product_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/repositories/product_repository_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/domain/repositories/seller_product_repository.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/domain/repositories/seller_product_repository_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/services/product_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/services/product_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/domain/services/seller_product_service.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/domain/services/seller_product_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/controllers/product_details_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/repositories/product_details_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/repositories/product_details_repository_interface.dart';
@@ -142,10 +124,6 @@ import 'package:flutter_sixvalley_ecommerce/features/shipping/domain/repositorie
 import 'package:flutter_sixvalley_ecommerce/features/shipping/domain/repositories/shipping_repository_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shipping/domain/services/shipping_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shipping/domain/services/shipping_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/repositories/shop_repository.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/repositories/shop_repository_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/services/shop_service.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/services/shop_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/domain/repositories/splash_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/domain/repositories/splash_repository_interface.dart';
@@ -157,8 +135,6 @@ import 'package:flutter_sixvalley_ecommerce/features/support/domain/repositories
 import 'package:flutter_sixvalley_ecommerce/features/support/domain/services/support_ticket_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/support/domain/services/support_ticket_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/controllers/wallet_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/controllers/customer_order_insurance_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/domain/repositories/customer_order_insurance_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/domain/repositories/wallet_repository_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/domain/services/wallet_service.dart';
@@ -174,17 +150,14 @@ import 'package:flutter_sixvalley_ecommerce/features/brand/controllers/brand_con
 import 'package:flutter_sixvalley_ecommerce/features/cart/controllers/cart_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/chat/controllers/chat_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/controllers/coupon_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/address/controllers/address_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/controllers/search_product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/controllers/shop_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/controllers/theme_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'data/datasource/remote/dio/logging_interceptor.dart';
-import 'features/loyaltyPoint/domain/repositories/loyalty_point_repository.dart';
 import 'features/search_product/domain/repositories/search_product_repository.dart';
 
 final sl = GetIt.instance;
@@ -219,8 +192,6 @@ Future<void> init() async {
   sl.registerLazySingleton(() => ProductDetailsRepository(dioClient: sl()));
   sl.registerLazySingleton(() => SearchProductRepository(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => OrderRepository(dioClient: sl()));
-  sl.registerLazySingleton(() => ShopRepository(dioClient: sl(), dataSyncRepoInterface: sl()));
-  sl.registerLazySingleton(() => CouponRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ChatRepository(dioClient: sl()));
   sl.registerLazySingleton(() => NotificationRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ProfileRepository(dioClient: sl(), sharedPreferences: sl()));
@@ -230,14 +201,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SupportTicketRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AddressRepository(dioClient: sl()));
   sl.registerLazySingleton(() => WalletRepository(dioClient: sl()));
-  sl.registerLazySingleton(() => CompareRepository(dioClient: sl()));
-  sl.registerLazySingleton(() => LoyaltyPointRepository(dioClient: sl()));
   sl.registerLazySingleton(() => CheckoutRepository(dioClient: sl()));
-  sl.registerLazySingleton(() => CustomerOrderInsuranceRepository(dioClient: sl()));
   sl.registerLazySingleton(() => LocationRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ShippingRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ContactUsRepository(dioClient: sl()));
-  sl.registerLazySingleton(() => SellerProductRepository(dioClient: sl(), dataSyncRepoInterface: sl()));
   sl.registerLazySingleton(() => OrderDetailsRepository(dioClient: sl()));
   sl.registerLazySingleton(() => RefundRepository(dioClient: sl()));
   sl.registerLazySingleton(() => ReOrderRepository(dioClient: sl()));
@@ -246,7 +213,6 @@ Future<void> init() async {
 
   // Provider
   sl.registerFactory(() => CategoryController(categoryServiceInterface: sl()));
-  sl.registerFactory(() => ShopController(shopServiceInterface: sl()));
   sl.registerFactory(() => FlashDealController(flashDealServiceInterface: sl()));
   sl.registerFactory(() => FeaturedDealController(featuredDealServiceInterface: sl()));
   sl.registerFactory(() => BrandController(brandRepo: sl()));
@@ -257,7 +223,6 @@ Future<void> init() async {
   sl.registerFactory(() => ProductDetailsController(productDetailsServiceInterface: sl()));
   sl.registerFactory(() => SearchProductController(searchProductServiceInterface: sl()));
   sl.registerFactory(() => OrderController(orderServiceInterface: sl()));
-  sl.registerFactory(() => CouponController(couponRepo: sl()));
   sl.registerFactory(() => ChatController(chatServiceInterface: sl()));
   sl.registerFactory(() => NotificationController(notificationServiceInterface: sl()));
   sl.registerFactory(() => ProfileController(profileServiceInterface: sl()));
@@ -271,15 +236,11 @@ Future<void> init() async {
   sl.registerFactory(() => FacebookLoginController());
   sl.registerFactory(() => AddressController(addressServiceInterface: sl()));
   sl.registerFactory(() => WalletController(walletServiceInterface: sl()));
-  sl.registerFactory(() => CompareController(compareServiceInterface: sl()));
-  sl.registerFactory(() => LoyaltyPointController(loyaltyPointServiceInterface: sl()));
   sl.registerFactory(() => CheckoutController(checkoutServiceInterface: sl()));
-  sl.registerFactory(() => CustomerOrderInsuranceController(repository: sl()));
   sl.registerFactory(() => LocationController(locationServiceInterface: sl()));
   sl.registerFactory(() => ShippingController(shippingServiceInterface: sl()));
   sl.registerFactory(() => ContactUsController(contactUsServiceInterface: sl()));
   sl.registerFactory(() => ReviewController(reviewServiceInterface: sl()));
-  sl.registerFactory(() => SellerProductController(sellerProductServiceInterface: sl()));
   sl.registerFactory(() => OrderDetailsController(orderDetailsServiceInterface: sl()));
   sl.registerFactory(() => RefundController(refundServiceInterface: sl()));
   sl.registerFactory(() => ReOrderController(reOrderServiceInterface: sl()));
@@ -334,20 +295,12 @@ Future<void> init() async {
   CheckoutServiceInterface checkoutServiceInterface = CheckoutService(checkoutRepositoryInterface: sl());
   sl.registerLazySingleton(() => checkoutServiceInterface);
 
-  CompareRepositoryInterface compareRepositoryInterface = CompareRepository(dioClient: sl());
-  sl.registerLazySingleton(() => compareRepositoryInterface);
-  CompareServiceInterface compareServiceInterface = CompareService(compareRepositoryInterface: sl());
-  sl.registerLazySingleton(() => compareServiceInterface);
 
   ContactUsRepositoryInterface contactUsRepositoryInterface = ContactUsRepository(dioClient: sl());
   sl.registerLazySingleton(() => contactUsRepositoryInterface);
   ContactUsServiceInterface contactUsServiceInterface = ContactUsService(contactUsRepositoryInterface: sl());
   sl.registerLazySingleton(() => contactUsServiceInterface);
 
-  CouponRepositoryInterface couponRepositoryInterface = CouponRepository(dioClient: sl());
-  sl.registerLazySingleton(() => couponRepositoryInterface);
-  CouponServiceInterface couponServiceInterface = CouponService(couponRepositoryInterface: sl());
-  sl.registerLazySingleton(() => couponServiceInterface);
 
 
   FlashDealRepositoryInterface flashDealRepositoryInterface = FlashDealRepository(dioClient: sl());
@@ -366,10 +319,6 @@ Future<void> init() async {
   LocationServiceInterface locationServiceInterface = LocationService(locationRepoInterface: sl());
   sl.registerLazySingleton(() => locationServiceInterface);
 
-  LoyaltyPointRepositoryInterface loyaltyPointRepositoryInterface = LoyaltyPointRepository(dioClient: sl());
-  sl.registerLazySingleton(() => loyaltyPointRepositoryInterface);
-  LoyaltyPointServiceInterface loyaltyPointServiceInterface = LoyaltyPointService(loyaltyPointRepositoryInterface: sl());
-  sl.registerLazySingleton(() => loyaltyPointServiceInterface);
 
   NotificationRepositoryInterface notificationRepositoryInterface = NotificationRepository(dioClient: sl());
   sl.registerLazySingleton(() => notificationRepositoryInterface);
@@ -413,15 +362,7 @@ Future<void> init() async {
   ProductDetailsServiceInterface productDetailsServiceInterface = ProductDetailsService(productDetailsRepositoryInterface: sl());
   sl.registerLazySingleton(() => productDetailsServiceInterface);
 
-  SellerProductRepositoryInterface sellerProductRepositoryInterface = SellerProductRepository(dioClient: sl(), dataSyncRepoInterface: sl());
-  sl.registerLazySingleton(() => sellerProductRepositoryInterface);
-  SellerProductServiceInterface sellerProductServiceInterface = SellerProductService(sellerProductRepositoryInterface: sl());
-  sl.registerLazySingleton(() => sellerProductServiceInterface);
 
-  ShopRepositoryInterface shopRepositoryInterface = ShopRepository(dioClient: sl(), dataSyncRepoInterface: sl());
-  sl.registerLazySingleton(() => shopRepositoryInterface);
-  ShopServiceInterface shopServiceInterface = ShopService(shopRepositoryInterface: sl());
-  sl.registerLazySingleton(() => shopServiceInterface);
 
   ProductRepositoryInterface productRepositoryInterface = ProductRepository(dioClient: sl(), dataSyncRepoInterface: sl());
   sl.registerLazySingleton(() => productRepositoryInterface);
@@ -482,13 +423,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => ChatService(chatRepositoryInterface : sl()));
   sl.registerLazySingleton(() => ShippingService(shippingRepositoryInterface : sl()));
   sl.registerLazySingleton(() => CheckoutService(checkoutRepositoryInterface : sl()));
-  sl.registerLazySingleton(() => CompareService(compareRepositoryInterface : sl()));
   sl.registerLazySingleton(() => ContactUsService(contactUsRepositoryInterface : sl()));
-  sl.registerLazySingleton(() => CouponService(couponRepositoryInterface : sl()));
   sl.registerLazySingleton(() => FlashDealService(flashDealRepositoryInterface : sl()));
   sl.registerLazySingleton(() => FeaturedDealService(featuredDealRepositoryInterface : sl()));
   sl.registerLazySingleton(() => LocationService(locationRepoInterface : sl()));
-  sl.registerLazySingleton(() => LoyaltyPointService(loyaltyPointRepositoryInterface : sl()));
   sl.registerLazySingleton(() => NotificationService(notificationRepositoryInterface : sl()));
   sl.registerLazySingleton(() => OnBoardingService(onBoardingRepositoryInterface : sl()));
   sl.registerLazySingleton(() => OrderService(orderRepositoryInterface : sl()));
@@ -497,8 +435,6 @@ Future<void> init() async {
   sl.registerLazySingleton(() => ReOrderService(reOrderRepositoryInterface : sl()));
   sl.registerLazySingleton(() => ReviewService(reviewRepositoryInterface : sl()));
   sl.registerLazySingleton(() => ProductDetailsService(productDetailsRepositoryInterface : sl()));
-  sl.registerLazySingleton(() => SellerProductService(sellerProductRepositoryInterface : sl()));
-  sl.registerLazySingleton(() => ShopService(shopRepositoryInterface : sl()));
   sl.registerLazySingleton(() => ProductService(productRepositoryInterface : sl()));
   sl.registerLazySingleton(() => ProfileService(profileRepositoryInterface : sl()));
   sl.registerLazySingleton(() => SplashService(splashRepositoryInterface : sl()));

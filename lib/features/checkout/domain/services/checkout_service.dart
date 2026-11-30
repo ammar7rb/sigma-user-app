@@ -9,8 +9,6 @@ class CheckoutService implements CheckoutServiceInterface{
 
   @override
   Future cashOnDeliveryPlaceOrder({String? addressID,
-    String? couponCode,
-    String? couponDiscountAmount,
     String? billingAddressId,
     String? orderNote,
     bool? isCheckCreateAccount,
@@ -20,8 +18,6 @@ class CheckoutService implements CheckoutServiceInterface{
   }) async{
     return await checkoutRepositoryInterface.cashOnDeliveryPlaceOrder(
      addressID: addressID,
-      couponCode: couponCode,
-      couponDiscountAmount: couponDiscountAmount,
       billingAddressId: billingAddressId,
       orderNote: orderNote,
       isCheckCreateAccount: isCheckCreateAccount,
@@ -32,8 +28,8 @@ class CheckoutService implements CheckoutServiceInterface{
   }
 
   @override
-  Future digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password) async {
-    return await checkoutRepositoryInterface.digitalPaymentPlaceOrder(orderNote, customerId, addressId, billingAddressId, couponCode, couponDiscount, paymentMethod, isCheckCreateAccount, password);
+  Future digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? paymentMethod, bool? isCheckCreateAccount, String? password) async {
+    return await checkoutRepositoryInterface.digitalPaymentPlaceOrder(orderNote, customerId, addressId, billingAddressId, paymentMethod, isCheckCreateAccount, password);
   }
 
   @override
@@ -42,21 +38,15 @@ class CheckoutService implements CheckoutServiceInterface{
   }
 
   @override
-  Future offlinePaymentPlaceOrder(String? addressID, String? couponCode, String? couponDiscountAmount, String? billingAddressId, String? orderNote, List<String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote,bool? isCheckCreateAccount, String? password, imagePath) async{
-    return await checkoutRepositoryInterface.offlinePaymentPlaceOrder(addressID, couponCode, couponDiscountAmount, billingAddressId, orderNote, typeKey, typeValue, id, name, paymentNote, isCheckCreateAccount, password, imagePath);
+  Future offlinePaymentPlaceOrder(String? addressID, String? billingAddressId, String? orderNote, List<String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote,bool? isCheckCreateAccount, String? password, imagePath) async{
+    return await checkoutRepositoryInterface.offlinePaymentPlaceOrder(addressID, billingAddressId, orderNote, typeKey, typeValue, id, name, paymentNote, isCheckCreateAccount, password, imagePath);
   }
 
   @override
-  Future walletPaymentPlaceOrder(String? addressID, String? couponCode, String? couponDiscountAmount, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password) async{
-    return await checkoutRepositoryInterface.walletPaymentPlaceOrder(addressID, couponCode, couponDiscountAmount, billingAddressId, orderNote, isCheckCreateAccount, password);
+  Future walletPaymentPlaceOrder(String? addressID, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password) async{
+    return await checkoutRepositoryInterface.walletPaymentPlaceOrder(addressID, billingAddressId, orderNote, isCheckCreateAccount, password);
   }
 
-  @override
-  Future getReferralAmount(String? amount) async {
-    return await checkoutRepositoryInterface.getReferralAmount(amount);
-  }
 
-  @override
-  Future getOrderInsuranceQuote(String? couponCode) async => checkoutRepositoryInterface.getOrderInsuranceQuote(couponCode);
 
 }

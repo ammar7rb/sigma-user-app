@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
@@ -14,8 +12,7 @@ class AuthScreen extends StatefulWidget{
   final bool fromLogout;
   final String? fromPage;
   final VoidCallback? onLoginSuccess;
-  final String? referCode;
-  const AuthScreen({super.key, this.fromLogout = false, this.fromPage, this.onLoginSuccess, this.referCode});
+  const AuthScreen({super.key, this.fromLogout = false, this.fromPage, this.onLoginSuccess});
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -35,11 +32,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if(didPop) return;
-        if(widget.referCode != null) {
-          RouterHelper.getDashboardRoute(action: RouteAction.pushNamedAndRemoveUntil);
-        } else {
-          Navigator.pop(context);
-        }
+        Navigator.pop(context);
       },
 
       child: Scaffold(
@@ -51,23 +44,6 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                     begin: Alignment.topRight, end: Alignment.bottomLeft,
                     colors: [SigmaCare.primary, SigmaCare.primaryDark]))),
                   Image.asset(Images.loginBg,fit: BoxFit.cover,height: 150, opacity : const AlwaysStoppedAnimation(.15)),
-
-                  if(widget.referCode != null)
-                  Positioned(
-                    top: Dimensions.paddingSizeButton,
-                    left:  Provider.of<LocalizationController>(context, listen: false).isLtr ? Dimensions.paddingSizeLarge : null,
-                    right: Provider.of<LocalizationController>(context, listen: false).isLtr ? null : Dimensions.paddingSizeLarge,
-                    child: IconButton(
-                      icon: Icon(Icons.arrow_back_ios, size: 20, color: Theme.of(context).cardColor),
-                      onPressed: () {
-                        if(widget.referCode != null) {
-                          RouterHelper.getDashboardRoute(action: RouteAction.pushNamedAndRemoveUntil);
-                        } else {
-                          Navigator.of(context).pop();
-                        }
-                      },
-                    )
-                  ),
 
                   Padding(padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * .03),
                     child: Column(
@@ -111,7 +87,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
               Expanded(child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, ),
                 //child: authProvider.selectedIndex == 0 ? const SignInWidget() : const SignUpWidget(),
-                child: SignUpWidget(fromLogout: widget.fromLogout, fromPage: widget.fromPage, onLoginSuccess: widget.onLoginSuccess, referCode: widget.referCode),
+                child: SignUpWidget(fromLogout: widget.fromLogout, fromPage: widget.fromPage, onLoginSuccess: widget.onLoginSuccess),
               )),
             ]);
           }

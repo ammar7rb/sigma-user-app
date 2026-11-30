@@ -45,7 +45,7 @@ class _DeleteAccountBottomSheetState extends State<DeleteAccountBottomSheet> {
 
   bool get _canContinue {
     if (_busy) return false;
-    if (_stage == 2) return _reason.text.trim().length >= _minReason;
+    if (_stage == 2) return _reason.text.trim().runes.length >= _minReason;
     if (_password.text.isEmpty) return false;
     return _stage == 1 || _confirmed;
   }
@@ -61,12 +61,22 @@ class _DeleteAccountBottomSheetState extends State<DeleteAccountBottomSheet> {
       if (_stage == 1) {
         final response =
             await dio.post('$_base/begin', data: {'password': _password.text});
-        _token = '${response.data['flow_token']}';
+        if (!mounted) return;
+        final data = response.data;
+        final token = data is Map ? data['flow_token'] : null;
+        if (token is! String || token.length != 64) {
+          throw StateError('Invalid account deletion flow token');
+        }
+        _token = token;
         _password.clear();
-        setState(() => _stage = 2);
+        setState(() {
+          _stage = 2;
+          _hidden = true;
+        });
       } else if (_stage == 2) {
         await dio.post('$_base/reason',
             data: {'flow_token': _token, 'reason': _reason.text.trim()});
+        if (!mounted) return;
         setState(() => _stage = 3);
       } else {
         final response = await dio.post('$_base/finish', data: {
@@ -112,7 +122,7 @@ class _DeleteAccountBottomSheetState extends State<DeleteAccountBottomSheet> {
     final ar =
         context.watch<LocalizationController>().locale.languageCode == 'ar';
     final error = Theme.of(context).colorScheme.error;
-    final reasonLength = _reason.text.trim().length;
+    final reasonLength = _reason.text.trim().runes.length;
     return Material(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -150,21 +160,16 @@ class _DeleteAccountBottomSheetState extends State<DeleteAccountBottomSheet> {
                 ),
               ),
             ] else ...[
-              if (_stage == 3)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(ar
-                      ? 'اكتب كلمة المرور تاني عشان تأكد حذف الحساب. بعدها هيتقفل الحساب ويتعمل تسجيل خروج.'
-                      : 'Enter your password again to confirm. The account will close and you will be signed out.'),
-                ),
               TextField(
                 controller: _password,
                 obscureText: _hidden,
+                maxLength: 128,
                 autofillHints: const [AutofillHints.password],
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: ar ? 'كلمة المرور الحالية' : 'Current password',
+                  counterText: '',
                   suffixIcon: IconButton(
                     tooltip: ar ? 'إظهار كلمة المرور' : 'Show password',
                     icon: Icon(_hidden

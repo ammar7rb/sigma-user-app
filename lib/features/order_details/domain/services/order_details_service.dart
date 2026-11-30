@@ -20,11 +20,6 @@ class OrderDetailsService implements OrderDetailsServiceInterface{
   }
 
   @override
-  Future getOrderInvoice(String orderID) async{
-    return await orderDetailsRepositoryInterface.getOrderInvoice(orderID);
-  }
-
-  @override
   Future downloadDigitalProduct(int orderDetailsId) async{
     return await orderDetailsRepositoryInterface.downloadDigitalProduct(orderDetailsId);
   }

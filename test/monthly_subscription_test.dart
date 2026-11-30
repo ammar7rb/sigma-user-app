@@ -15,7 +15,6 @@ void main() {
     final overview = AccountOverviewModel.fromJson({'subscription':{'active':true,'remaining_days':12}});
     expect(overview.subscriptionActive, isTrue);
     expect(overview.subscriptionRemainingDays,12);
-    expect(overview.insuranceEnabled,isFalse);
   });
 
   testWidgets('pending payment never displays active status or pay again', (tester) async {

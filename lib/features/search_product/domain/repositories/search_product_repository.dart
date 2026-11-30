@@ -1,6 +1,5 @@
 
 import 'dart:convert';
-import 'dart:developer';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
@@ -17,7 +16,6 @@ class SearchProductRepository implements SearchProductRepositoryInterface{
   Future<ApiResponseModel> getSearchProductList(String query, String? categoryIds, String? brandIds, String? authorIds, String? publishingIds, String? sort, String? priceMin, String? priceMax, int offset, String? productType) async {
 
     try {
-      log("===limit=45678=>>$categoryIds" );
       final response = await dioClient!.post(AppConstants.searchUri,
         data: {
           'search' : base64.encode(utf8.encode(query)),

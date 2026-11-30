@@ -92,53 +92,7 @@ class _ProfileBody extends StatelessWidget {
                     '1.25K ج.م',
                     Icons.account_balance_wallet_rounded,
                     const Color(0xFF075ACB))),
-            const SizedBox(width: 12),
-            Expanded(
-                child: _balanceCard(context, 'رصيد التأمين', '850 ج.م',
-                    Icons.verified_user_rounded, const Color(0xFF17A673))),
           ]),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-                color: const Color(0xFFFFF4DD),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFFFD78A))),
-            child: Row(children: [
-              Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                      color: const Color(0xFFFFA51F).withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(14)),
-                  child: const Icon(Icons.pending_actions_rounded,
-                      color: Color(0xFFE88700))),
-              const SizedBox(width: 12),
-              const Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('طلبات تحتاج استكمال',
-                        style: TextStyle(
-                            color: Color(0xFF513400),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16)),
-                    SizedBox(height: 3),
-                    Text('طلبان في انتظار سداد التأمين أو الضريبة',
-                        style:
-                            TextStyle(color: Color(0xFF7B5A1B), fontSize: 12)),
-                  ])),
-              Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                      color: Color(0xFFE88700), shape: BoxShape.circle),
-                  child: const Text('2',
-                      style: TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.bold))),
-            ]),
-          ),
           const SizedBox(height: 22),
           Text('حسابي',
               style: TextStyle(

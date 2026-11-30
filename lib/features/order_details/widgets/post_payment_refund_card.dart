@@ -14,7 +14,6 @@ class PostPaymentRefundCard extends StatelessWidget {
     if (refund == null) return const SizedBox.shrink();
 
     final purchaseAmount = double.tryParse('${refund['purchase_amount'] ?? 0}') ?? 0;
-    final insuranceAmount = double.tryParse('${refund['insurance_amount'] ?? 0}') ?? 0;
     final available = refund['status'] == 'available';
 
     return Container(
@@ -43,19 +42,6 @@ class PostPaymentRefundCard extends StatelessWidget {
         const SizedBox(height: 10),
         _line(context, getTranslated('purchase_balance', context) ?? 'Wallet Balance',
             PriceConverter.convertPrice(context, purchaseAmount)),
-        _line(context, getTranslated('insurance_balance', context) ?? 'Insurance balance',
-            PriceConverter.convertPrice(context, insuranceAmount)),
-        if (!available) ...[
-          _line(context, getTranslated('purchase_available_at', context) ?? 'Purchase available at',
-              '${refund['purchase_available_at'] ?? '-'}'),
-          _line(context, getTranslated('insurance_available_at', context) ?? 'Insurance available at',
-              '${refund['insurance_available_at'] ?? '-'}'),
-        ],
-        const SizedBox(height: 6),
-        Text(
-          getTranslated('refund_balances_usage_note', context) ?? '',
-          style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
-        ),
       ]),
     );
   }

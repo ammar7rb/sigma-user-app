@@ -13,14 +13,12 @@ import 'package:provider/provider.dart';
 class ClearanceSearchBarWidget extends StatefulWidget {
   final bool showFilter;
   final bool showBack;
-  final String? slug;
-  final bool fromShop;
   final TextEditingController controller;
   final void Function() applyFilter;
   final Function(String? text) handleSearchText;
   final void Function() onSearchClick;
   final Icon searchIcon;
-  const ClearanceSearchBarWidget({super.key, this.showFilter = true, this.showBack = false, this.slug, this.fromShop = true, required this.controller, required this.applyFilter, required this.handleSearchText, required this.onSearchClick, required this.searchIcon});
+  const ClearanceSearchBarWidget({super.key, this.showFilter = true, this.showBack = false, required this.controller, required this.applyFilter, required this.handleSearchText, required this.onSearchClick, required this.searchIcon});
 
   @override
   State<ClearanceSearchBarWidget> createState() => _ClearanceSearchBarWidgetState();
@@ -35,13 +33,8 @@ class _ClearanceSearchBarWidgetState extends State<ClearanceSearchBarWidget> {
   void initState() {
     super.initState();
 
-    if(widget.fromShop) {
-      authorList = Provider.of<SearchProductController>(context, listen: false).sellerAuthorsList;
-      publishingHouse = Provider.of<SearchProductController>(context, listen: false).sellerPublishingHouseList;
-    } else {
-      authorList = Provider.of<SearchProductController>(context, listen: false).authorsList;
-      publishingHouse = Provider.of<SearchProductController>(context, listen: false).publishingHouseList;
-    }
+    authorList = context.read<SearchProductController>().authorsList;
+    publishingHouse = context.read<SearchProductController>().publishingHouseList;
   }
 
 
@@ -106,9 +99,7 @@ class _ClearanceSearchBarWidgetState extends State<ClearanceSearchBarWidget> {
                 showModalBottomSheet(
                   context: context, isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (c) => widget.fromShop
-                    ? ClearanceProductFilterDialog(slug: widget.slug, authorList: authorList, publishingHouse: publishingHouse, applyFilter: widget.applyFilter, fromShop: widget.fromShop,)
-                    : ClearanceProductFilterDialog(authorList: authorList, publishingHouse: publishingHouse, applyFilter: widget.applyFilter, fromShop: widget.fromShop)
+                  builder: (c) => ClearanceProductFilterDialog(authorList: authorList, publishingHouse: publishingHouse, applyFilter: widget.applyFilter)
                 );
               },
 

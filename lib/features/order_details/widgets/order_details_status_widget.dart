@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/controllers/order_details_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/models/order_details_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/widgets/refund_product_bottomsheet.dart';
@@ -11,7 +10,6 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:provider/provider.dart';
 
 class OrderDetailsStatusWidget extends StatelessWidget {
@@ -103,137 +101,18 @@ class OrderDetailsStatusWidget extends StatelessWidget {
               ),
             ),
 
-            Positioned(
-              right: 0,
-              child: Consumer<OrderDetailsController>(
-                builder: (context, orderProvider, _) {
-                  ConfigModel? configModel = Provider.of<SplashController>(context, listen: false).configModel;
-
-
-
-                  return (orderProvider.orders?.orderStatus !='delivered' || (orderProvider.orders!.orderType == 'POS' &&  orderProvider.orders?.orderStatus =='delivered') || showRefundRequest(configModel, orderProvider)
-                    ? InkWell(
-                      onTap: () {
-                        orderProvider.getOrderInvoice(orderProvider.orders!.id.toString(), context);
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: orderProvider.isInvoiceLoading
-                          ? Padding(
-                            padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            child: const SizedBox(height: 30, width: 30, child: CircularProgressIndicator(strokeWidth: 1)
-                          )) : const Padding(
-                            padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            child: CustomAssetImageWidget(Images.downloadInvoice, height: 30, width: 30),
-                          ),
-                      ),
-                    ) :
-                    PopupMenuButton<String>(
-                    color: Theme.of(context).cardColor,
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                    ),
-                    padding: EdgeInsets.zero,
-                    menuPadding: EdgeInsets.zero,
-                    offset: const Offset(0, 35),
-                    child: Container(
-                      height: 35,
-                      width: 35,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.25),
-                      ),
-                      child: Icon(
-                        Icons.more_vert,
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        size: 20,
-                      ),
-                    ),
-
-                    itemBuilder: (BuildContext context) => [
-                      if(orderProvider.orders!.orderType != 'POS')
-                      PopupMenuItem<String>(
-                        value: 'download_invoice',
-                        child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '${getTranslated('download_invoice_title', context)!} ',
-                                style: textRegular,
-                              ),
-
-                            Consumer<OrderDetailsController>(
-                              builder: (context, orderProvider, _) {
-                                return (orderProvider.orders!.orderType != 'POS'
-                                  ? InkWell(
-                                  onTap: () {
-                                    orderProvider.getOrderInvoice(orderProvider.orders!.id.toString(), context);
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                    ),
-                                    child: orderProvider.isInvoiceLoading
-                                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator())
-                                      : CustomAssetImageWidget(
-                                        Images.downloadInvoice,
-                                        height: Dimensions.paddingSizeExtraLarge,
-                                        width: Dimensions.paddingSizeExtraLarge,
-                                      ),
-                                  ),
-                                ) : SizedBox());
-                                }
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      PopupMenuItem<String>(
-                        value: 'refund_request',
-                        child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: InkWell(
-                            onTap: () {
-                              showBottomSheet();
-                            },
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(getTranslated('refund_request', context)!, style: textRegular),
-                                CustomAssetImageWidget(
-                                  Images.viewRefundRequest,
-                                  height: Dimensions.paddingSizeExtraLarge,
-                                  width: Dimensions.paddingSizeExtraLarge,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-
-                    onSelected: (value) {
-                      if (value == 'download_invoice') {
-                        // your logic
-                      } else if (value == 'refund_request') {
-                        // your logic
-                      }
-                    },
-                  )
-
-                  );
-                },
+            if (orderProvider.orders?.orderStatus == 'delivered' &&
+                orderProvider.orders?.orderType != 'POS' &&
+                !showRefundRequest(
+                  context.read<SplashController>().configModel, orderProvider))
+              PositionedDirectional(
+                end: 0,
+                child: IconButton(
+                  tooltip: getTranslated('refund_request', context),
+                  icon: const Icon(Icons.assignment_return_outlined),
+                  onPressed: showBottomSheet,
+                ),
               ),
-            ),
-
-
-
           ]),
         );
       }

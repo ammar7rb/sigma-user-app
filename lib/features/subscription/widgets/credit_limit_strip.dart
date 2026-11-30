@@ -39,7 +39,7 @@ Future<bool> validateCustomerCartLimit(
                     ? 'الحد الائتماني غير كافٍ'
                     : 'متطلبات الشراء'),
                 content: Text(insufficient
-                    ? 'الحد الائتماني المتاح ${available.toStringAsFixed(2)} ج.م. زد الحد أو اختر باقة أعلى أو قلل المنتجات.'
+                    ? 'الحد الائتماني المتاح ${available.toStringAsFixed(2)} ج.م. جدّد حدك الائتماني أو رقّي باقتك، أو قلّل المنتجات.'
                     : '${eligibility?['message'] ?? 'أكمل تفعيل الحساب والباقة الشهرية.'}'),
                 actions: [
                   TextButton(
@@ -54,7 +54,7 @@ Future<bool> validateCustomerCartLimit(
                                 builder: (_) =>
                                     const MonthlySubscriptionScreen()));
                       },
-                      child: const Text('زيادة الحد أو ترقية الباقة'))
+                      child: const Text('تجديد الحد أو الترقية'))
                 ]));
     return false;
   } catch (_) {
@@ -165,11 +165,13 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
         : ratio > .1
             ? SigmaCare.warning
             : SigmaCare.danger;
-    final text = ratio > .5
-        ? 'متاح'
-        : ratio > .1
-            ? 'انخفض الحد المتبقي'
-            : 'الحد المتبقي منخفض';
+    final text = projected < 0
+        ? 'الحد الائتماني غير كافٍ'
+        : ratio > .5
+            ? 'الحد المتبقي متاح'
+            : ratio > .1
+                ? 'انخفض الحد المتبقي'
+                : 'الحد المتبقي منخفض';
     return Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
@@ -179,7 +181,7 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
             borderRadius: BorderRadius.circular(12)),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.cart ? 'مؤشر الأئتمان' : 'الحد الائتماني',
+          Text(widget.cart ? 'مؤشر الائتمان' : 'الحد الائتماني',
               style: Theme.of(context).textTheme.titleMedium),
           Text('المتاح ${available.toStringAsFixed(2)} ج.م · $text',
               style: TextStyle(color: color, fontWeight: FontWeight.w700)),
@@ -188,7 +190,6 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
                 'الممنوح ${granted.toStringAsFixed(2)} ج.م · المستخدم أو المحجوز ${current['committed_limit']} ج.م'),
           Text(
               'السلة ${amount.toStringAsFixed(2)} ج.م · المتبقي المتوقع ${projected.toStringAsFixed(2)} ج.م'),
-          const Text('سماح بالشراء؛ تدفع قيمة الطلب كاملة بوسيلة دفع فعلية.'),
           if (widget.profile)
             TextButton(
                 onPressed: () async {
@@ -199,16 +200,16 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
                   await load();
                 },
                 child: Text(current['has_active_package'] == true
-                    ? 'زيادة الحد أو ترقية الباقة'
+                    ? 'تجديد الحد أو الترقية'
                     : 'اختيار باقة شهرية')),
-          if (projected < 0 || available == 0)
+          if (projected < 0)
             TextButton(
                 onPressed: () => showDialog<void>(
                     context: context,
                     builder: (ctx) => AlertDialog(
                             title: const Text('الحد الائتماني غير كافٍ'),
                             content: Text(
-                                'الحد المتاح ${available.toStringAsFixed(2)} ج.م. زد الحد أو اختر باقة أعلى أو قلل المنتجات.'),
+                                'الحد المتاح ${available.toStringAsFixed(2)} ج.م. جدّد حدك الائتماني أو رقّي باقتك، أو قلّل المنتجات.'),
                             actions: [
                               TextButton(
                                   onPressed: () => Navigator.pop(ctx),
@@ -223,9 +224,9 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
                                                 const MonthlySubscriptionScreen()));
                                   },
                                   child:
-                                      const Text('زيادة الحد أو ترقية الباقة'))
+                                      const Text('تجديد الحد أو الترقية'))
                             ])),
-                child: const Text('خيارات الحد الائتماني')),
+                child: const Text('عرض الحلول')),
         ]));
   }
 }

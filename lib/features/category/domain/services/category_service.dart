@@ -12,9 +12,5 @@ class CategoryService implements CategoryServiceInterface{
     return await categoryRepoInterface.getCategoryList(source: source);
   }
 
-  @override
-  Future getSellerWiseCategoryList(String slug) async{
-    return await categoryRepoInterface.getSellerWiseCategoryList(slug);
-  }
 
 }

@@ -3,9 +3,7 @@ import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_clien
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/cart/domain/models/cart_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/services/checkout_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/models/order_insurance_quote_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/api_checker.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
@@ -58,30 +56,6 @@ class CheckoutController with ChangeNotifier {
   int get paymentMethodIndex => _paymentMethodIndex;
   bool get isCheckCreateAccount => _isCheckCreateAccount;
 
-  ReferralAmount? _referralAmount;
-  ReferralAmount? get referralAmount => _referralAmount;
-  OrderInsuranceQuoteModel? _orderInsuranceQuote;
-  OrderInsuranceQuoteModel? get orderInsuranceQuote => _orderInsuranceQuote;
-  bool _insuranceQuoteLoading = false;
-  bool get insuranceQuoteLoading => _insuranceQuoteLoading;
-  int _quoteRequest = 0;
-
-  Future<void> getOrderInsuranceQuote({String couponCode = ''}) async {
-    final requestId = ++_quoteRequest;
-    _orderInsuranceQuote = null;
-    _insuranceQuoteLoading = true;
-    notifyListeners();
-    final response =
-        await checkoutServiceInterface.getOrderInsuranceQuote(couponCode);
-    if (requestId != _quoteRequest) return;
-    _insuranceQuoteLoading = false;
-    if (response.response != null && response.response!.statusCode == 200) {
-      _orderInsuranceQuote = OrderInsuranceQuoteModel.fromJson(
-          Map<String, dynamic>.from(response.response!.data));
-    }
-    notifyListeners();
-  }
-
   String selectedPaymentName = '';
   void setSelectedPayment(String payment) {
     selectedPaymentName = payment;
@@ -97,8 +71,6 @@ class CheckoutController with ChangeNotifier {
   Future<void> placeOrder({
     required Function callback,
     String? addressID,
-    String? couponCode,
-    String? couponAmount,
     String? billingAddressId,
     String? orderNote,
     String? transactionId,
@@ -154,8 +126,6 @@ class CheckoutController with ChangeNotifier {
     isfOffline
         ? apiResponse = await checkoutServiceInterface.offlinePaymentPlaceOrder(
             addressID,
-            couponCode,
-            couponAmount,
             billingAddressId,
             orderNote,
             keyList,
@@ -169,8 +139,6 @@ class CheckoutController with ChangeNotifier {
         : // <-- أضفنا imagePath هنا
         apiResponse = await checkoutServiceInterface.offlinePaymentPlaceOrder(
             addressID,
-            couponCode,
-            couponAmount,
             billingAddressId,
             orderNote,
             keyList,
@@ -275,14 +243,13 @@ class CheckoutController with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> payWithPurchaseWallet(String addressId, String couponCode,
-      String couponDiscount, String orderNote, Function callback) async {
+  Future<void> payWithPurchaseWallet(String addressId, String orderNote, Function callback) async {
     if (_isLoading || !await validatePurchaseEligibility()) return;
     _isLoading = true;
     notifyListeners();
     try {
       final response = await checkoutServiceInterface.walletPaymentPlaceOrder(
-          addressId, couponCode, couponDiscount, '', orderNote, false, '');
+          addressId, '', orderNote, false, '');
       if (response.response?.statusCode == 200) {
         callback(
             true,
@@ -428,8 +395,6 @@ class CheckoutController with ChangeNotifier {
       String? customerId,
       String? addressId,
       String? billingAddressId,
-      String? couponCode,
-      String? couponDiscount,
       String? paymentMethod}) async {
     if (_isLoading || !await validatePurchaseEligibility()) {
       return ApiResponseModel.withError('customer_purchase_restricted');
@@ -443,8 +408,6 @@ class CheckoutController with ChangeNotifier {
             customerId,
             addressId,
             billingAddressId,
-            couponCode,
-            couponDiscount,
             paymentMethod,
             _isCheckCreateAccount,
             passwordController.text.trim());
@@ -506,18 +469,6 @@ class CheckoutController with ChangeNotifier {
     }
   }
 
-  Future<ApiResponseModel> getReferralAmount(String? amount) async {
-    ApiResponseModel apiResponse =
-        await checkoutServiceInterface.getReferralAmount(amount);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      _referralAmount = ReferralAmount.fromJson(apiResponse.response.data);
-    } else {
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-    return apiResponse;
-  }
 
   void updatePaymentSelection() {
     notifyListeners();

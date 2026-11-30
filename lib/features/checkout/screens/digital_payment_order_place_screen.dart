@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checkout_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/controllers/customer_order_insurance_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/order_place_bottomsheet_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
@@ -18,13 +17,12 @@ class DigitalPaymentScreen extends StatefulWidget {
   final String url;
   final bool fromWallet;
   final String orderId;
-  final bool isInsurancePayment;
   const DigitalPaymentScreen(
       {super.key,
       required this.url,
       this.fromWallet = false,
       this.orderId = '',
-      this.isInsurancePayment = false});
+      });
 
   @override
   DigitalPaymentScreenState createState() => DigitalPaymentScreenState();
@@ -158,12 +156,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     // }
 
     if (isSuccess) {
-      if (widget.isInsurancePayment && widget.orderId.trim().isNotEmpty) {
-        RouterHelper.getCustomerOrderInsuranceRoute(
-          orderId: int.parse(widget.orderId),
-          action: RouteAction.pushReplacement,
-        );
-      } else if (widget.orderId.trim().isNotEmpty && orderIds == null) {
+      if (widget.orderId.trim().isNotEmpty && orderIds == null) {
         RouterHelper.getOrderDetailsScreenRoute(
             orderId: int.parse(widget.orderId),
             action: RouteAction.pushReplacement,
@@ -171,20 +164,11 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       } else if (isLoggedIn && orderIds != null && orderIds.isNotEmpty) {
         final firstOrderId = int.tryParse(orderIds.split(',').first.trim());
         if (firstOrderId != null) {
-          final requiresInsurance =
-              await Provider.of<CustomerOrderInsuranceController>(context,
-                      listen: false)
-                  .load(firstOrderId);
-          if (requiresInsurance) {
-            RouterHelper.getCustomerOrderInsuranceRoute(
-                orderId: firstOrderId, action: RouteAction.pushReplacement);
-          } else {
-            RouterHelper.getOrderDetailsScreenRoute(
-              orderId: firstOrderId,
-              action: RouteAction.pushReplacement,
-              isNotification: true,
-            );
-          }
+          RouterHelper.getOrderDetailsScreenRoute(
+            orderId: firstOrderId,
+            action: RouteAction.pushReplacement,
+            isNotification: true,
+          );
         } else {
           RouterHelper.getOrderScreenRoute(
               isBackButtonExist: true,
@@ -207,14 +191,8 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
             descKey: 'your_order_placed');
       }
     } else {
-      if (widget.isInsurancePayment && widget.orderId.trim().isNotEmpty) {
-        RouterHelper.getCustomerOrderInsuranceRoute(
-            orderId: int.parse(widget.orderId),
-            action: RouteAction.pushReplacement);
-      } else {
-        RouterHelper.getDashboardRoute(
-            action: RouteAction.pushReplacement, page: 'home');
-      }
+      RouterHelper.getDashboardRoute(
+          action: RouteAction.pushReplacement, page: 'home');
 
       _showResultUI(
           isBottomSheet: false,
@@ -298,14 +276,8 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     _canRedirect = false;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.isInsurancePayment && widget.orderId.trim().isNotEmpty) {
-        RouterHelper.getCustomerOrderInsuranceRoute(
-            orderId: int.parse(widget.orderId),
-            action: RouteAction.pushReplacement);
-      } else {
-        RouterHelper.getDashboardRoute(
-            action: RouteAction.pushReplacement, page: 'home');
-      }
+      RouterHelper.getDashboardRoute(
+          action: RouteAction.pushReplacement, page: 'home');
     });
 
     Future.delayed(const Duration(milliseconds: 600), () {

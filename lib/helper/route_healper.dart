@@ -1,5 +1,4 @@
 import 'package:flutter_sixvalley_ecommerce/features/auth/screens/customer_suspended_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/screens/customer_order_insurance_screen.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/image_full_url.dart';
@@ -25,15 +24,11 @@ import 'package:flutter_sixvalley_ecommerce/features/chat/screens/media_viewer_s
 import 'package:flutter_sixvalley_ecommerce/features/checkout/screens/checkout_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/screens/digital_payment_order_place_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/clearance_sale/screens/clearance_sale_all_product_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/clearance_sale/screens/clearance_sale_shop_all_product_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/screens/compare_product_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/contact_us/screens/contact_us_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/screens/coupon_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/deal/screens/featured_deal_screen_view.dart';
 import 'package:flutter_sixvalley_ecommerce/features/deal/screens/flash_deal_screen_view.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/view_all_product_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/location/screens/select_location_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/loyaltyPoint/screens/loyalty_point_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/more/screens/faq_screen_view.dart';
 import 'package:flutter_sixvalley_ecommerce/features/offline_payment/screens/offline_payment_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/screens/order_screen.dart';
@@ -41,7 +36,6 @@ import 'package:flutter_sixvalley_ecommerce/features/order_details/screens/order
 import 'package:flutter_sixvalley_ecommerce/features/product/enums/product_type.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/screens/product_image_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/screens/specification_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/refer_and_earn/screens/refer_and_earn_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/restock/screens/restock_list_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/review/domain/models/review_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/review/screens/review_screen.dart';
@@ -50,8 +44,6 @@ import 'package:flutter_sixvalley_ecommerce/features/setting/screens/settings_sc
 import 'package:flutter_sixvalley_ecommerce/features/notification/screens/notification_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/more/screens/html_screen_view.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/screens/guest_track_order_screen.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/enums/vacation_duration_type.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/screens/overview_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/domain/models/business_pages_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/domain/models/config_model.dart';
@@ -71,7 +63,6 @@ import 'package:flutter_sixvalley_ecommerce/features/maintenance/maintenance_scr
 import 'package:flutter_sixvalley_ecommerce/features/splash/screens/splash_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/screens/login_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/screens/profile_screen1.dart';
-import 'package:flutter_sixvalley_ecommerce/features/blog/screens/blog_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/screens/brand_and_category_product_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/screens/product_details_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/onboarding/screens/onboarding_screen.dart';
@@ -90,22 +81,27 @@ import 'package:provider/provider.dart';
 enum RouteAction { push, pushReplacement, pushNamedAndRemoveUntil }
 
 class RouterHelper {
-  static const String customerOrderInsuranceScreen =
-      '/customer-order-insurance';
   static const String initial = '/';
   static const String trackOrder = '/track-order';
-  static const String signUpAuth = '/referral-login';
   static const String productDetails = '/product/:slug';
-  static const String vendorDetails = '/vendor-shop/:slug';
 
   static const String splashScreen = '/splash';
+  static const String accountSuspendedScreen = '/account-suspended';
+  static const _suspendedCustomerRoutes = {
+    initial, splashScreen, dashboardScreen, accountSuspendedScreen,
+    productDetails, productDetailsScreen, productImageScreen, specificationScreen,
+    reviewScreen, brandCategoryScreen, categoryScreen, brandsView, searchScreen,
+    viewAllProductScreen, offerProductListScreen, featuredDealScreenView,
+    flashDealScreenView, clearanceSaleAllProductScreen, contactUsScreen,
+    htmlViewScreen, faqScreen, supportTicketScreen, supportConversationScreen,
+    addTicketScreen, mediaViewerScreen, notificationScreen, updateScreen,
+    maintenanceScreen,
+  };
   static const String dashboardScreen = '/dashboard';
   static const String loginScreen = '/login';
   static const String profileScreen1 = '/profile1';
-  static const String blogScreen = '/blog';
   static const String brandCategoryScreen = '/brand-category';
   static const String productDetailsScreen = '/product-details';
-  static const String topSellerScreen = '/top-seller';
   static const String onboardingScreen = '/onboarding';
   static const String addressScreen = '/address-list-screen';
   static const String addNewAddressScreen = '/add-new-address';
@@ -129,17 +125,11 @@ class RouterHelper {
   static const String digitalPaymentScreen = '/digital-payment';
   static const String clearanceSaleAllProductScreen =
       '/clearance-sale-all-product';
-  static const String clearanceSaleShopProductScreen =
-      '/clearance-sale-shop-product';
-  static const String compareProductScreen = '/compare-product';
   static const String contactUsScreen = '/contact-us';
-  static const String couponListScreen = '/coupon-list';
   static const String featuredDealScreenView = '/featured-deal';
   static const String flashDealScreenView = '/flash-deal';
   static const String viewAllProductScreen = '/view-all-product';
-  static const String loyaltyPointScreen = '/loyalty-point';
   static const String maintenanceScreen = '/maintenance';
-  static const String referAndEarnScreen = '/refer-and-earn';
   static const String restockListScreen = '/restock-list';
   static const String settingsScreen = '/settings';
   static const String notificationScreen = '/notification';
@@ -153,7 +143,6 @@ class RouterHelper {
   static const String specificationScreen = '/specification';
   static const String reviewScreen = '/review';
   static const String searchScreen = '/search';
-  static const String allTopSellerScreen = '/all-top-seller-screen';
   static const String addTicketScreen = '/add-ticket';
   static const String supportConversationScreen = '/support-conversation';
   static const String trackingResultScreen = '/tracking-result';
@@ -164,7 +153,6 @@ class RouterHelper {
   static const String wishListScreen = '/wish-list';
   static const String selectLocationScreen = '/select-location-screen';
   static const String offlinePaymentScreen = '/offline-payment-screen';
-  static const String shopOverviewScreen = '/shop-overview-screen';
   static const String orderOfflinePaymentScreen =
       '/order-offline-payment-screen';
 
@@ -194,10 +182,6 @@ class RouterHelper {
 
   static String getProfileScreen1Route({RouteAction? action}) =>
       _navigateRoute(profileScreen1, route: action);
-  static String getBlogScreenRoute(
-          {RouteAction? action, required String url}) =>
-      _navigateRoute('$blogScreen?url=${Uri.encodeComponent(url)}',
-          route: action);
   static String getAddressListScreen({RouteAction? action}) =>
       _navigateRoute(addressScreen, route: action);
   static String getAddNewAddressRoute({
@@ -302,26 +286,6 @@ class RouterHelper {
     return _navigateRoute(
         '$productDetailsScreen${query.isNotEmpty ? '?$query' : ''}',
         route: action);
-  }
-
-  static String getTopSellerRoute({
-    RouteAction? action,
-    String? slug,
-    int? sellerId,
-    bool? temporaryClose,
-    bool? vacationStatus,
-    DateTime? vacationEndDate,
-    DateTime? vacationStartDate,
-    VacationDurationType? vacationDurationType,
-    String? name,
-    String? banner,
-    String? image,
-    bool? fromMore,
-    int? totalReview,
-    int? totalProduct,
-    String? rating,
-  }) {
-    return getDashboardRoute(action: action);
   }
 
   static String getOnboardingRoute(
@@ -582,13 +546,11 @@ class RouterHelper {
     required String url,
     bool fromWallet = false,
     String? orderId,
-    bool isInsurancePayment = false,
   }) {
     final params = <String, String>{
       'url': Uri.encodeComponent(url),
       'fromWallet': fromWallet.toString(),
       'orderId': orderId.toString(),
-      'isInsurancePayment': isInsurancePayment.toString(),
     };
     final query =
         '?${params.entries.map((e) => '${e.key}=${e.value}').join('&')}';
@@ -599,25 +561,8 @@ class RouterHelper {
     return _navigateRoute(clearanceSaleAllProductScreen, route: action);
   }
 
-  static String getClearanceSaleShopProductScreenRoute(
-      {required String slug, RouteAction? action}) {
-    final params = <String, String>{'slug': slug};
-    final query =
-        '?${params.entries.map((e) => '${e.key}=${e.value}').join('&')}';
-    return _navigateRoute('$clearanceSaleShopProductScreen$query',
-        route: action);
-  }
-
-  static String getCompareProductScreenRoute({RouteAction? action}) {
-    return _navigateRoute(compareProductScreen, route: action);
-  }
-
   static String getContactUsScreenRoute({RouteAction? action}) {
     return _navigateRoute(contactUsScreen, route: action);
-  }
-
-  static String getCouponListScreenRoute({RouteAction? action}) {
-    return _navigateRoute(couponListScreen, route: action);
   }
 
   static String getFeaturedDealScreenViewRoute({RouteAction? action}) {
@@ -636,16 +581,8 @@ class RouterHelper {
     return _navigateRoute('$viewAllProductScreen$query', route: action);
   }
 
-  static String getLoyaltyPointScreenRoute({RouteAction? action}) {
-    return _navigateRoute(loyaltyPointScreen, route: action);
-  }
-
   static String getMaintenanceRoute({RouteAction? action}) {
     return _navigateRoute(maintenanceScreen, route: action);
-  }
-
-  static String getReferAndEarnRoute({RouteAction? action}) {
-    return _navigateRoute(referAndEarnScreen, route: action);
   }
 
   static String getRestockListRoute({RouteAction? action}) {
@@ -734,13 +671,6 @@ class RouterHelper {
     return _navigateRoute('$orderDetailsScreen$query', route: action);
   }
 
-  static String getCustomerOrderInsuranceRoute({
-    RouteAction? action,
-    required int orderId,
-  }) =>
-      _navigateRoute('$customerOrderInsuranceScreen?orderId=$orderId',
-          route: action);
-
   static String getProductImageScreenRoute({
     RouteAction? action,
     required String title,
@@ -779,12 +709,6 @@ class RouterHelper {
 
   static String getSearchRoute({RouteAction? action}) {
     return _navigateRoute(searchScreen, route: action);
-  }
-
-  static String getAllTopSellerRoute(
-      {RouteAction? action, required String title}) {
-    final query = '?title=${Uri.encodeComponent(title)}';
-    return _navigateRoute('$allTopSellerScreen$query', route: action);
   }
 
   static String getWishListRoute({RouteAction? action}) {
@@ -911,26 +835,6 @@ class RouterHelper {
     );
   }
 
-  static String getShopOverviewScreen({
-    required String slug,
-    required ScrollController scrollController,
-    RouteAction? action,
-  }) {
-    final params = <String, String>{
-      'slug': slug.toString(),
-    };
-
-    final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
-
-    return _navigateRoute(
-      '$shopOverviewScreen?$query',
-      route: action,
-      extra: {
-        'scrollController': scrollController,
-      },
-    );
-  }
-
   static String getOrderOfflinePaymentScreen({
     required double payableAmount,
     required Function callback,
@@ -1005,20 +909,12 @@ class RouterHelper {
         }
         if (isLoggedIn &&
             context.read<AuthController>().accountSuspended &&
-            state.matchedLocation != '/account-suspended') {
-          return '/account-suspended';
+            !_suspendedCustomerRoutes.contains(state.fullPath)) {
+          return accountSuspendedScreen;
         }
-        final String? referralCode = state.uri.queryParameters['referral_code'];
 
         if (state.matchedLocation == initial && isLoggedIn) {
           return initial;
-        }
-
-        if (!isLoggedIn &&
-            state.matchedLocation == initial &&
-            referralCode != null &&
-            referralCode.isNotEmpty) {
-          return '$signUpAuth?referral_code=$referralCode';
         }
 
         return null;
@@ -1030,7 +926,7 @@ class RouterHelper {
           path: '/', isBranchCheck: true),
       routes: [
         GoRoute(
-            path: '/account-suspended',
+            path: accountSuspendedScreen,
             builder: (_, __) => const CustomerSuspendedScreen()),
         GoRoute(
             path: '/password-change-required',
@@ -1055,33 +951,12 @@ class RouterHelper {
                       : '',
                 )),
         GoRoute(
-            path: signUpAuth,
-            builder: (context, state) {
-              final String? code = state.uri.queryParameters['referral_code'];
-              return AuthScreen(
-                fromLogout: false,
-                fromPage: null,
-                referCode: code,
-                onLoginSuccess: () {
-                  Future.delayed(const Duration(milliseconds: 300), () {
-                    if (navigatorKey.currentContext != null) {
-                      navigatorKey.currentContext!.go(dashboardScreen);
-                    }
-                  });
-                },
-              );
-            }),
-        GoRoute(
             path: productDetails,
             builder: (context, state) => ProductDetails(
                   isNotification: true,
                   productId: null,
                   slug: state.pathParameters['slug'] ?? '',
                 )),
-        GoRoute(
-          path: vendorDetails,
-          redirect: (context, state) => dashboardScreen,
-        ),
         GoRoute(
             path: splashScreen,
             builder: (context, state) => const SplashScreen()),
@@ -1107,10 +982,6 @@ class RouterHelper {
         GoRoute(
             path: profileScreen1,
             builder: (context, state) => const ProfileScreen1()),
-        GoRoute(
-            path: blogScreen,
-            builder: (context, state) =>
-                BlogScreen(url: state.uri.queryParameters['url'] ?? '')),
         GoRoute(
             path: addressScreen,
             builder: (context, state) => AddressListScreen()),
@@ -1200,10 +1071,6 @@ class RouterHelper {
                   fromFlashDeals:
                       state.uri.queryParameters['fromFlashDeals'] == 'true',
                 )),
-        GoRoute(
-          path: topSellerScreen,
-          redirect: (context, state) => dashboardScreen,
-        ),
         GoRoute(
             path: onboardingScreen,
             builder: (context, state) {
@@ -1417,7 +1284,6 @@ class RouterHelper {
               url: qp['url'] ?? '',
               fromWallet: qp['fromWallet'] == 'true',
               orderId: qp['orderId'] ?? '',
-              isInsurancePayment: qp['isInsurancePayment'] == 'true',
             );
           },
         ),
@@ -1426,23 +1292,8 @@ class RouterHelper {
           builder: (context, state) => const ClearanceSaleAllProductScreen(),
         ),
         GoRoute(
-          path: clearanceSaleShopProductScreen,
-          builder: (context, state) {
-            final slug = state.uri.queryParameters['slug'] ?? '';
-            return ClearanceSaleShopProductScreen(slug: slug);
-          },
-        ),
-        GoRoute(
-          path: compareProductScreen,
-          builder: (context, state) => const CompareProductScreen(),
-        ),
-        GoRoute(
           path: contactUsScreen,
           builder: (context, state) => const ContactUsScreen(),
-        ),
-        GoRoute(
-          path: couponListScreen,
-          builder: (context, state) => const CouponList(),
         ),
         GoRoute(
           path: featuredDealScreenView,
@@ -1465,16 +1316,8 @@ class RouterHelper {
           },
         ),
         GoRoute(
-          path: loyaltyPointScreen,
-          builder: (context, state) => const LoyaltyPointScreen(),
-        ),
-        GoRoute(
           path: maintenanceScreen,
           builder: (context, state) => const MaintenanceScreen(),
-        ),
-        GoRoute(
-          path: referAndEarnScreen,
-          builder: (context, state) => const ReferAndEarnScreen(),
         ),
         GoRoute(
           path: restockListScreen,
@@ -1608,17 +1451,6 @@ class RouterHelper {
           builder: (context, state) => const SearchScreen(),
         ),
         GoRoute(
-          path: allTopSellerScreen,
-          redirect: (context, state) => dashboardScreen,
-        ),
-        GoRoute(
-          path: customerOrderInsuranceScreen,
-          builder: (context, state) => CustomerOrderInsuranceScreen(
-            orderId:
-                int.tryParse(state.uri.queryParameters['orderId'] ?? '') ?? 0,
-          ),
-        ),
-        GoRoute(
           path: addTicketScreen,
           builder: (context, state) => const SupportTicketScreen(),
         ),
@@ -1693,18 +1525,6 @@ class RouterHelper {
               return OfflinePaymentScreen(
                 payableAmount: double.parse(ticketParam.toString()),
                 callback: extra!['callback'] as Function,
-              );
-            }),
-        GoRoute(
-            path: shopOverviewScreen,
-            builder: (context, state) {
-              final extra = state.extra as Map<String, dynamic>?;
-              final slug = state.uri.queryParameters['slug'];
-
-              return ShopOverviewScreen(
-                slug: slug.toString(),
-                scrollController:
-                    extra!['scrollController'] as ScrollController,
               );
             }),
         GoRoute(

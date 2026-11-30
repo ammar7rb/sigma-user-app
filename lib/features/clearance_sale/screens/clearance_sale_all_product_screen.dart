@@ -61,7 +61,6 @@ class _ClearanceSaleAllProductScreenState extends State<ClearanceSaleAllProductS
                     return ClearanceSearchBarWidget(
                       showFilter: true,
                       controller: _searchController,
-                      fromShop: false,
                       handleSearchText: (String? text) {
                         productController.setSearchText(text);
                         },
@@ -127,7 +126,6 @@ void applyFilter({required BuildContext context, bool fromPagination = false, in
 
 
   (brandProvider.selectedBrandIds.isEmpty && categoryProvider.selectedCategoryIds.isEmpty)
-      && searchProvider.selectedSellerAuthorIds.isEmpty && searchProvider.sellerPublishingHouseIds.isEmpty
       && (searchProvider.productTypeIndex != 0 && searchProvider.productTypeIndex != 1 && searchProvider.productTypeIndex != 2)
       ? null :
   searchProvider.setFilterApply(isFiltered: true);
@@ -161,8 +159,8 @@ void applyFilter({required BuildContext context, bool fromPagination = false, in
 
   String selectedCategoryId = selectedCategoryIdsList.isNotEmpty ? jsonEncode(selectedCategoryIdsList) : '[]';
   String selectedBrandId = selectedBrandIdsList.isNotEmpty ? jsonEncode(selectedBrandIdsList) : '[]';
-  String selectedAuthorId = searchProvider.selectedSellerAuthorIds.isNotEmpty ? jsonEncode(searchProvider.selectedSellerAuthorIds) : searchProvider.selectedAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedAuthorIds) : '[]';
-  String selectedPublishingId = searchProvider.sellerPublishingHouseIds.isNotEmpty ? jsonEncode(searchProvider.sellerPublishingHouseIds) : searchProvider.publishingHouseIds.isNotEmpty? jsonEncode(searchProvider.publishingHouseIds) : '[]';
+  String selectedAuthorId = searchProvider.selectedAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedAuthorIds) : '[]';
+  String selectedPublishingId = searchProvider.publishingHouseIds.isNotEmpty? jsonEncode(searchProvider.publishingHouseIds) : '[]';
 
   if(fromPagination) {
     productController.getClearanceSearchProduct(query: productController.isSearchActive ? productController.searchText ?? '' : '', categoryIds: selectedCategoryId,

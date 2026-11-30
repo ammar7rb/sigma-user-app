@@ -20,9 +20,6 @@ class ProfileModel {
   String? createdAt;
   String? updatedAt;
   double? walletBalance;
-  double? loyaltyPoint;
-  String? referCode;
-  int? referCount;
   double? totalOrder;
   int? isPhoneVerified;
   String? emailVerificationToken;
@@ -43,9 +40,6 @@ class ProfileModel {
     this.createdAt,
     this.updatedAt,
     this.walletBalance,
-    this.loyaltyPoint,
-    this.referCode,
-    this.referCount,
     this.totalOrder,
     this.imageFullUrl,
     this.isPhoneVerified,
@@ -68,21 +62,6 @@ class ProfileModel {
     updatedAt = json['updated_at'];
     if (json['wallet_balance'] != null) {
       walletBalance = json['wallet_balance'].toDouble();
-    }
-    if (json['loyalty_point'] != null) {
-      loyaltyPoint = json['loyalty_point'].toDouble();
-    } else {
-      loyaltyPoint = 0.0;
-    }
-    if (json['referral_code'] != null) {
-      referCode = json['referral_code'];
-    }
-    if (json['referral_user_count'] != null) {
-      try {
-        referCount = json['referral_user_count'];
-      } catch (e) {
-        referCount = int.parse(json['referral_user_count'].toString());
-      }
     }
     if (json['orders_count'] != null) {
       try {
@@ -121,7 +100,6 @@ class ProfileModel {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['wallet_balance'] = walletBalance;
-    data['loyalty_point'] = loyaltyPoint;
     data['purchase_eligibility'] = purchaseEligibility;
     data['activation'] = activation?.toJson();
     return data;

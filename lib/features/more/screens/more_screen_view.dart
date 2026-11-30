@@ -11,7 +11,6 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_responsive_c
 import 'package:dio/dio.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/screens/pending_post_purchase_invoices_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/more/domain/models/account_overview_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/screens/customer_wallet_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
@@ -56,7 +55,6 @@ class _AccountOverviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pendingCount = data?.pendingInvoicesCount ?? 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0,
           Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
@@ -117,87 +115,6 @@ class _AccountOverviewSection extends StatelessWidget {
                   ),
                 ]),
                 const CreditLimitStrip(profile: true),
-                if (data!.insuranceEnabled ||
-                    data!.taxEnabled ||
-                    pendingCount > 0) ...[
-                  const SizedBox(height: 10),
-                  Material(
-                    color: pendingCount > 0
-                        ? (Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFF3A2B19)
-                            : const Color(0xFFFFF3D9))
-                        : Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () async {
-                        await Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) =>
-                              const PendingPostPurchaseInvoicesScreen(),
-                        ));
-                        await onChanged();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: .15),
-                              borderRadius: BorderRadius.circular(13),
-                            ),
-                            child: const Icon(Icons.pending_actions_rounded,
-                                color: Color(0xFFE88700)),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  getTranslated('pending_completion_orders',
-                                          context) ??
-                                      'Pending completion orders',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700),
-                                ),
-                                Text(
-                                  pendingCount > 0
-                                      ? '${getTranslated('pending_orders_count', context) ?? 'Pending'}: $pendingCount'
-                                      : getTranslated(
-                                              'no_pending_completion_orders',
-                                              context) ??
-                                          'No pending orders',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).hintColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (pendingCount > 0)
-                            Container(
-                              width: 28,
-                              height: 28,
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE88700),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text('$pendingCount',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700)),
-                            ),
-                          const SizedBox(width: 6),
-                          const Icon(Icons.chevron_right_rounded, color: SigmaCare.muted),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ],
               ]),
       ),
     );
@@ -363,13 +280,6 @@ class _MoreScreenState extends State<MoreScreen> {
                         'Order history',
                         () => RouterHelper.getOrderScreenRoute(
                             action: RouteAction.push, isBackButtonExist: true)),
-                    menu(
-                        SigmaIcons.clockHistory,
-                        'الطلبات المعلقة',
-                        'Pending orders',
-                        () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) =>
-                                const PendingPostPurchaseInvoicesScreen()))),
                     // The messages left the bottom bar: the administration's replies and the device reports.
                     menu(
                         SigmaIcons.chatDots,

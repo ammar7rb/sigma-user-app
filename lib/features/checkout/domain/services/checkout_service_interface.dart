@@ -2,8 +2,6 @@ abstract class CheckoutServiceInterface{
 
   Future<dynamic> cashOnDeliveryPlaceOrder({
     String? addressID,
-    String? couponCode,
-    String? couponDiscountAmount,
     String? billingAddressId,
     String? orderNote,
     bool? isCheckCreateAccount,
@@ -12,15 +10,13 @@ abstract class CheckoutServiceInterface{
     String? currentCurrencyCode,
   });
 
-  Future<dynamic> offlinePaymentPlaceOrder(String? addressID, String? couponCode, String? couponDiscountAmount, String? billingAddressId, String? orderNote, List <String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote,bool? isCheckCreateAccount, String? password, String? imagePath);
+  Future<dynamic> offlinePaymentPlaceOrder(String? addressID, String? billingAddressId, String? orderNote, List <String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote,bool? isCheckCreateAccount, String? password, String? imagePath);
 
-  Future<dynamic> walletPaymentPlaceOrder(String? addressID, String? couponCode,String? couponDiscountAmount, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password);
+  Future<dynamic> walletPaymentPlaceOrder(String? addressID, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password);
 
-  Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password);
+  Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? paymentMethod, bool? isCheckCreateAccount, String? password);
 
   Future<dynamic> offlinePaymentList();
 
-  Future<dynamic> getReferralAmount(String? amount);
-  Future<dynamic> getOrderInsuranceQuote(String? couponCode);
 
 }

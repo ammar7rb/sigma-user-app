@@ -5,7 +5,6 @@ abstract class OrderDetailsRepositoryInterface<T> extends RepositoryInterface{
 
   Future<dynamic> getOrderFromOrderId(String orderID);
 
-  Future<dynamic> getOrderInvoice(String orderID);
 
   Future<dynamic> downloadDigitalProduct(int orderDetailsId);
 

@@ -37,10 +37,10 @@ class _OrderWidgetState extends State<OrderWidget> {
       double discount = 0;
       double? eeDiscount = 0;
 
-      double coupon = 0;
+      double orderDiscount = 0;
       double shipping = 0;
       if (widget.orderModel?.details != null && widget.orderModel!.details!.isNotEmpty ) {
-        coupon = widget.orderModel?.discountAmount ?? 0;
+        orderDiscount = widget.orderModel?.discountAmount ?? 0;
         shipping = widget.orderModel?.shippingCost ?? 0;
         tax = widget.orderModel?.totalTaxAmount ?? 0;
 
@@ -59,7 +59,7 @@ class _OrderWidgetState extends State<OrderWidget> {
       }
       double subTotal = itemsPrice +tax - discount;
 
-      orderAmount = subTotal + shipping - coupon - (eeDiscount ?? 0);
+      orderAmount = subTotal + shipping - orderDiscount - (eeDiscount ?? 0);
 
 
 
@@ -87,14 +87,10 @@ class _OrderWidgetState extends State<OrderWidget> {
 
     return InkWell(
       onTap: () {
-        if (_hasInsuranceAction(widget.orderModel?.commerceFlowStatus)) {
-          RouterHelper.getCustomerOrderInsuranceRoute(action: RouteAction.push, orderId: widget.orderModel!.id!);
-        } else {
-          RouterHelper.getOrderDetailsScreenRoute(
-            action: RouteAction.push,
-            orderId: widget.orderModel!.id!,
-          );
-        }
+        RouterHelper.getOrderDetailsScreenRoute(
+          action: RouteAction.push,
+          orderId: widget.orderModel!.id!,
+        );
       },
       child: Container(
         margin: const EdgeInsets.symmetric(
@@ -202,8 +198,6 @@ class _OrderWidgetState extends State<OrderWidget> {
                         child: Text(
                           widget.orderModel?.customerFulfillmentStatus == 'preparing' && widget.orderModel?.orderStatus == 'pending'
                               ? 'قيد التجهيز'
-                              : _hasInsuranceAction(widget.orderModel?.commerceFlowStatus)
-                              ? (getTranslated('insurance_action_required', context) ?? '')
                               : (getTranslated(
                                       widget.orderModel!.orderStatus == 'pending'
                                           ? 'RUNNING'
@@ -287,7 +281,6 @@ class _OrderWidgetState extends State<OrderWidget> {
     }
   }
 
-  bool _hasInsuranceAction(String? status) => false;
 
   Color _getStatusTextColor(BuildContext context, String? status) {
     switch (status) {

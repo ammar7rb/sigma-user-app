@@ -40,11 +40,11 @@ class CartController extends ChangeNotifier {
     _getData = false;
   }
 
-  Future<ApiResponseModel> getCartData(BuildContext context, {bool reload = true, String? couponCode}) async {
+  Future<ApiResponseModel> getCartData(BuildContext context, {bool reload = true}) async {
     if(reload){
       _cartLoading = true;
     }
-    ApiResponseModel apiResponse = await cartServiceInterface!.getCartList(couponCode: couponCode);
+    ApiResponseModel apiResponse = await cartServiceInterface!.getCartList();
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _cartList = [];
       apiResponse.response!.data.forEach((cart) => _cartList.add(CartModel.fromJson(cart)));
@@ -100,17 +100,27 @@ class CartController extends ChangeNotifier {
 
 
   Future<ApiResponseModel> addToCartAPI(CartModelBody cart, BuildContext context, List<ChoiceOptions> choices, List<int>? variationIndexes, {int buyNow = 0, int? shippingMethodExist, int? shippingMethodId}) async {
+    if (_addToCartLoading) return ApiResponseModel.withError('Cart update in progress');
     _addToCartLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse = await cartServiceInterface!.addToCartListData(cart, choices, variationIndexes, buyNow, shippingMethodExist, shippingMethodId);
     _addToCartLoading = false;
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _addToCartLoading = false;
-      showCustomSnackBarWidget(apiResponse.response!.data['message'], Get.context!, snackBarType: SnackBarType.success);
-      getCartData(Get.context!);
+    final data = apiResponse.response?.data;
+    if (apiResponse.response?.statusCode == 200 && data is Map) {
+      final rootContext = Get.context;
+      if (rootContext != null) {
+        final succeeded = data['status'] == 1 || data['status'] == 2;
+        if (succeeded && context.mounted) Navigator.of(context).pop();
+        final message = data['message']?.toString();
+        if (message != null) {
+          showCustomSnackBarWidget(message, rootContext,
+              snackBarType: succeeded ? SnackBarType.success : SnackBarType.error);
+        } else if (data['errors'] != null) {
+          ApiChecker.checkApi(ApiResponseModel.withError(data));
+        }
+        if (succeeded) getCartData(rootContext);
+      }
     } else {
-      _addToCartLoading = false;
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();

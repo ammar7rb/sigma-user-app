@@ -14,7 +14,6 @@ import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/rel
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/youtube_video_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/shimmers/product_details_shimmer.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/controllers/shop_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/product_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
@@ -64,8 +63,6 @@ class _ProductDetailsState extends State<ProductDetails> {
         .getSharableLink(widget.slug.toString(), context);
     Provider.of<ProductDetailsController>(context, listen: false)
         .setImageSliderSelectedIndex(0, isUpdate: false);
-    Provider.of<ShopController>(context, listen: false)
-        .emptyProductDetailsSeller();
   }
 
   @override

@@ -1,5 +1,5 @@
 import 'package:flutter_sixvalley_ecommerce/data/model/image_full_url.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/vacation_duration_type.dart';
 
 class ConfigModel {
   String? brandSetting;
@@ -49,20 +49,15 @@ class ConfigModel {
   int? billingInputByCustomer;
   int? minimumOrderLimit;
   int? walletStatus;
-  int? loyaltyPointStatus;
-  double? loyaltyPointExchangeRate;
-  int? loyaltyPointMinimumPoint;
   List<PaymentMethods>? paymentMethods;
   OfflinePayment? offlinePayment;
   String? paymentMethodImagePath;
-  String? refEarningStatus;
   String? activeTheme;
   List<PopularTags>? popularTags;
   int? guestCheckOut;
   int? addFundsToWallet;
   double? minimumAddFundAmount;
   double? maximumAddFundAmount;
-  String? refSignup;
   int? orderVerification;
   InhouseTemporaryClose? inhouseTemporaryClose;
   InhouseVacationAdd? inhouseVacationAdd;
@@ -79,7 +74,6 @@ class ConfigModel {
   int? otpResendTime;
   bool? hasLocaldb;
   bool? localMaintenanceMode;
-  String? blogUrl;
   double? productMaxUnitPriceRange;
   double? productMinUnitPriceRange;
   InHouseShop? inHouseShop;
@@ -137,20 +131,15 @@ class ConfigModel {
         this.billingInputByCustomer,
         this.minimumOrderLimit,
         this.walletStatus,
-        this.loyaltyPointStatus,
-        this.loyaltyPointExchangeRate,
-        this.loyaltyPointMinimumPoint,
         this.paymentMethods,
         this.offlinePayment,
         this.paymentMethodImagePath,
-        this.refEarningStatus,
         this.activeTheme,
         this.popularTags,
         this.guestCheckOut,
         this.addFundsToWallet,
         this.minimumAddFundAmount,
         this.maximumAddFundAmount,
-        this.refSignup,
         this.orderVerification,
         this.inhouseTemporaryClose,
         this.inhouseVacationAdd,
@@ -167,7 +156,6 @@ class ConfigModel {
         this.otpResendTime,
         this.hasLocaldb,
         this.localMaintenanceMode,
-        this.blogUrl,
         this.inHouseShop,
         this.productMaxUnitPriceRange,
         this.productMinUnitPriceRange,
@@ -269,14 +257,7 @@ class ConfigModel {
     billingInputByCustomer = json['billing_input_by_customer'];
     minimumOrderLimit = json['minimum_order_limit'];
     walletStatus = json['wallet_status'];
-    loyaltyPointStatus = json['loyalty_point_status'];
-    if(json['loyalty_point_exchange_rate'] != null){
-      loyaltyPointExchangeRate =  double.parse(json['loyalty_point_exchange_rate'].toString());
-    }else{
-      loyaltyPointExchangeRate = 1;
-    }
 
-    loyaltyPointMinimumPoint = json['loyalty_point_minimum_point'];
     if (json['payment_methods'] != null) {
       paymentMethods = <PaymentMethods>[];
       json['payment_methods'].forEach((v) {
@@ -285,7 +266,6 @@ class ConfigModel {
     }
     offlinePayment = json['offline_payment'] != null ? OfflinePayment.fromJson(json['offline_payment']) : null;
     paymentMethodImagePath = json['payment_method_image_path'];
-    refEarningStatus = json['ref_earning_status'].toString();
     activeTheme = json['active_theme'];
     //activeTheme = 'theme_lifestyle';
     if (json['popular_tags'] != null) {
@@ -315,7 +295,6 @@ class ConfigModel {
     }else{
       maximumAddFundAmount = 0;
     }
-    refSignup = json['referral_customer_signup_url'];
 
     if(json['order_verification'] != null){
       try{
@@ -362,7 +341,6 @@ class ConfigModel {
      hasLocaldb = json['has_local_db'];
     localMaintenanceMode = json['local_m_mode'];
 
-    blogUrl = json['blog_page'];
 
     productMaxUnitPriceRange = double.tryParse(json['product_max_unit_price_range'].toString()) ;
     productMinUnitPriceRange = double.tryParse(json['product_min_unit_price_range'].toString());

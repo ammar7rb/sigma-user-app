@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_directionality_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/discount_tag_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/domain/models/cart_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/product_model.dart';
@@ -13,7 +11,6 @@ import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/mode
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/min_order_quanty_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/shipping_method_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shipping/domain/models/shipping_method_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/product_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
@@ -728,32 +725,41 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
 
 
-                        Expanded(child: Consumer<SplashController>(builder: (context, configProvider,_) {
-                          return CustomButton(
-                            isBuy:true, radius: 6,
-                            buttonText: getTranslated(stock == 0  && widget.product!.productType == "physical" ? 'out_of_stock' : 'buy_now', context),
-                            onTap:() async {
-                              final bool isLoggedIn = Provider.of<AuthController>(context, listen: false).isLoggedIn();
-
-                              if(configProvider.configModel?.guestCheckOut == 0 && !isLoggedIn){
-                                showModalBottomSheet(
-                                  backgroundColor: Colors.transparent,
-                                  context:context, builder: (_)=> const NotLoggedInBottomSheetWidget(fromPage: RouterHelper.productDetailsScreen),
-                                );
-                              } else if( stock! < widget.product!.minimumOrderQty!  &&  widget.product!.productType == "physical" ) {
-                                showCustomSnackBarWidget(getTranslated('out_of_stock', context), context, snackBarType: SnackBarType.warning);
-                              } else if(stock >= widget.product!.minimumOrderQty! || widget.product!.productType == "digital") {
-                                final ApiResponseModel apiResponse = await  Provider.of<CartController>(context, listen: false).addToCartAPI(
-                                  cart, context, widget.product!.choiceOptions!,
-                                  productDetailsController.variationIndex, buyNow: 1,
-                                );
-
-                                if(apiResponse.response?.statusCode == 200){
-                                  _onTapBuyNow(cart, Get.context!, widget.product!.choiceOptions!, productDetailsController.variationIndex, apiResponse.response);
-
-                                }}},
-                          );
-                        })),
+                        Expanded(
+                          child: CustomButton(
+                            isBuy: true,
+                            radius: 6,
+                            buttonText: getTranslated(
+                                stock == 0 && widget.product!.productType == 'physical'
+                                    ? 'out_of_stock'
+                                    : 'buy_now',
+                                context),
+                            onTap: () async {
+                              if (widget.product!.productType == 'physical' &&
+                                  stock! < widget.product!.minimumOrderQty!) {
+                                showCustomSnackBarWidget(
+                                    getTranslated('out_of_stock', context),
+                                    context,
+                                    snackBarType: SnackBarType.warning);
+                                return;
+                              }
+                              final choices = widget.product!.choiceOptions!;
+                              final indexes = productDetailsController.variationIndex;
+                              final response = await context.read<CartController>()
+                                  .addToCartAPI(cart, context, choices, indexes, buyNow: 1);
+                              final data = response.response?.data;
+                              final rootContext = Get.context;
+                              if (response.response?.statusCode == 200 &&
+                                  data is Map &&
+                                  (data['status'] == 2 ||
+                                      (data['status'] == 1 && data['cart'] is Map)) &&
+                                  rootContext != null) {
+                                _onTapBuyNow(cart, rootContext, choices, indexes,
+                                    response.response);
+                              }
+                            },
+                          ),
+                        ),
                         const SizedBox(width: Dimensions.paddingSizeDefault),
 
                         Expanded(child: CustomButton(

@@ -3,7 +3,6 @@ import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
 import 'package:flutter_sixvalley_ecommerce/interface/repo_interface.dart';
 
 abstract class CategoryRepoInterface extends RepositoryInterface{
-  Future<dynamic> getSellerWiseCategoryList(String slug);
 
   Future<ApiResponseModel<T>> getCategoryList<T>({required DataSourceEnum source});
 

@@ -1,6 +1,5 @@
 
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
@@ -19,8 +18,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
   @override
   Future<ApiResponseModel> cashOnDeliveryPlaceOrder(
       {String? addressID,
-        String? couponCode,
-        String? couponDiscountAmount,
         String? billingAddressId,
         String? orderNote,
         bool? isCheckCreateAccount,
@@ -32,8 +29,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
       // Build query parameters map
       final Map<String, dynamic> queryParams = {
         'address_id': addressID,
-        'coupon_code': couponCode,
-        'coupon_discount': couponDiscountAmount.toString(),
         'billing_address_id': billingAddressId,
         'order_note': orderNote,
         'guest_id': Provider.of<AuthController>(Get.context!, listen: false).getGuestToken(),
@@ -44,7 +39,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
         'current_currency_code': currentCurrencyCode,
       };
 
-      debugPrint('----------(order_place)-----$queryParams');
 
       final response = await dioClient!.get(AppConstants.orderPlaceUri, queryParameters: queryParams);
       return ApiResponseModel.withSuccess(response);
@@ -54,7 +48,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
   }
 
  @override
-  Future<ApiResponseModel> offlinePaymentPlaceOrder(String? addressID, String? couponCode, String? couponDiscountAmount, String? billingAddressId, String? orderNote, List <String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote, bool? isCheckCreateAccount, String? password, String? imagePath) async {
+  Future<ApiResponseModel> offlinePaymentPlaceOrder(String? addressID, String? billingAddressId, String? orderNote, List <String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote, bool? isCheckCreateAccount, String? password, String? imagePath) async {
     try {
       int isCheckAccount = isCheckCreateAccount! ? 1: 0;
 
@@ -66,8 +60,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
         'method_id': id.toString(),
         'payment_note' : paymentNote ?? '',
         'address_id': addressID ?? '',
-        'coupon_code' : couponCode ?? "",
-        'coupon_discount' : couponDiscountAmount ?? '',
         'billing_address_id' : billingAddressId ?? '',
         'order_note' : orderNote ?? '',
         'guest_id': Provider.of<AuthController>(Get.context!, listen: false).getGuestToken() ?? '',
@@ -100,10 +92,10 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
 
 
   @override
-  Future<ApiResponseModel> walletPaymentPlaceOrder(String? addressID, String? couponCode,String? couponDiscountAmount, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password) async {
+  Future<ApiResponseModel> walletPaymentPlaceOrder(String? addressID, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password) async {
     try {
       final response = await dioClient!.get(AppConstants.walletPayment, queryParameters: {
-        'address_id': addressID, 'coupon_code': couponCode, 'coupon_discount': couponDiscountAmount,
+        'address_id': addressID,
         'billing_address_id': billingAddressId, 'order_note': orderNote, 'is_guest': 0,
       });
       return ApiResponseModel.withSuccess(response);
@@ -129,8 +121,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
       String? customerId,
       String? addressId,
       String? billingAddressId,
-      String? couponCode,
-      String? couponDiscount,
       String? paymentMethod,
       bool? isCheckCreateAccount,
       String? password
@@ -143,8 +133,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
         "customer_id":  customerId,
         "address_id": addressId,
         "billing_address_id": billingAddressId,
-        "coupon_code": couponCode,
-        "coupon_discount": couponDiscount,
         "payment_platform" : "app",
         "payment_method" : paymentMethod,
         "callback" : null,
@@ -161,28 +149,6 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
     }
   }
 
-  @override
-  Future<ApiResponseModel> getReferralAmount(String? amount) async {
-    try {
-      final response = await dioClient!.post(
-        AppConstants.referralAmountUri,
-        data : {'coupon_discount' : amount}
-      );
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-  @override
-  Future<ApiResponseModel> getOrderInsuranceQuote(String? couponCode) async {
-    try {
-      final response = await dioClient!.get(AppConstants.orderInsuranceQuote, queryParameters: {'coupon_code': couponCode ?? ''});
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
 
   @override
   Future add(value) {

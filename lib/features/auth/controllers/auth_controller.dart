@@ -36,7 +36,7 @@ class AuthController with ChangeNotifier {
   bool _mustChangePassword = false;
   bool get mustChangePassword => _mustChangePassword;
 
-  /// A suspended customer signs in but only reaches the support chat (same as the website).
+  /// The customer can browse and use support while purchase actions are blocked.
   bool _accountSuspended = false;
   bool get accountSuspended => _accountSuspended;
   void setAccountSuspended(bool value) {
@@ -1054,8 +1054,10 @@ class AuthController with ChangeNotifier {
     return authServiceInterface.isGuestIdExist();
   }
 
-  Future<bool> clearSharedData() {
-    return authServiceInterface.clearSharedData();
+  Future<bool> clearSharedData() async {
+    final cleared = await authServiceInterface.clearSharedData();
+    setAccountSuspended(false);
+    return cleared;
   }
 
   Future<bool> clearGuestId() async {

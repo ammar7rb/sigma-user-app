@@ -21,7 +21,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     int? chosenPackage;
-    int? chosenQuantity;
     // Owner's rule (2026-11-29): the limit increase is stopped, even if an old server still sends offers.
     await tester.pumpWidget(MaterialApp(
         theme: ThemeData(
@@ -69,9 +68,7 @@ void main() {
                                 }
                               ]
                             },
-                            onIncrease: (offer, quantity) =>
-                                chosenQuantity = quantity,
-                            onBuy: (package, offer) =>
+                            onBuy: (package) =>
                                 chosenPackage = package)))))));
     expect(find.text('مدفوع · الباقة الحالية'), findsOneWidget);
     expect(find.text('الاشتراك في الباقة'), findsNothing);
@@ -82,7 +79,6 @@ void main() {
     expect(chosenPackage, 2);
     expect(find.text('زيادة الحد الائتماني'), findsNothing);
     expect(find.text('زيادة الحد من رصيد المحفظة'), findsNothing);
-    expect(chosenQuantity, isNull);
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
     await expectLater(find.byType(Scaffold),

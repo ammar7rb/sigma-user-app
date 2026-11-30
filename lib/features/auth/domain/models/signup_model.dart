@@ -4,9 +4,8 @@ class SignUpModel {
   String? phone;
   String? email;
   String? password;
-  String? referralCode;
 
-  SignUpModel({this.fName, this.lName, this.phone, this.email='', this.password, this.referralCode = ''});
+  SignUpModel({this.fName, this.lName, this.phone, this.email='', this.password});
 
   SignUpModel.fromJson(Map<String, dynamic> json) {
     fName = json['f_name'];
@@ -14,7 +13,6 @@ class SignUpModel {
     phone = json['phone'];
     email = json['email'];
     password = json['password'];
-    referralCode = json['referral_code'];
   }
 
   Map<String, dynamic> toJson() {
@@ -24,7 +22,6 @@ class SignUpModel {
     data['phone'] = phone;
     data['email'] = email;
     data['password'] = password;
-    data['referral_code'] = referralCode;
     return data;
   }
 }

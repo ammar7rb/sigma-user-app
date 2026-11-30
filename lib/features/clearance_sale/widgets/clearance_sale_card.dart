@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/discount_tag_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/product_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
@@ -16,8 +15,7 @@ import 'package:provider/provider.dart';
 class ClearanceSaleWidget extends StatelessWidget {
   final Product product;
   final bool? isCenterElement;
-  final SellerNavigationModel? sellerNavigationModel;
-  const ClearanceSaleWidget({super.key, required this.product, this.isCenterElement, this.sellerNavigationModel});
+  const ClearanceSaleWidget({super.key, required this.product, this.isCenterElement});
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +145,6 @@ class ClearanceSaleWidget extends StatelessWidget {
 
 
                       Positioned(top: 10, right: isLtr ? 10 : null, left: !isLtr ? 10 : null, child: FavouriteButtonWidget(
-                        sellerNavigationModel: sellerNavigationModel,
                         backgroundColor:  Provider.of<ThemeController>(context).darkTheme ?
                         Theme.of(context).cardColor : Theme.of(context).primaryColor, productId: product.id)),
                     ]),

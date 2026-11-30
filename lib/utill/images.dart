@@ -15,7 +15,6 @@ class Images {
   static const String shoppingImage = 'assets/images/order.png';
   static const String wishImage = 'assets/images/wish.png';
   static const String background = 'assets/images/background.jpg';
-  static const String couponBannerImage = 'assets/images/coupon_banner.png';
   static const String chatImage = 'assets/images/chat.png';
   static const String refundReason = 'assets/images/reason.png';
   static const String filterImage = 'assets/images/filter.png';
@@ -63,8 +62,6 @@ class Images {
   static const String placeholder_1x1 = 'assets/images/placeholder_1x1.png';
   static const String placeholder_3x1 = 'assets/images/placeholder_3x1.png';
   static const String wallet = 'assets/images/wallet.png';
-  static const String loyaltyPoint  = 'assets/images/trophy.png';
-  static const String loyaltyTrophy  = 'assets/images/loyalty.png';
   static const String fileDownload  = 'assets/images/cloud-download.png';
   static const String callIcon  = 'assets/images/call_icon.png';
   static const String smsIcon  = 'assets/images/sms_icon.png';
@@ -90,7 +87,6 @@ class Images {
   static const String freeShipping = 'assets/images/free-shipping.png';
   static const String emptyCart = 'assets/images/empty_cart.png';
   static const String offlinePayment = 'assets/images/offline_payment.png';
-  static const String referImage = 'assets/images/refer_image.png';
   static const String restockIcon = 'assets/images/restock_icon.png';
 
 
@@ -109,13 +105,11 @@ class Images {
   static const String cod = 'assets/images/cod.png';
   static const String offlinePay = 'assets/images/offline_pay.png';
   static const String walletPay = 'assets/images/wallet_pay.png';
-  static const String coupon = 'assets/images/coupon.png';
   static const String iMark = 'assets/images/iMark.png';
   static const String share = 'assets/images/share.png';
   static const String referAndEarn = 'assets/images/referAndEarn.png';
   static const String refIcon = 'assets/images/ref_and_earn.png';
   static const String offerIcon = 'assets/images/offer_icon.png';
-  static const String freeCoupon = 'assets/images/free_coupon.png';
   static const String firstOrder = 'assets/images/first_order.png';
   static const String username = 'assets/images/username.png';
   static const String loginBg = 'assets/images/login_bg.png';
@@ -123,14 +117,11 @@ class Images {
   static const String right = 'assets/images/right.png';
   static const String pass = 'assets/images/pass.png';
   static const String cancel = 'assets/images/cancel.png';
-  static const String sellerCoupon = 'assets/images/seller_coupon.png';
   static const String reset = 'assets/images/reset.png';
   static const String payWallet = 'assets/images/pay_wallet.png';
   static const String currentShape = 'assets/images/current_shape.png';
   static const String dealOfTheDay = 'assets/images/deal_of_day_icon.png';
   static const String dollarIcon = 'assets/images/dollar_icon.png';
-  static const String loyaltyPointBgIcon = 'assets/images/loyality_point_bg_icon.png';
-  static const String loyaltyPointIcon = 'assets/images/your_point.png';
   static const String mapBg = 'assets/images/map_bg.png';
   static const String cancelOrder = 'assets/images/cancel_order.png';
   static const String coinDebit = 'assets/images/coin_debit.png';
@@ -146,7 +137,6 @@ class Images {
   static const String contactInfoIcon = 'assets/images/contact_info_icon.png';
   static const String walletBonus = 'assets/images/wallet_bonus.png';
   static const String contactUsBg = 'assets/images/contact_us_bg.png';
-  static const String eCoupon = 'assets/images/e_coupon.png';
   static const String country = 'assets/images/country.png';
   static const String city = 'assets/images/city.png';
   static const String sunnyDay = 'assets/images/sunny-day.png';
@@ -156,7 +146,6 @@ class Images {
   static const String sort = 'assets/images/sort.png';
   static const String a1 = 'assets/images/a1.png';
   static const String a2 = 'assets/images/a2.png';
-  static const String compare = 'assets/images/compare.png';
   static const String emptyProduct = 'assets/images/empty_product.png';
   static const String guestProfile = 'assets/images/guest_profile.png';
   static const String storeIcon = 'assets/images/store_icon.png';
@@ -172,7 +161,6 @@ class Images {
   static const String removeAddress = 'assets/images/remove_address.png';
   static const String orderPlaceIcon = 'assets/images/order_place_icon.png';
   static const String loginIcon = 'assets/images/login_icon.png';
-  static const String appliedCoupon = 'assets/images/applied_coupon.png';
   static const String emoji = 'assets/images/emoji.png';
   static const String attachment = 'assets/images/attachment.png';
   static const String warning = 'assets/images/warning.png';
@@ -226,20 +214,17 @@ class Images {
   static const String calenderIcon = 'assets/svg/calendar_icon.svg';
   static const String fromGallery = 'assets/svg/from_gallery.svg';
   static const String openCamera = 'assets/svg/open_camera.svg';
-  static const String blogIcon = 'assets/svg/blog_icon.svg';
   static const String deliverymanPlaceholder = 'assets/svg/deliveryman_placeholder.svg';
   static const String sellerPlaceholder = 'assets/svg/seller_placeholder.svg';
   static const String noTransactionIcon = 'assets/svg/no_transaction_Icon.svg';
   static const String noWishlist = 'assets/svg/no_wishlist.svg';
   static const String noOrder = 'assets/svg/no_order.svg';
   static const String noProduct = 'assets/svg/no_product.svg';
-  static const String noCoupon = 'assets/svg/no_coupon.svg';
   static const String noAddress = 'assets/svg/no_address.svg';
   static const String noNotification = 'assets/svg/no_notification.svg';
   static const String truckImage = 'assets/svg/truck_image.svg';
   static const String infoQuery = 'assets/svg/info_query.svg';
   static const String delete = 'assets/svg/delete.svg';
-  static const String downloadInvoice = 'assets/svg/download_invoice.svg';
   static const String productDownloadIcon = 'assets/svg/product_download_icon.svg';
   static const String myReviewIcon = 'assets/svg/my_review_icon.svg';
   static const String myReviewIconWhite = 'assets/svg/my_review_icon_white.svg';
@@ -250,10 +235,8 @@ class Images {
   static const String shopLocationIcon = 'assets/svg/shop_location_icon.svg';
   static const String deliveryTo = 'assets/svg/delivery_to.svg';
   static const String savedAddressLocationIcon = 'assets/svg/saved_address_location_icon.svg';
-  static const String addCouponIcon = 'assets/svg/add_coupon_icon.svg';
   static const String paymentMethodSelectIcon = 'assets/svg/payment_method_select_icon.svg';
   static const String orderSuccessIcon = 'assets/svg/order_success_icon.svg';
-  static const String downlooadInvoiceIcon = 'assets/svg/downlooad_invoice_icon.svg';
   static const String vendorIcon = 'assets/svg/vendor_icon.svg';
   static const String supportIcon = 'assets/svg/support_icon.svg';
   static const String viewRefundRequest = 'assets/svg/view_refund_request_icon.svg';
@@ -267,7 +250,6 @@ class Images {
   static const String pauseIconTimeLine = 'assets/svg/pause_icon_timeLine.svg';
   static const String resumeIconTimeline = 'assets/svg/resume_icon_timeline.svg';
   static const String copy = 'assets/svg/copy.svg';
-  static const String invoiceDownloadIconGuest = 'assets/svg/invoice_download_icon_guest.svg';
   static const String deliverymanCallIcon = 'assets/svg/deliveryman_call_icon.svg';
   static const String billingTo = 'assets/svg/billing_to.svg';
   static const String cartBox = 'assets/svg/cart_box.svg';

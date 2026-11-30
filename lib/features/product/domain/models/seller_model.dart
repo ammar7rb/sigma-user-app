@@ -1,32 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/image_full_url.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/vacation_duration_type.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:provider/provider.dart';
 
-class SellerModel {
-  int? totalSize;
-  int? limit;
-  int? offset;
-  List<Seller>? sellers;
-
-  SellerModel({this.totalSize, this.limit, this.offset, this.sellers});
-
-  SellerModel.fromJson(Map<String, dynamic> json) {
-    totalSize = json['total_size'];
-    limit = json['limit'];
-    offset = json['offset'];
-    if (json['sellers'] != null) {
-      sellers = <Seller>[];
-      json['sellers'].forEach((v) {
-        sellers!.add(Seller.fromJson(v));
-      });
-    }
-  }
-
-
-}
 class Seller {
   int? id;
   String? fName;

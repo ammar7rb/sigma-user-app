@@ -11,6 +11,7 @@ import 'package:flutter_sixvalley_ecommerce/features/auth/widgets/social_login_w
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/aster_theme_home_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/home/screens/home_screens.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/number_checker_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
@@ -483,8 +484,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                                                 userInput);
 
                                                     if (isNumber) {
-                                                      userInput = countryCode! +
-                                                          userInput;
+                                                      userInput = countryCode == '+20'
+                                                          ? EgyptPhoneHelper.toInternational(userInput)
+                                                          : '$countryCode$userInput';
                                                     }
 
                                                     String type = isNumber

@@ -201,7 +201,8 @@ class AuthRepository implements AuthRepoInterface{
 
   @override
   Future<bool> clearSharedData() async {
-    sharedPreferences?.remove(AppConstants.userLoginToken);
+    await sharedPreferences?.remove(AppConstants.userLoginToken);
+    dioClient?.updateHeader('', null);
     await sharedPreferences?.remove(AppConstants.guestId);
     await sharedPreferences?.remove(AppConstants.guestOrderToken);
     return true;

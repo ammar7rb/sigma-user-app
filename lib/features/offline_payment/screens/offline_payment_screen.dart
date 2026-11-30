@@ -12,7 +12,6 @@ import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/velidate_check.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/features/coupon/controllers/coupon_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
@@ -458,8 +457,6 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
           Consumer<CheckoutController>(builder: (context, checkoutProvider, _) {
         return Consumer<ProfileController>(
             builder: (context, profileProvider, _) {
-          return Consumer<CouponController>(
-              builder: (context, couponProvider, _) {
             return Consumer<AddressController>(
                 builder: (context, locationProvider, _) {
               return Padding(
@@ -485,15 +482,6 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                       String paymentNote = paymentController.text.trim();
                       String orderNote =
                           checkoutProvider.orderNoteController.text.trim();
-                      String couponCode = couponProvider.discount != null &&
-                              couponProvider.discount != 0
-                          ? couponProvider.couponCode
-                          : '';
-                      String couponCodeAmount =
-                          couponProvider.discount != null &&
-                                  couponProvider.discount != 0
-                              ? couponProvider.discount.toString()
-                              : '0';
                       String addressId = checkoutProvider.addressIndex != null
                           ? locationProvider
                               .addressList![checkoutProvider.addressIndex!].id
@@ -508,8 +496,6 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                         addressID: addressId,
                         billingAddressId: billingAddressId,
                         orderNote: orderNote,
-                        couponCode: couponCode,
-                        couponAmount: couponCodeAmount,
                         senderName: senderName,
                         senderIdentifier:
                             EgyptPhoneHelper.normalizeLocal(senderIdentifier),
@@ -522,7 +508,6 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                 ),
               );
             });
-          });
         });
       }),
     );

@@ -22,9 +22,9 @@ class CartRepository extends DataSyncService implements CartRepositoryInterface 
   }
 
   @override
-  Future<ApiResponseModel> getCartList({String? couponCode}) async {
+  Future<ApiResponseModel> getCartList() async {
     try {
-      final response = await dioClient.get('${AppConstants.getCartDataUri}?coupon_code=$couponCode&guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}');
+      final response = await dioClient.get('${AppConstants.getCartDataUri}?guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}');
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

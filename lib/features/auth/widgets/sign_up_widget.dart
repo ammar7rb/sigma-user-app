@@ -20,13 +20,11 @@ class SignUpWidget extends StatefulWidget {
   final bool fromLogout;
   final String? fromPage;
   final VoidCallback? onLoginSuccess;
-  final String? referCode;
   const SignUpWidget(
       {super.key,
       required this.fromLogout,
       this.fromPage,
-      this.onLoginSuccess,
-      this.referCode});
+      this.onLoginSuccess});
 
   @override
   SignUpWidgetState createState() => SignUpWidgetState();
@@ -40,7 +38,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
-  final TextEditingController _referController = TextEditingController();
 
   final FocusNode _fNameFocus = FocusNode();
   final FocusNode _lNameFocus = FocusNode();
@@ -48,7 +45,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
   final FocusNode _phoneFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
   final FocusNode _confirmPasswordFocus = FocusNode();
-  final FocusNode _referFocus = FocusNode();
 
   RegisterModel register = RegisterModel();
   final GlobalKey<FormState> signUpFormKey = GlobalKey<FormState>();
@@ -89,7 +85,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
         _lastNameController.clear();
         _phoneController.clear();
         _confirmPasswordController.clear();
-        _referController.clear();
       }
     } else {
       showCustomSnackBarWidget(errorMessage, context,
@@ -106,10 +101,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
       Provider.of<AuthController>(context, listen: false)
           .loadRegistrationPolicies();
     });
-
-    if (widget.referCode != null) {
-      _referController.text = widget.referCode ?? '';
-    }
   }
 
   @override
@@ -265,29 +256,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
                                   value, _passwordController.text.trim()),
                           prefixIcon: Images.pass))),
 
-              //if(splashProvider.configModel!.refEarningStatus != null && splashProvider.configModel!.refEarningStatus == "1")
-              // Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault),
-              //   child: Row(children: [Text(getTranslated('refer_code', context)??'')])),
-              if (splashProvider.configModel?.refEarningStatus != null &&
-                  splashProvider.configModel?.refEarningStatus == "1")
-                Container(
-                    margin: const EdgeInsets.only(
-                        left: Dimensions.marginSizeDefault,
-                        right: Dimensions.marginSizeDefault,
-                        top: Dimensions.marginSizeSmall),
-                    child: CustomTextFieldWidget(
-                        hintText: getTranslated('enter_refer_code', context),
-                        labelText: getTranslated('referral_code', context),
-                        labelTextStyle: textRegular.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color:
-                                Theme.of(context).textTheme.bodyLarge!.color),
-                        controller: _referController,
-                        focusNode: _referFocus,
-                        prefixIcon: Images.referImage,
-                        prefixColor: Theme.of(context).primaryColor,
-                        inputAction: TextInputAction.done)),
-
               const SizedBox(height: Dimensions.paddingSizeDefault),
               const ConditionCheckBox(),
 
@@ -320,8 +288,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
                                 register.email = email;
                                 register.phone = phoneNumber;
                                 register.password = password;
-                                register.referCode =
-                                    _referController.text.trim();
                                 register.termsAccepted = 1;
                                 register.privacyAccepted = 1;
                                 register.policyVersionIds = authProvider

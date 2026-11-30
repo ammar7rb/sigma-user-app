@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter_sixvalley_ecommerce/features/auth/screens/customer_suspended_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
@@ -56,10 +58,31 @@ class _CustomerAccountNoticesState extends State<CustomerAccountNotices>
 
   @override
   Widget build(BuildContext context) {
-    final loggedIn = context.watch<AuthController>().isLoggedIn();
+    final auth = context.watch<AuthController>();
     final profile = context.watch<ProfileController>().userInfoModel;
     final subscription = profile?.purchaseEligibility?['subscription'];
-    if (!loggedIn) return widget.child;
+    if (!auth.isLoggedIn()) return widget.child;
+    if (auth.accountSuspended) {
+      return Column(children: [
+        SafeArea(
+          bottom: false,
+          child: Semantics(
+            liveRegion: true,
+            child: MaterialBanner(
+              content: const Text(customerSuspendedMessage),
+              actions: [
+                TextButton(
+                  onPressed: () => RouterHelper.getSupportTicketRoute(
+                      action: RouteAction.push),
+                  child: const Text('الدعم الفني'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: widget.child),
+      ]);
+    }
     final visible = subscription is Map && subscription['status'] == 'expired';
     if (!visible) return widget.child;
     return Column(children: [

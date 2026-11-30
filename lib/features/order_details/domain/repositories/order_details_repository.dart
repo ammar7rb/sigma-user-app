@@ -140,17 +140,6 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface{
   }
 
   @override
-  Future getOrderInvoice(String orderID) async{
-    try {
-      final response = await dioClient!.get('${AppConstants.generateInvoice}$orderID',
-          queryParameters: _privateOrderParameters);
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-  @override
   Future<ApiResponseModel> confirmReceipt(int orderId) async {
     try {
       final response = await dioClient!.post('${AppConstants.confirmOrderReceiptUri}$orderId');

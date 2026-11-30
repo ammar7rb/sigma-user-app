@@ -21,7 +21,7 @@ class DeletionAdapter implements HttpClientAdapter {
         ? '{"flow_token":"${'a' * 64}","stage":2}'
         : path.endsWith('/reason')
             ? '{"stage":3}'
-            : '{"errors":{"deletion":["لا يمكن حذف الحساب أثناء وجود طلبات جارية."]}}';
+            : '{"errors":{"deletion":["لا يمكن حذف الحساب أثناء وجود طلبات جارية. تواصل مع الدعم لإتمامها أولًا."]}}';
     return ResponseBody.fromString(body, path.endsWith('/finish') ? 422 : 200,
         headers: {
           Headers.contentTypeHeader: ['application/json']
@@ -91,7 +91,7 @@ void main() {
     expect(adapter.requests.single.data, {'password': 'secret-1'});
 
     // The reason needs 150 letters before it can be sent.
-    await tester.enterText(find.byType(TextField), 'قصير');
+    await tester.enterText(find.byType(TextField), 'س' * 148 + '😀');
     await tester.pump();
     await tester.tap(find.text('متابعة'));
     await tester.pumpAndSettle();
@@ -109,7 +109,13 @@ void main() {
     await tester.tap(find.text('حذف الحساب').last);
     await tester.pumpAndSettle();
     expect(adapter.requests, hasLength(2));
+    await tester.enterText(find.byType(TextField), '');
     await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.text('حذف الحساب').last);
+    await tester.pumpAndSettle();
+    expect(adapter.requests, hasLength(2));
+    await tester.enterText(find.byType(TextField), 'secret-1');
     await tester.pump();
     await tester.tap(find.text('حذف الحساب').last);
     await tester.pumpAndSettle();
@@ -119,7 +125,7 @@ void main() {
     expect(adapter.requests.last.data,
         {'flow_token': 'a' * 64, 'password': 'secret-1', 'confirmation': true});
     expect(adapter.requests.any((r) => r.path.endsWith('/confirm')), isFalse);
-    expect(find.text('لا يمكن حذف الحساب أثناء وجود طلبات جارية.'),
+    expect(find.text('لا يمكن حذف الحساب أثناء وجود طلبات جارية. تواصل مع الدعم لإتمامها أولًا.'),
         findsOneWidget);
     expect(find.byType(DeleteAccountBottomSheet), findsOneWidget);
   });

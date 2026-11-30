@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_loader_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/brand/domain/models/brand_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/domain/models/category_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/controllers/seller_product_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/domain/models/author_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
@@ -19,9 +18,7 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakba
 import 'package:provider/provider.dart';
 
 class ProductFilterDialog extends StatefulWidget {
-  final String? slug;
-  final bool fromShop;
-  const ProductFilterDialog({super.key, this.slug,  this.fromShop = true});
+  const ProductFilterDialog({super.key});
 
   @override
   ProductFilterDialogState createState() => ProductFilterDialogState();
@@ -46,11 +43,9 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
       direction: DismissDirection.down,
       onDismissed: (_) => Navigator.pop(context),
       child: Consumer<SearchProductController>(builder: (context, searchProvider, child) {
-        late List<AuthorModel>? authorList = widget.fromShop ? Provider.of<SearchProductController>(context, listen: false).sellerAuthorsList :
-        Provider.of<SearchProductController>(context, listen: false).authorsList;
+        late List<AuthorModel>? authorList = Provider.of<SearchProductController>(context, listen: false).authorsList;
 
-        late List<AuthorModel>? publishingHouse = widget.fromShop ? Provider.of<SearchProductController>(context, listen: false).sellerPublishingHouseList :
-        Provider.of<SearchProductController>(context, listen: false).publishingHouseList;
+        late List<AuthorModel>? publishingHouse = Provider.of<SearchProductController>(context, listen: false).publishingHouseList;
 
         if(authorList!.isNotEmpty) {
           for (int i =0; i< authorList.length; i++) {
@@ -66,7 +61,6 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
 
         return Consumer<CategoryController>(builder: (context, categoryProvider,_) {
           return Consumer<BrandController>(builder: (context, brandProvider,_) {
-            return Consumer<SellerProductController>(builder: (context, productController,_) {
               return Container(
                 constraints: BoxConstraints(maxHeight: size.height * 0.9),
                 decoration: BoxDecoration(color: Theme.of(context).highlightColor,
@@ -105,31 +99,24 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
 
 
                        (categoryProvider.selectedCategoryIds.isNotEmpty || brandProvider.selectedBrandIds.isNotEmpty
-                         || (widget.fromShop ? searchProvider.sellerPublishingHouseIds.isNotEmpty : searchProvider.publishingHouseIds.isNotEmpty) ||
-                         (widget.fromShop ? searchProvider.selectedSellerAuthorIds.isNotEmpty : searchProvider.selectedAuthorIds.isNotEmpty)
+                         || (searchProvider.publishingHouseIds.isNotEmpty) ||
+                         (searchProvider.selectedAuthorIds.isNotEmpty)
                         ) ? InkWell(
                          onTap: () async {showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
 
-                           await categoryProvider.resetChecked(widget.fromShop ? widget.slug! : null, widget.fromShop);
+                           await categoryProvider.resetChecked();
                            searchProvider.setFilterApply(isFiltered: false);
                            categoryProvider.selectedCategoryIds.clear();
                            brandProvider.selectedBrandIds.clear();
-                           searchProvider.selectedSellerAuthorIds.clear();
-                           searchProvider.sellerPublishingHouseIds.clear();
                            searchProvider.publishingHouseIds.clear();
                            searchProvider.selectedAuthorIds.clear();
-                           searchProvider.resetChecked(widget.slug, widget.fromShop);
+                           searchProvider.resetChecked();
 
                            if (context.mounted) {
                              Provider.of<SearchProductController>(context, listen: false).setProductTypeIndex(0, false);
 
-                             if (widget.fromShop) {
-                               await Provider.of<SellerProductController>(context, listen: false)
-                                   .getSellerProductList(widget.slug.toString(), 1, "", categoryIds: '[]', brandIds: '[]', authorIds: '[]', publishingIds: '[]', productType: 'all',);
-                             } else {
                                await searchProvider.searchProduct(
                                  query: searchProvider.searchController.text, offset: 1, brandIds: '[]', categoryIds: '[]', authorIds: '[]', publishingIds: '[]', sort: searchProvider.sortText, priceMin: '', priceMax: '',);
-                             }
 
                              if (context.mounted) {
                                Navigator.of(context).pop();
@@ -308,7 +295,7 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                                   },
                                   displayStringForOption: (value) =>  authorList[value].name!,
                                   onSelected: (int value) {
-                                    searchProvider.checkedToggleAuthors(value, widget.fromShop);
+                                    searchProvider.checkedToggleAuthors(value);
                                   },
                                 ),
 
@@ -327,7 +314,7 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                                             return Column(children: [
                                               CategoryFilterItem(title: authorList[index].name,
                                                 checked: authorList[index].isChecked!,
-                                                onTap: () => searchProvider.checkedToggleAuthors(index, widget.fromShop)),
+                                                onTap: () => searchProvider.checkedToggleAuthors(index)),
                                             ],
                                             );
                                           }),
@@ -379,7 +366,7 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                                   },
                                   displayStringForOption: (value) =>  publishingHouse[value].name!,
                                   onSelected: (int value) {
-                                    searchProvider.checkedTogglePublishingHouse(value, widget.fromShop);
+                                    searchProvider.checkedTogglePublishingHouse(value);
                                   },
                                 ),
 
@@ -399,7 +386,7 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                                               CategoryFilterItem(
                                                 title: publishingHouse[index].name,
                                                 checked: publishingHouse[index].isChecked!,
-                                                onTap: () => searchProvider.checkedTogglePublishingHouse(index, widget.fromShop)
+                                                onTap: () => searchProvider.checkedTogglePublishingHouse(index)
                                               ),
                                             ],
                                             );
@@ -418,7 +405,7 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                         buttonText: getTranslated('apply', context),
                         onTap:
 
-                        brandProvider.selectedBrandIds.isEmpty && categoryProvider.selectedCategoryIds.isEmpty && (widget.fromShop ? searchProvider.selectedSellerAuthorIds.isEmpty && searchProvider.sellerPublishingHouseIds.isEmpty : searchProvider.selectedAuthorIds.isEmpty && searchProvider.publishingHouseIds.isEmpty) && (searchProvider.productTypeIndex != 0 && searchProvider.productTypeIndex != 1 && searchProvider.productTypeIndex != 2) ? null : () {
+                        brandProvider.selectedBrandIds.isEmpty && categoryProvider.selectedCategoryIds.isEmpty && (searchProvider.selectedAuthorIds.isEmpty && searchProvider.publishingHouseIds.isEmpty) && (searchProvider.productTypeIndex != 0 && searchProvider.productTypeIndex != 1 && searchProvider.productTypeIndex != 2) ? null : () {
                           searchProvider.setFilterApply(isFiltered: true);
                           List<int> selectedBrandIdsList =[];
                           List<int> selectedCategoryIdsList =[];
@@ -449,36 +436,18 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
 
                           if(searchProvider.productTypeIndex == 1  && selectedCategoryIdsList.isEmpty && selectedBrandIdsList.isEmpty && searchProvider.productTypeIndex == 0) {
                             showCustomSnackBarWidget(getTranslated('select_brand_or_category_first', context), context, snackBarType: SnackBarType.warning);
-                          } else if (searchProvider.productTypeIndex == 2 &&((searchProvider.selectedAuthorIds.isEmpty && searchProvider.publishingHouseIds.isEmpty) || (searchProvider.selectedSellerAuthorIds.isEmpty && searchProvider.sellerPublishingHouseIds.isEmpty)) && searchProvider.productTypeIndex == 0){
+                          } else if (searchProvider.productTypeIndex == 2 &&((searchProvider.selectedAuthorIds.isEmpty && searchProvider.publishingHouseIds.isEmpty)) && searchProvider.productTypeIndex == 0){
                             showCustomSnackBarWidget(getTranslated('select_author_or_publishing_first', context), context, snackBarType: SnackBarType.warning);
                           } else{
                             String selectedCategoryId = selectedCategoryIdsList.isNotEmpty? jsonEncode(selectedCategoryIdsList) : '[]';
                             String selectedBrandId = selectedBrandIdsList.isNotEmpty? jsonEncode(selectedBrandIdsList) : '[]';
-                            String selectedAuthorId = widget.fromShop ?
-                            searchProvider.selectedSellerAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedSellerAuthorIds) : '[]' :
-                            searchProvider.selectedAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedAuthorIds) : '[]';
-                            String selectedPublishingId =  widget.fromShop ?
-                            searchProvider.sellerPublishingHouseIds.isNotEmpty? jsonEncode(searchProvider.sellerPublishingHouseIds) : '[]' :
-                            searchProvider.publishingHouseIds.isNotEmpty? jsonEncode(searchProvider.publishingHouseIds) : '[]';
+                            String selectedAuthorId = searchProvider.selectedAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedAuthorIds) : '[]';
+                            String selectedPublishingId =  searchProvider.publishingHouseIds.isNotEmpty? jsonEncode(searchProvider.publishingHouseIds) : '[]';
 
-                            if(widget.fromShop) {
-                              productController.getSellerProductList(widget.slug.toString(), 1, "", categoryIds: selectedCategoryId,
-                                brandIds: selectedBrandId, authorIds: selectedAuthorId, publishingIds: selectedPublishingId,
-                                productType:  searchProvider.productTypeIndex == 0 ? 'all' : searchProvider.productTypeIndex == 1 ? 'physical' : 'digital'
-                              ).then((value) {
-                                if(value.response?.statusCode == 200){
-                                  if(context.mounted) {
-                                    Provider.of<SellerProductController>(context, listen: false).setFilterApply(true);
-                                    Navigator.pop(context);
-                                  }
-                                }
-                              });
-                            } else {
                               searchProvider.searchProduct(query : searchProvider.searchController.text.toString(),
                                 offset: 1, brandIds: selectedBrandId, categoryIds: selectedCategoryId, authorIds: selectedAuthorId, publishingIds: selectedPublishingId,
                                 sort: searchProvider.sortText, priceMin: searchProvider.minPriceForFilter.toString(), priceMax: searchProvider.maxPriceForFilter.toString());
                               Navigator.pop(context);
-                            }
                           }
                         },
 
@@ -487,7 +456,6 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                   ],
                 ),
               );
-            });
           });
         });
       }),

@@ -76,17 +76,18 @@ class OrderAmountCalculation extends StatelessWidget {
                   amount: PriceConverter.convertPrice(context, eeDiscount)):const SizedBox(),
 
 
-              AmountWidget(title: getTranslated('coupon_voucher', context),
-                amount: PriceConverter.convertPrice(context, orderProvider.orders!.discountAmount),),
+              if ((orderProvider.orders!.discountAmount ?? 0) + referAndEarnDiscount > 0)
+                AmountWidget(
+                  title: getTranslated('extra_discount', context),
+                  amount: PriceConverter.convertPrice(
+                      context, (orderProvider.orders!.discountAmount ?? 0) + referAndEarnDiscount),
+                ),
 
 
               if(tax > 0)
               AmountWidget(title: getTranslated('tax', context),
                   amount: PriceConverter.convertPrice(context, tax)),
 
-              if(referAndEarnDiscount > 0)
-                AmountWidget(title: getTranslated('referral_discount', context),
-                amount: PriceConverter.convertPrice(context, referAndEarnDiscount)),
 
 
               SizedBox(height: 1, child: Divider(thickness: .300, color: Theme.of(context).hintColor.withValues(alpha: 0.45))),

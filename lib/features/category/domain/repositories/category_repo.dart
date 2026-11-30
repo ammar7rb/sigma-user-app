@@ -21,15 +21,6 @@ class CategoryRepository extends DataSyncService implements CategoryRepoInterfac
     }
   }
 
-  @override
-  Future<ApiResponseModel> getSellerWiseCategoryList(String slug) async {
-    try {
-      final response = await dioClient!.get('${AppConstants.sellerWiseCategoryList}$slug');
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
 
   @override
   Future add(value) {

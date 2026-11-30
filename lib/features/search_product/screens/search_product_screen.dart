@@ -31,12 +31,10 @@ class _SearchScreenState extends State<SearchScreen> {
     Provider.of<SearchProductController>(context, listen: false).initHistoryList();
     Provider.of<SearchProductController>(context, listen: false).setInitialFilerData();
 
-    Provider.of<CategoryController>(context, listen: false).resetChecked(null, false);
+    Provider.of<CategoryController>(context, listen: false).resetChecked();
     Provider.of<SearchProductController>(context, listen: false).setFilterApply(isFiltered: false, isSorted: false, isUpdate: false);
     Provider.of<CategoryController>(context, listen: false).selectedCategoryIds.clear();
     Provider.of<BrandController>(context, listen: false).selectedBrandIds.clear();
-    Provider.of<SearchProductController>(context, listen: false).selectedSellerAuthorIds.clear();
-    Provider.of<SearchProductController>(context, listen: false).sellerPublishingHouseIds.clear();
     Provider.of<SearchProductController>(context, listen: false).publishingHouseIds.clear();
     Provider.of<SearchProductController>(context, listen: false).selectedAuthorIds.clear();
     super.initState();

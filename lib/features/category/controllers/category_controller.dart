@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/enums/data_source_enum.dart';
-import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/domain/models/category_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/domain/services/category_service_interface.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/controllers/seller_product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/api_checker.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/data_sync_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/features/brand/controllers/brand_controller.dart';
@@ -18,11 +15,9 @@ class CategoryController extends ChangeNotifier {
 
   final List<CategoryModel> _filteredCategoryList = [];
   final List<CategoryModel> _categoryList = [];
-  final List<CategoryModel> _sellerWiseCategoryList = [];
   int? _categorySelectedIndex;
 
   List<CategoryModel> get categoryList => _categoryList;
-  List<CategoryModel> get sellerWiseCategoryList => _sellerWiseCategoryList;
   List<CategoryModel> get filteredCategoryList => _filteredCategoryList;
 
   int? get categorySelectedIndex => _categorySelectedIndex;
@@ -39,7 +34,7 @@ class CategoryController extends ChangeNotifier {
             data.forEach((category) => _categoryList.add(CategoryModel.fromJson(category)));
             _categorySelectedIndex = 0;
 
-            onUpdateFilteredCategoryList(isSeller: false);
+            onUpdateFilteredCategoryList();
             notifyListeners();
 
           }
@@ -50,30 +45,14 @@ class CategoryController extends ChangeNotifier {
   }
 
 
-  void onUpdateFilteredCategoryList({required bool isSeller}) {
+  void onUpdateFilteredCategoryList() {
     _filteredCategoryList.clear();
-    _filteredCategoryList.addAll(isSeller ? _sellerWiseCategoryList : _categoryList);
+    _filteredCategoryList.addAll(_categoryList);
   }
 
 
 
 
-  Future<void> getSellerWiseCategoryList(String slug) async {
-      ApiResponseModel apiResponse = await categoryServiceInterface!.getSellerWiseCategoryList(slug);
-
-      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-        _sellerWiseCategoryList.clear();
-        apiResponse.response!.data.forEach((category) => _sellerWiseCategoryList.add(CategoryModel.fromJson(category)));
-
-      } else {
-        ApiChecker.checkApi( apiResponse);
-      }
-
-      onUpdateFilteredCategoryList(isSeller: true);
-
-      notifyListeners();
-
-  }
 
   final List<int> _selectedCategoryIds = [];
   List<int> get selectedCategoryIds => _selectedCategoryIds;
@@ -104,17 +83,9 @@ class CategoryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> resetChecked(String? slug, bool fromShop) async {
-    if(fromShop){
-      await getSellerWiseCategoryList(slug!);
-      Provider.of<BrandController>(Get.context!, listen: false).getSellerWiseBrandList(slug);
-      Provider.of<SellerProductController>(Get.context!, listen: false).getSellerProductList(slug.toString(), 1, "");
-      Provider.of<SellerProductController>(Get.context!, listen: false).setFilterApply(false);
-    }else{
-      await getCategoryList(true);
-      Provider.of<BrandController>(Get.context!, listen: false).getBrandList(offset: 1);
-    }
-
+  Future<void> resetChecked() async {
+    await getCategoryList(true);
+    Provider.of<BrandController>(Get.context!, listen: false).getBrandList(offset: 1);
   }
 
   void onChangeSelectedIndex(int selectedIndex, {bool isUpdate = true}) {

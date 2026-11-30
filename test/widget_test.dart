@@ -2,11 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:flutter_sixvalley_ecommerce/features/checkout/domain/models/order_insurance_quote_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/domain/models/order_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/domain/models/profile_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/domain/models/customer_order_insurance_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/wallet/domain/models/wallet_transaction_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/egypt_location_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 
@@ -48,7 +45,7 @@ void main() {
     expect(dashboard, isNot(contains('ProfileDashboardPreview')));
     expect(more, contains('ProfileInfoSectionWidget'));
     expect(more, contains('CustomerWalletScreen'));
-    expect(more, contains('PendingPostPurchaseInvoicesScreen'));
+    expect(more, isNot(contains('PendingPostPurchaseInvoicesScreen')));
     expect(more, contains('RouterHelper.getOrderScreenRoute'));
     expect(mainSource, contains('if (!kIsWeb)'));
   });
@@ -129,9 +126,6 @@ void main() {
     final transfer =
         File('lib/features/offline_payment/screens/offline_payment_screen.dart')
             .readAsStringSync();
-    final insurance = File(
-            'lib/features/order_insurance/screens/customer_order_insurance_screen.dart')
-        .readAsStringSync();
     final pubspec = File('pubspec.yaml').readAsStringSync();
 
     expect(mainSource,
@@ -139,14 +133,14 @@ void main() {
     expect(routes, contains('return CartScreen('));
     expect(routes, contains('return CheckoutScreen('));
     expect(routes, contains('return OfflinePaymentScreen('));
-    expect(routes, contains('CustomerOrderInsuranceScreen('));
+    expect(routes, isNot(contains('CustomerOrderInsuranceScreen(')));
+    expect(routes, contains('return const CheckoutRegistrationScreen('));
     expect(routes, contains('return AddNewAddressScreen('));
     expect(routes, isNot(contains('CustomerPolishPreview')));
     expect(checkout, isNot(contains('toggleTermsCheck(isUpdate: false)')));
     expect(transfer, contains('senderNameController'));
     expect(transfer, contains('senderIdentifierController'));
     expect(transfer, contains('_pickedImage'));
-    expect(insurance, contains("getTranslated('deposit_insurance_balance', context)"));
     expect(pubspec, contains('family: Care'));
   });
 
@@ -249,17 +243,6 @@ void main() {
     expect(cart, contains('_showCartShippingSelector => false'));
   });
 
-  test('first payment preserves server total without adding second stage tax',
-      () {
-    final quote = OrderInsuranceQuoteModel.fromJson({
-      'post_purchase_enabled': true,
-      'first_payment_amount': '110.50',
-      'total': '40',
-    });
-    expect(quote.postPurchaseEnabled, isTrue);
-    expect(quote.firstPaymentAmount, 110.50);
-    expect(quote.total, 40);
-  });
   test('mobile environment and Egypt-only location contract are valid', () {
     expect(AppConstants.baseUrl, isNotEmpty);
     expect(
@@ -286,17 +269,8 @@ void main() {
     expect(profile.activation?.ticketId, 7);
   });
 
-  test('insurance quote and shipping confirmation fields use API snapshots',
+  test('shipping confirmation fields use API snapshots',
       () {
-    final quote = OrderInsuranceQuoteModel.fromJson({
-      'applicable': true,
-      'total': '50',
-      'original_total': '60',
-      'discount_total': '10',
-      'maturity_days': 90,
-      'withdrawable': false,
-      'balance': {'available_balance': '25'},
-    });
     final order = Orders.fromJson({
       'id': 44,
       'order_amount': 1000,
@@ -307,84 +281,9 @@ void main() {
       'customer_delivery_confirmation_status': 'pending',
     });
 
-    expect(quote.total, 50);
-    expect(quote.withdrawable, isFalse);
     expect(order.shipmentReference, 'SHP-44');
     expect(order.customerDeliveryConfirmationStatus, 'pending');
     expect(AppConstants.confirmOrderReceiptUri, contains('confirm-receipt'));
-  });
-
-  test(
-      'post-purchase insurance contract keeps purchase and insurance wallets separate',
-      () {
-    final envelope = CustomerOrderInsuranceEnvelope.fromJson({
-      'claim': {
-        'contract_version': '2.0',
-        'can_pay': true,
-        'flow_status': 'customer_insurance_pending',
-        'order_reference': 'ORD-44',
-        'purchase_amount': '1000',
-        'total_amount': '89',
-        'external_amount_due': '89',
-        'tax': {'amount': '14'},
-        'insurance': {
-          'amount': '75',
-          'payment_status': 'unpaid',
-          'status': 'pending_payment',
-          'balance_use_policy': 'insurance_only',
-        },
-        'order_is_suspended_until_insurance_payment': true,
-        'support_available': true,
-        'purchase_refund': {'status': 'not_requested'},
-      },
-      'insurance_balance': {
-        'available_balance': '50',
-        'held_balance': '25',
-        'withdrawable': false,
-        'allowed_uses': ['insurance_payment'],
-      },
-      'payment_options': {
-        'insurance_balance': true,
-        'digital_payment': true,
-        'offline_payment': true,
-        'gateways': [
-          {'key': 'paymob', 'title': 'Paymob'}
-        ],
-        'offline_methods': [
-          {'id': 2, 'method_name': 'Bank', 'payment_channel': 'instapay'}
-        ],
-      },
-    });
-    final wallet = WalletTransactionModel.fromJson({
-      'limit': 10,
-      'offset': 1,
-      'total_size': 0,
-      'total_wallet_balance': '300',
-      'insurance_available_balance': '50',
-      'insurance_held_balance': '25',
-      'insurance_ledger_entries': [
-        {
-          'id': 1,
-          'order_id': 44,
-          'entry_type': 'hold',
-          'credit': 0,
-          'debit': 75
-        },
-      ],
-      'wallet_transaction_list': [],
-    });
-
-    expect(envelope.claim.canPay, isTrue);
-    expect(envelope.claim.suspended, isTrue);
-    expect(envelope.claim.balanceUsePolicy, 'insurance_only');
-    expect(envelope.claim.taxAmount, 14);
-    expect(envelope.claim.insuranceAmount, 75);
-    expect(envelope.claim.totalAmount, 89);
-    expect(envelope.paymentOptions.offlineMethods.single.channel, 'instapay');
-    expect(envelope.balance.allowedUses, ['insurance_payment']);
-    expect(wallet.totalWalletBalance, 300);
-    expect(wallet.insuranceAvailableBalance, 50);
-    expect(wallet.insuranceLedgerEntries?.single.orderId, 44);
   });
 
   test('preview visual system is integrated into production customer pages',

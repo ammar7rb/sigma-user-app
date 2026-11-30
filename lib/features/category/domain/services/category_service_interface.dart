@@ -4,7 +4,6 @@ import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
 
 abstract class CategoryServiceInterface {
 
-  Future<dynamic> getSellerWiseCategoryList(String slug);
   Future<ApiResponseModel<T>> getList<T>({required DataSourceEnum source});
 
 

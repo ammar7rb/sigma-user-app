@@ -4,7 +4,6 @@ import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/controllers/search_product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/controllers/theme_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -15,7 +14,6 @@ class FavouriteButtonWidget extends StatelessWidget {
   final Color backgroundColor;
   final int? productId;
   final bool? fromProductDetails;
-  final SellerNavigationModel? sellerNavigationModel;
 
   /// The website product-card style: a 36px white circle with a primary heart,
   /// filled primary when the product is in the wishlist.
@@ -25,7 +23,6 @@ class FavouriteButtonWidget extends StatelessWidget {
       this.backgroundColor = Colors.black,
       this.productId,
       this.fromProductDetails = false,
-      this.sellerNavigationModel,
       this.sigmaCircle = false});
   @override
   Widget build(BuildContext context) {

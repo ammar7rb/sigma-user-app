@@ -12,9 +12,7 @@ class BrandController extends ChangeNotifier {
 
 
   Brand? _brandModel;
-  Brand? _sellerWiseBrandModel;
   Brand? get brandModel => _brandModel;
-  Brand? get sellerWiseBrandModel => _sellerWiseBrandModel;
 
   final List<BrandModel> _brandList = [];
   List<BrandModel> get brandList => _brandList;
@@ -40,7 +38,7 @@ class BrandController extends ChangeNotifier {
         onResponse: (data, source) {
           _brandModel = Brand.fromJson(data);
 
-          onUpdateFiltererBrandList(isSeller: false);
+          onUpdateFiltererBrandList();
           sortBrandList(0);
 
           notifyListeners();
@@ -57,7 +55,7 @@ class BrandController extends ChangeNotifier {
         _brandModel?.limit = parsedBrand.limit;
         _brandModel?.brands?.addAll(parsedBrand.brands ?? []);
 
-        onUpdateFiltererBrandList(isSeller: false);
+        onUpdateFiltererBrandList();
 
 
         notifyListeners();
@@ -66,29 +64,17 @@ class BrandController extends ChangeNotifier {
     }
   }
 
-  Future<void> getSellerWiseBrandList(String slug) async {
-    ApiResponseModel apiResponse = await brandRepo!.getSellerWiseBrandList(slug);
-
-    if(apiResponse.response?.statusCode == 200) {
-      _sellerWiseBrandModel = Brand.fromJson(apiResponse.response?.data);
-
-      onUpdateFiltererBrandList(isSeller: true);
-
-    }
-
-    notifyListeners();
-  }
 
   final List<int> _selectedBrandIds = [];
   List<int> get selectedBrandIds => _selectedBrandIds;
 
-  void onUpdateFiltererBrandList({required bool isSeller}) {
+  void onUpdateFiltererBrandList() {
     _brandList.clear();
-    _brandList.addAll(isSeller ? _sellerWiseBrandModel?.brands ?? [] : _brandModel?.brands ?? [] );
+    _brandList.addAll(_brandModel?.brands ?? [] );
 
     _brandListSorted?.clear();
     _brandListSorted = [];
-    _brandListSorted?.addAll(isSeller ? _sellerWiseBrandModel?.brands ?? [] : _brandModel?.brands ?? [] );
+    _brandListSorted?.addAll(_brandModel?.brands ?? [] );
   }
 
 

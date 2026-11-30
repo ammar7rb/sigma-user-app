@@ -259,7 +259,6 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                           'renew_limit': 'تجديد الحد',
                           'refund': 'استرداد',
                           'adjustment': 'تسوية',
-                          'loyalty': 'تحويل نقاط'
                         }.entries)
                           DropdownMenuItem(
                               value: item.key, child: Text(item.value))
@@ -295,7 +294,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                         title: Text(
                             '${item['entry_label'] ?? item['transaction_type']}${item['package_name'] == null ? '' : ' · ${item['package_name']}'}'),
                         subtitle: Text(
-                            '${tr('wallet_credit')}: ${money(item['credited_amount'] ?? item['credit'])} · ${tr('wallet_debit')}: ${money(item['debit'])}\n${tr('purchase_wallet')}: ${money(item['balance'])} · ${item['created_at']}\n${item['payment_method'] ?? 'طريقة الدفع غير مسجلة'} · ${item['reference_label'] ?? item['reference'] ?? item['transaction_id']}\n${list(item['orders']).map((o) => 'طلب #${o['order_id']}${o['invoice_number'] == null ? '' : ' · ${o['invoice_number']}'}').join('\n')}${item['customer_note'] == null ? '' : '\nملاحظة الإدارة: ${item['customer_note']}'}'))),
+                            '${tr('wallet_credit')}: ${money(item['credited_amount'] ?? item['credit'])} · ${tr('wallet_debit')}: ${money(item['debit'])}\n${tr('purchase_wallet')}: ${money(item['balance'])} · ${item['created_at']}\n${item['payment_method'] ?? 'طريقة الدفع غير مسجلة'} · ${item['reference_label'] ?? item['reference'] ?? item['transaction_id']}\n${list(item['orders']).map((o) => 'طلب #${o['order_id']}').join('\n')}${item['customer_note'] == null ? '' : '\nملاحظة الإدارة: ${item['customer_note']}'}'))),
                   if (pagedItems('purchase_entries').isEmpty)
                     const Padding(
                         padding: EdgeInsets.all(16),

@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_button_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checkout_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_details/controllers/order_details_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
@@ -44,13 +42,12 @@ class _OrderPlaceBottomSheetWidgetState extends State<OrderPlaceBottomSheetWidge
   List<int> orderIds = [];
   List<JustTheController> toolTipControllers  = [];
 
-  String orderId = '';
 
 
   @override
   void initState() {
     orderIds = convertToIntList(widget.orderID.toString());
-    for(int id in orderIds) {
+    for (var index = 0; index < orderIds.length; index++) {
       toolTipControllers.add(JustTheController());
     }
     super.initState();
@@ -215,15 +212,6 @@ class _OrderPlaceBottomSheetWidgetState extends State<OrderPlaceBottomSheetWidge
                               color: Theme.of(context).textTheme.bodyLarge?.color,
                             ),
                           ),
-
-                          Text(
-                            '${getTranslated('invoice', Get.context!)}',
-                            textAlign: TextAlign.center,
-                            style: titilliumBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -280,21 +268,7 @@ class _OrderPlaceBottomSheetWidgetState extends State<OrderPlaceBottomSheetWidge
                                   ],
                                 ),
 
-                                Consumer<OrderDetailsController>(
-                                  builder: (context, orderTrackingProvider, _) {
-                                    return InkWell(
-                                      onTap: () {
-                                        setState(() {
-                                          orderId = orderIds[index].toString();
-                                        });
-                                        Provider.of<OrderDetailsController>(context, listen: false).getOrderInvoice(orderIds[index].toString(), context);
-                                      },
-                                      child:  orderTrackingProvider.isInvoiceLoading &&  orderId == orderIds[index].toString() ?
-                                      SizedBox(height: 20, width: 20,  child: CircularProgressIndicator(strokeWidth: 1, color: Theme.of(context).primaryColor)) :
-                                      CustomAssetImageWidget(Images.invoiceDownloadIconGuest, height: 20, width: 20)
-                                    );
-                                  }
-                                )
+
 
 
                               ],
@@ -313,54 +287,6 @@ class _OrderPlaceBottomSheetWidgetState extends State<OrderPlaceBottomSheetWidge
             const SizedBox(height: Dimensions.paddingSizeExtraLarge)
           ],
 
-
-
-          // Provider.of<AuthController>(context, listen: false).isLoggedIn()
-          // orderProvider.getOrderInvoice(orderProvider.orders!.id.toString(), context);
-
-
-          if(!isLoggedIn && orderIds.length == 1)...[
-            Consumer<OrderDetailsController>(
-              builder: (context, orderTrackingProvider, _) {
-                return Center(
-                  child: ShimmerOverlayWrapper(
-                    isActive: (orderTrackingProvider.isInvoiceLoading),
-                    opacity: 0.3,
-                    baseColor: Theme.of(context).hintColor.withValues(alpha: 0.7),
-                    highlightColor : Theme.of(context).primaryColor.withValues(alpha: 1),
-                    child: InkWell(
-                      onTap: (){
-                        Provider.of<OrderDetailsController>(context, listen: false).getOrderInvoice(
-                          Provider.of<CheckoutController>(context, listen: false).getFirstOrderId(widget.orderID!)!, context
-                        );
-                      },
-                      child: Opacity(
-                        opacity: orderTrackingProvider.isInvoiceLoading ? 0.3 : 1,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CustomAssetImageWidget(Images.downlooadInvoiceIcon, height: 15, width: 15),
-                            SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            Text(
-                              '${getTranslated('download_invoice_title', Get.context!)}',
-                              textAlign: TextAlign.center,
-                              style: titilliumSemiBold.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context).colorScheme.outline,
-                              ),
-                            ),
-
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-          ],
 
 
           if(isLoggedIn)...[

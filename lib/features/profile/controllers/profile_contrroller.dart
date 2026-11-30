@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -22,18 +24,24 @@ class ProfileController extends ChangeNotifier {
   double? get balance => _balance;
   ProfileModel? get userInfoModel => _userInfoModel;
   bool get isLoading => _isLoading;
-  double? loyaltyPoint = 0;
   String userID = '-1';
 
   Future<String> getUserInfo(BuildContext context) async {
+    final auth = context.read<AuthController?>();
+    final token = auth?.getUserToken();
     ApiResponseModel apiResponse =
         await profileServiceInterface!.getProfileInfo();
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _userInfoModel = ProfileModel.fromJson(apiResponse.response!.data);
+      if (auth?.getUserToken() != token) return '-1';
+      final data = apiResponse.response!.data;
+      _userInfoModel = ProfileModel.fromJson(data);
+      final active = data['is_active'];
+      if (auth != null && auth.isLoggedIn() && active != null) {
+        auth.setAccountSuspended(active == false || active == 0 || active == '0');
+      }
       userID = _userInfoModel!.id.toString();
       _balance = _userInfoModel?.walletBalance ?? 0;
-      loyaltyPoint = _userInfoModel?.loyaltyPoint ?? 0;
     } else {
       ApiChecker.checkApi(apiResponse);
     }

@@ -78,9 +78,6 @@ class AppConstants {
   static const String confirmOrderReceiptUri =
       '/api/v1/customer/order/confirm-receipt/';
   static const String orderPlaceUri = '/api/v1/customer/order/place';
-  static const String sellerUri = '/api/v1/seller?slug=';
-  static const String sellerProductUri = '/api/v1/seller/';
-  static const String sellerList = '/api/v1/seller/list/';
   static const String trackingUri = '/api/v1/order/track?order_id=';
   static const String forgetPasswordUri = '/api/v1/auth/forgot-password';
   static const String getSupportTicketUri =
@@ -102,7 +99,6 @@ class AppConstants {
   static const String counterUri = '/api/v1/products/counter/';
   static const String socialLinkUri = '/api/v1/products/social-share-link/';
   static const String shippingUri = '/api/v1/products/shipping-methods';
-  static const String couponUri = '/api/v1/coupon/apply?code=';
   static const String messageUri = '/api/v1/customer/chat/get-messages/';
   static const String chatInfoUri = '/api/v1/customer/chat/list/';
   static const String searchChat = '/api/v1/customer/chat/search/';
@@ -140,9 +136,6 @@ class AppConstants {
       '/api/v1/shipping-method/check-shipping-type';
   static const String dealOfTheDay = '/api/v1/dealsoftheday/deal-of-the-day';
   static const String walletTransactionUri = '/api/v1/customer/wallet/list';
-  static const String loyaltyPointUri = '/api/v1/customer/loyalty/list';
-  static const String loyaltyPointConvert =
-      '/api/v1/customer/loyalty/loyalty-exchange-currency';
   static const String deleteCustomerAccount = '/api/v1/customer/account-delete';
   static const String deliveryRestrictedCountryList =
       '/api/v1/customer/get-restricted-country-list';
@@ -153,26 +146,9 @@ class AppConstants {
   static const String offlinePayment =
       '/api/v1/customer/order/place-by-offline-payment';
   static const String walletPayment = '/api/v1/customer/order/place-by-wallet';
-  static const String couponListApi = '/api/v1/coupon/list?limit=100&offset=';
-  static const String sellerWiseCouponListApi = '/api/v1/coupons/';
-  static const String sellerWiseBestSellingProduct = '/api/v1/seller/';
   static const String digitalPayment = '/api/v1/digital-payment';
   static const String offlinePaymentList =
       '/api/v1/customer/order/offline-payment-method-list';
-  static const String orderInsuranceQuote =
-      '/api/v1/customer/order/insurance-quote';
-  static String customerOrderInsuranceUri(int orderId) =>
-      '/api/v1/customer/order-insurance/$orderId';
-  static String customerOrderInsurancePayUri(int orderId) =>
-      '/api/v1/customer/order-insurance/$orderId/pay';
-  static String customerOrderInsuranceOfflineUri(int orderId) =>
-      '/api/v1/customer/order-insurance/$orderId/offline';
-  static String customerOrderInsuranceSupportUri(int orderId) =>
-      '/api/v1/customer/order-insurance/$orderId/support';
-  static String customerOrderInsuranceDeclineUri(int orderId) =>
-      '/api/v1/customer/order-insurance/$orderId/decline';
-  static const String sellerWiseCategoryList = '/api/v1/categories?shop_slug=';
-  static const String sellerWiseBrandList = '/api/v1/brands?shop_slug=';
   static const String getDigitalAuthorList =
       '/api/v1/products/digital-author-list?guest_id=1';
   static const String getDigitalPublishingHouse =
@@ -188,8 +164,6 @@ class AppConstants {
       '/api/v1/customer/restock-requests/delete';
   static const String clearanceAllProductUri =
       '/api/v1/products/clearance-sale';
-  static const String clearanceShopProductUri = '/api/v1/seller/';
-  static const String clearanceShopSearchProductUri = '/api/v1/seller/';
   static const String businessPagesUri = '/api/v1/business-pages?type=';
   static const String getDeliveryManReview =
       '/api/v1/customer/order/deliveryman-review?order_id=';
@@ -211,19 +185,15 @@ class AppConstants {
   static const String getGuestIdUri = '/api/v1/get-guest-id';
   static const String mostDemandedProduct =
       '/api/v1/products/most-demanded-product?guest_id=1';
-  static const String shopAgainFromRecentStore =
-      '/api/v1/products/shop-again-product';
   static const String findWhatYouNeed = '/api/v1/categories/find-what-you-need';
   static const String orderTrack = '/api/v1/order/track-order';
   static const String addFundToWallet = '/api/v1/add-to-fund';
   static const String reorder = '/api/v1/customer/order/again';
   static const String walletBonusList = '/api/v1/customer/wallet/bonus-list';
-  static const String moreStore = '/api/v1/seller/more';
   static const String justForYou = '/api/v1/products/just-for-you?guest_id=1';
   static const String mostSearching = '/api/v1/products/most-searching';
   static const String contactUsUri = '/api/v1/contact-us';
   static const String attributeUri = '/api/v1/attributes';
-  static const String availableCoupon = '/api/v1/coupon/applicable-list';
   static const String downloadDigitalProduct =
       '/api/v1/customer/order/digital-product-download/';
   static const String otpVResendForDigitalProduct =
@@ -231,8 +201,6 @@ class AppConstants {
   static const String otpVerificationForDigitalProduct =
       '/api/v1/customer/order/digital-product-download-otp-verify';
   static const String selectCartItemsUri = '/api/v1/cart/select-cart-items';
-  static const String generateInvoice =
-      '/api/v1/customer/order/generate-invoice?order_id=';
 
   static const String checkEmailUri = '/api/v1/auth/check-email';
   static const String checkPhoneUri = '/api/v1/auth/check-phone?phone=';
@@ -241,8 +209,6 @@ class AppConstants {
   static const String verifyTokenUri = '/api/v1/auth/verify-token';
   static const String existingAccountCheck =
       '/api/v1/auth/existing-account-check';
-  static const String referralAmountUri =
-      '/api/v1/cart/get-referral-discount-redeem';
 
   static const String duePaymentByCodUri =
       '/api/v1/edit-order/due-payment-by-cod';
@@ -253,13 +219,6 @@ class AppConstants {
   static const String duePaymentByOfflinePayment =
       '/api/v1/edit-order/due-payment-by-offline-payment';
 
-  static const String getCompareList = '/api/v1/customer/compare/list';
-  static const String addToCompareList =
-      '/api/v1/customer/compare/product-store';
-  static const String removeAllFromCompareList =
-      '/api/v1/customer/compare/clear-all';
-  static const String replaceFromCompareList =
-      '/api/v1/customer/compare/product-replace';
   static const String setCurrentLanguage = '/api/v1/customer/language-change';
   static const String registerWithSocialMedia =
       '/api/v1/auth/registration-with-social-media';
@@ -327,19 +286,12 @@ class AppConstants {
 
   static const List<String> filterTypeList = ['all', 'debit', 'credit'];
 
-  static const List<String> loyaltyEarnTypeList = [
-    'order_place',
-    'point_to_wallet',
-    'refund_order'
-  ];
 
   static const List<String> walletEarnTypeList = [
     'add_fund_by_admin',
-    'loyalty_point',
     'order_place',
     'order_refund',
     'added_via_payment_method',
-    'earned_by_referral',
     'due_payment_for_order',
     'return_order_amount_by_admin',
     'return_order_amount_by_seller'

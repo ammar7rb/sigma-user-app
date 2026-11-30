@@ -1,5 +1,5 @@
 import 'package:flutter_sixvalley_ecommerce/data/model/image_full_url.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/domain/models/seller_model.dart';
+import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/seller_model.dart';
 
 class OrderModel {
   int? totalSize;
@@ -41,8 +41,6 @@ class Orders {
   String? updatedAt;
   double? discountAmount;
   String? discountType;
-  String? couponCode;
-  String? couponDiscountBearer;
   int? shippingMethodId;
   double? shippingCost;
   bool? isShippingFree;
@@ -113,8 +111,6 @@ class Orders {
       this.updatedAt,
       this.discountAmount,
       this.discountType,
-      this.couponCode,
-      this.couponDiscountBearer,
       this.shippingMethodId,
       this.shippingCost,
       this.isShippingFree,
@@ -192,8 +188,6 @@ class Orders {
     updatedAt = json['updated_at'];
     discountAmount = json['discount_amount'].toDouble();
     discountType = json['discount_type'];
-    couponCode = json['coupon_code'];
-    couponDiscountBearer = json['coupon_discount_bearer'];
     shippingMethodId = json['shipping_method_id'];
     shippingCost = json['shipping_cost'].toDouble();
     isShippingFree = json['is_shipping_free'] ?? false;

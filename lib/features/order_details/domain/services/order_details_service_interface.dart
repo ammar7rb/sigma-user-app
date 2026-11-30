@@ -6,7 +6,6 @@ abstract class OrderDetailsServiceInterface {
 
   Future <dynamic> getOrderDetails(String orderID);
 
-  Future <dynamic> getOrderInvoice(String orderID);
 
   Future<dynamic> downloadDigitalProduct(int orderDetailsId);
 

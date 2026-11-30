@@ -1,15 +1,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
-import 'package:flutter_sixvalley_ecommerce/features/compare/controllers/compare_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/product_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/domain/models/author_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/domain/models/suggestion_product_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/domain/services/search_product_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/api_checker.dart';
-import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
-import 'package:provider/provider.dart';
 
 class SearchProductController with ChangeNotifier {
   final SearchProductServiceInterface? searchProductServiceInterface;
@@ -19,16 +16,12 @@ class SearchProductController with ChangeNotifier {
   List<String> _historyList = [];
   List<AuthorModel>? _authorsList;
   List<AuthorModel>? _publishingHouseList;
-  List<AuthorModel>? _sellerAuthorsList;
-  List<AuthorModel>? _sellerPublishingHouseList;
 
 
   int get filterIndex => _filterIndex;
   List<String> get historyList => _historyList;
   List<AuthorModel>? get authorsList => _authorsList;
   List<AuthorModel>? get publishingHouseList => _publishingHouseList;
-  List<AuthorModel>? get sellerAuthorsList => _sellerAuthorsList;
-  List<AuthorModel>? get sellerPublishingHouseList => _sellerPublishingHouseList;
 
   final List<int> _selectedAuthorIds = [];
   List<int> get selectedAuthorIds => _selectedAuthorIds;
@@ -36,11 +29,7 @@ class SearchProductController with ChangeNotifier {
   final List<int> _publishingHouseIds = [];
   List<int> get publishingHouseIds => _publishingHouseIds;
 
-  List<int> _selectedSellerAuthorIds = [];
-  List<int> get selectedSellerAuthorIds => _selectedSellerAuthorIds;
 
-  List<int> _sellerPublishingHouseIds = [];
-  List<int> get sellerPublishingHouseIds => _sellerPublishingHouseIds;
 
   double minPriceForFilter = AppConstants.minFilter;
   double maxPriceForFilter = AppConstants.maxFilter;
@@ -188,7 +177,8 @@ class SearchProductController with ChangeNotifier {
         }
       }
     } else {
-      ApiChecker.checkApi( apiResponse);
+      _isLoading = false;
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
@@ -220,18 +210,6 @@ class SearchProductController with ChangeNotifier {
     _historyList.addAll(searchProductServiceInterface!.getSavedSearchProductName());
   }
 
-  int selectedSearchedProductId = 0;
-  void setSelectedProductId(int index, int? compareId){
-    if(suggestionModel!.products!.isNotEmpty){
-      selectedSearchedProductId = suggestionModel!.products![index].id!;
-    }
-    if(compareId != null){
-      Provider.of<CompareController>(Get.context!, listen: false).replaceCompareList(compareId ,selectedSearchedProductId);
-    }else{
-      Provider.of<CompareController>(Get.context!, listen: false).addCompareList(selectedSearchedProductId);
-    }
-    notifyListeners();
-  }
 
   void saveSearchAddress(String searchAddress) async {
     searchProductServiceInterface!.saveSearchProductName(searchAddress);
@@ -264,13 +242,7 @@ class SearchProductController with ChangeNotifier {
   Future<void> getAuthorList(String? slug) async {
     ApiResponseModel apiResponse = await searchProductServiceInterface!.getAuthorList(slug);
 
-    if(slug != null && apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _sellerAuthorsList = [];
-
-      apiResponse.response!.data.forEach((author) {
-        _sellerAuthorsList!.add(AuthorModel.fromJson(author));
-      });
-    } else if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+    if (apiResponse.response?.statusCode == 200) {
       _authorsList = [];
 
       apiResponse.response!.data.forEach((author) {
@@ -282,12 +254,7 @@ class SearchProductController with ChangeNotifier {
 
   Future<void> getPublishingHouseList(String? slug) async {
     ApiResponseModel apiResponse = await searchProductServiceInterface!.getPublishingHouse(slug);
-    if(slug != null && apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _sellerPublishingHouseList = [];
-      apiResponse.response!.data.forEach((house) {
-        _sellerPublishingHouseList!.add(AuthorModel.fromJson(house));
-      });
-    } else if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+    if (apiResponse.response?.statusCode == 200) {
       _publishingHouseList = [];
       apiResponse.response?.data.forEach((house) {
         _publishingHouseList?.add(AuthorModel.fromJson(house));
@@ -296,18 +263,7 @@ class SearchProductController with ChangeNotifier {
     notifyListeners();
   }
 
-  void checkedToggleAuthors(int index, bool formShop) {
-    if(formShop) {
-      _sellerAuthorsList![index].isChecked = !_sellerAuthorsList![index].isChecked!;
-
-      if(_sellerAuthorsList![index].isChecked ?? false) {
-        if(!_selectedSellerAuthorIds.contains(_sellerAuthorsList![index].id)) {
-          _selectedSellerAuthorIds.add(_sellerAuthorsList![index].id!);
-        }
-      }else {
-        _selectedSellerAuthorIds.remove(_sellerAuthorsList![index].id!);
-      }
-    } else {
+  void checkedToggleAuthors(int index) {
       _authorsList![index].isChecked = !_authorsList![index].isChecked!;
 
       if(_authorsList![index].isChecked ?? false) {
@@ -317,31 +273,16 @@ class SearchProductController with ChangeNotifier {
       }else {
         _selectedAuthorIds.remove(_authorsList![index].id!);
       }
-    }
     notifyListeners();
   }
 
-
-
-  void checkedTogglePublishingHouse(int index, bool fromShop, {bool fromHomePage = false}) {
-    if(fromHomePage) {
-      _sellerPublishingHouseIds = [];
-      _publishingHouseList?.map((house) {
+  void checkedTogglePublishingHouse(int index, {bool fromHomePage = false}) {
+    if (fromHomePage) {
+      _publishingHouseIds.clear();
+      for (final house in _publishingHouseList ?? <AuthorModel>[]) {
         house.isChecked = false;
-      }).toList();
-    }
-
-    if(fromShop) {
-      _sellerPublishingHouseList![index].isChecked = !_sellerPublishingHouseList![index].isChecked!;
-
-      if(_sellerPublishingHouseList![index].isChecked ?? false) {
-        if(!_sellerPublishingHouseIds.contains(_sellerPublishingHouseList![index].id!)) {
-          _sellerPublishingHouseIds.add(_sellerPublishingHouseList![index].id!);
-        }
-      }else {
-        _sellerPublishingHouseIds.remove(_sellerPublishingHouseList![index].id!);
       }
-    }else{
+    }
       _publishingHouseList![index].isChecked = !_publishingHouseList![index].isChecked!;
       if(_publishingHouseList![index].isChecked ?? false) {
         if(!_publishingHouseIds.contains(_publishingHouseList![index].id)) {
@@ -350,7 +291,6 @@ class SearchProductController with ChangeNotifier {
       }else {
         _publishingHouseIds.remove(_publishingHouseList![index].id!);
       }
-    }
     notifyListeners();
   }
 
@@ -361,22 +301,8 @@ class SearchProductController with ChangeNotifier {
     }
   }
 
-  void clearSellerAuthorHouse() {
-    _selectedSellerAuthorIds = [];
-    _sellerAuthorsList =[];
-    _sellerPublishingHouseList = [];
-    _sellerPublishingHouseIds = [];
-  }
-
-  Future<void> resetChecked(String? slug, bool fromShop) async{
-    if(fromShop){
-      getAuthorList(slug);
-      getPublishingHouseList(slug);
-
-    }else{
-      getAuthorList(null);
-      getPublishingHouseList(null);
-    }
+  Future<void> resetChecked() async {
+    await Future.wait([getAuthorList(null), getPublishingHouseList(null)]);
   }
 
 }

@@ -69,18 +69,14 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
                             child: TitleWithAmountRow(title: getTranslated('sub_total', context)!,
                                 amount: PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.subtotal))),
 
-                        TitleWithAmountRow(title: getTranslated('coupon_discount', context)!,
-                            amount: PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.couponDiscount)),
-
-                        if((refundController.refundInfoModel?.refund?.referralDiscount ?? 0) > 0) ...[
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
+                        if ((refundController.refundInfoModel!.refund!.couponDiscount ?? 0) +
+                            (refundController.refundInfoModel!.refund!.referralDiscount ?? 0) > 0)
                           TitleWithAmountRow(
-                            title: getTranslated('referral_discount', context)!,
-                            amount: '-${PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.referralDiscount)}',
+                            title: getTranslated('extra_discount', context)!,
+                            amount: PriceConverter.convertPrice(context,
+                              (refundController.refundInfoModel!.refund!.couponDiscount ?? 0) +
+                              (refundController.refundInfoModel!.refund!.referralDiscount ?? 0)),
                           ),
-                        ],
-
 
                         Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                             child: Divider(color: Theme.of(context).primaryColor.withValues(alpha:0.125), height: 2)),

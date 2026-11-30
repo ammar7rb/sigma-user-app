@@ -25,7 +25,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
 
 
 
@@ -46,8 +45,6 @@ class OrderDetailsController with ChangeNotifier {
   List <XFile?>_refundImage = [];
   List<XFile?> get refundImage => _refundImage;
   List<File> reviewImages = [];
-  bool _isInvoiceLoading = false;
-  bool get isInvoiceLoading => _isInvoiceLoading;
   bool _isConfirmingReceipt = false;
   bool get isConfirmingReceipt => _isConfirmingReceipt;
 
@@ -104,38 +101,6 @@ class OrderDetailsController with ChangeNotifier {
   }
 
 
-
-  Future <ApiResponseModel> getOrderInvoice(String orderID, context) async {
-    _isInvoiceLoading = true;
-    notifyListeners();
-    ApiResponseModel apiResponse = await orderDetailsServiceInterface.getOrderInvoice(orderID);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      await requestPermissions();
-      final downloadsDirectory = Directory('/storage/emulated/0/Download');
-      List<int> intList = List<int>.from(apiResponse.response!.data);
-
-      String fileName = '$orderID.pdf';
-      var filePath = path.join(downloadsDirectory.path, '$orderID.pdf');
-
-      int fileCounter = 1;
-
-      while (await File(filePath).exists()) {
-        fileName = '$orderID($fileCounter).pdf';
-        filePath = path.join(downloadsDirectory.path, fileName);
-        fileCounter++;
-      }
-
-      final file = File(filePath);
-      await file.writeAsBytes(intList);
-      await OpenFile.open(filePath);
-      showCustomSnackBarWidget(getTranslated('invoice_downloaded_successfully', context), Get.context!, snackBarType: SnackBarType.success);
-    } else {
-      showCustomSnackBarWidget(getTranslated('invoice_download_failed', context), Get.context!, snackBarType: SnackBarType.success);
-    }
-    _isInvoiceLoading = false;
-    notifyListeners();
-    return apiResponse;
-  }
 
 
 
@@ -421,12 +386,6 @@ class OrderDetailsController with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> requestPermissions() async {
-    var status = await Permission.storage.status;
-    if (!status.isGranted) {
-      await Permission.storage.request();
-    }
-  }
 
 
   bool isOfflineChecked = false;

@@ -12,7 +12,6 @@ import 'package:flutter_sixvalley_ecommerce/features/restock/controllers/restock
 import 'package:flutter_sixvalley_ecommerce/features/restock/widgets/restock_bottom_sheet.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/domain/models/config_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/wallet/controllers/wallet_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/push_notification/models/notification_body.dart';
@@ -56,8 +55,6 @@ class NotificationHelper {
             );
           } else if(payload.type == 'product_restock_update') {
             RouterHelper.getProductDetailsRoute(action: RouteAction.pushReplacement, productId: int.parse(payload.productId!), slug: payload.slug, isNotification: true);
-          } else if(payload.type == 'referral_code_used'){
-
           } else{
             RouterHelper.getNotificationRoute(action: RouteAction.pushReplacement, fromNotification: true);
           }
@@ -75,10 +72,6 @@ class NotificationHelper {
           Provider.of<AddressController>(Get.context!, listen: false).getAddressList();
           RouterHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
         }
-      }
-
-      if(message.data['type'] == 'referral_code_used'){
-        await Provider.of<WalletController>(Get.context!, listen: false).getTransactionList(1);
       }
 
       if(message.data['type'] == 'maintenance_mode') {
@@ -277,8 +270,6 @@ class NotificationHelper {
       return NotificationBody(type: 'block');
     }else if(data['type'] == 'product_restock_update') {
       return NotificationBody(type: 'product_restock_update', title: data['title'], image: data['image'], productId: data['product_id'].toString(), slug: data['slug'], status: data['status']);
-    } else if(data['type'] == 'referral_code_used') {
-      return NotificationBody(type: 'referral_code_used', title: data['title'], messageKey: data['body'], image: data['image'], productId: data['product_id'].toString(), slug: data['slug'], status: data['status']);
     } else {
       return NotificationBody(type: 'chatting', messageKey: data['message_key']);
     }
@@ -287,14 +278,6 @@ class NotificationHelper {
   static void _openOrderNotification(NotificationBody body) {
     if (body.orderId == null) {
       RouterHelper.getNotificationRoute(action: RouteAction.pushReplacement, fromNotification: true);
-      return;
-    }
-    final key = body.messageKey ?? '';
-    if (key.startsWith('customer_insurance_') || key.startsWith('purchase_refund_')) {
-      RouterHelper.getCustomerOrderInsuranceRoute(
-        action: RouteAction.pushReplacement,
-        orderId: body.orderId!,
-      );
       return;
     }
     RouterHelper.getOrderDetailsScreenRoute(

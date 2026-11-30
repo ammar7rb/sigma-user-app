@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/deal/controllers/featured_deal_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/deal/controllers/flash_deal_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/controllers/shop_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/controllers/category_controller.dart';
@@ -86,7 +85,6 @@ class _SelectLanguageBottomSheetWidgetState extends State<SelectLanguageBottomSh
                         AppConstants.languages[selectedIndex].countryCode));
                     Provider.of<CategoryController>(context, listen: false).getCategoryList(true);
                     productController.getHomeCategoryProductList(true);
-                    Provider.of<ShopController>(context, listen: false).getTopSellerList(offset: 1);
                     Provider.of<BrandController>(context, listen: false).getBrandList(offset: 1);
                     productController.getLatestProductList(1);
                     productController.getFeaturedProductModel(1, isUpdate: true);

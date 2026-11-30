@@ -16,8 +16,4 @@ class BrandService implements BrandServiceInterface {
     return brandRepoInterface.getBrandList(offset: offset, source: source);
   }
 
-  @override
-  Future getSellerWiseBrandList(String slug) {
-    return brandRepoInterface.getSellerWiseBrandList(slug);
-  }
 }

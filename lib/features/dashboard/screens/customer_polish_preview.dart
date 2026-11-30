@@ -45,7 +45,6 @@ class CustomerPolishPreview extends StatelessWidget {
         'shipping' => const _ShippingPreview(),
         'address' => const _AddressPreview(),
         'transfer' => const _TransferPreview(),
-        'insurance' => const _InsurancePreview(),
         'product' => const _ProductPreview(),
         'profile' => const _ProfilePreview(),
         'activation' => const _ActivationPreview(),
@@ -456,44 +455,6 @@ class _TransferPreview extends StatelessWidget {
       );
 }
 
-class _InsurancePreview extends StatelessWidget {
-  const _InsurancePreview();
-  @override
-  Widget build(BuildContext context) => _Page(
-        title: 'تأمين الطلب',
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(18)),
-              child: const Text(
-                  'تم استلام دفع المشتريات. يلزم سداد التأمين لاستكمال مراجعة الطلب. يُعاد التأمين إلى رصيد التأمين بعد المدة التي تحددها الإدارة ويمكن استخدامه مرة أخرى.',
-                  style: TextStyle(height: 1.55, fontWeight: FontWeight.w700))),
-          const SizedBox(height: 14),
-          Container(
-              padding: const EdgeInsets.all(16),
-              decoration: _card(context),
-              child: const Column(children: [
-                _Amount('قيمة التأمين', '100.00 ج.م'),
-                _Amount('الضريبة', '20.00 ج.م'),
-                Divider(),
-                _Amount('المطلوب', '120.00 ج.م', bold: true),
-              ])),
-          const SizedBox(height: 14),
-          _paymentChoice(context, Icons.shield_outlined, 'رصيد التأمين',
-              'الرصيد غير كافٍ — يمكنك الإيداع', false),
-          const SizedBox(height: 8),
-          _paymentChoice(context, Icons.phone_android_rounded,
-              'محفظة إلكترونية', 'التحويل ورفع إثبات الدفع', true),
-          const SizedBox(height: 8),
-          _paymentChoice(context, Icons.account_balance_rounded, 'إنستا باي',
-              'التحويل ورفع إثبات الدفع', false),
-        ]),
-        bottom: const _BottomAction(label: 'متابعة الدفع'),
-      );
-}
-
 class _PreviewField extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -511,33 +472,6 @@ class _PreviewField extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide(color: Theme.of(context).dividerColor)),
       ));
-}
-
-class _PreviewChoice extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool selected;
-  const _PreviewChoice(this.label, this.icon, this.selected);
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? Theme.of(context).primaryColor.withValues(alpha: .1)
-              : Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: selected
-                  ? Theme.of(context).primaryColor
-                  : Theme.of(context).dividerColor),
-        ),
-        child: Column(children: [
-          Icon(icon,
-              color: selected ? Theme.of(context).primaryColor : Colors.grey),
-          const SizedBox(height: 4),
-          Text(label)
-        ]),
-      );
 }
 
 class _ProductPreview extends StatelessWidget {
@@ -976,37 +910,6 @@ class _BottomAction extends StatelessWidget {
                     child: Text(label,
                         style: const TextStyle(fontWeight: FontWeight.w800))))
           ])));
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress();
-  @override
-  Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withValues(alpha: .07),
-          borderRadius: BorderRadius.circular(20)),
-      child: const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Column(children: [
-              CircleAvatar(child: Icon(Icons.shopping_cart_checkout_rounded)),
-              SizedBox(height: 4),
-              Text('السلة')
-            ]),
-            Icon(Icons.more_horiz),
-            Column(children: [
-              CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
-              SizedBox(height: 4),
-              Text('التوصيل')
-            ]),
-            Icon(Icons.more_horiz),
-            Column(children: [
-              CircleAvatar(child: Icon(Icons.wallet_outlined)),
-              SizedBox(height: 4),
-              Text('الدفع')
-            ])
-          ]));
 }
 
 class _Amount extends StatelessWidget {

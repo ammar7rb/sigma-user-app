@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_loader_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product/controllers/seller_product_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/search_product/domain/models/author_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/shop/controllers/shop_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/features/brand/controllers/brand_controller.dart';
@@ -18,13 +16,11 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_button_widg
 import 'package:provider/provider.dart';
 
 class ClearanceProductFilterDialog extends StatefulWidget {
-  final String? slug;
-  final bool fromShop;
   final List<AuthorModel>? authorList;
   final List<AuthorModel>? publishingHouse;
   final void Function() applyFilter;
 
-  const ClearanceProductFilterDialog({super.key, this.slug,  this.fromShop = true, this.authorList, this.publishingHouse, required this.applyFilter});
+  const ClearanceProductFilterDialog({super.key, this.authorList, this.publishingHouse, required this.applyFilter});
 
   @override
   ClearanceProductFilterDialogState createState() => ClearanceProductFilterDialogState();
@@ -67,17 +63,10 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
       direction: DismissDirection.down,
       onDismissed: (_) => Navigator.pop(context),
       child: Consumer<SearchProductController>(builder: (context, searchProvider, child) {
-        if(widget.fromShop){
-          _authorList = searchProvider.sellerAuthorsList;
-          _publishingHouse = searchProvider.sellerPublishingHouseList;
-        }else{
-          _authorList = searchProvider.authorsList;
-         _publishingHouse = searchProvider.publishingHouseList;
-        }
+        _authorList = searchProvider.authorsList;
+        _publishingHouse = searchProvider.publishingHouseList;
         return Consumer<CategoryController>(builder: (context, categoryProvider,_) {
           return Consumer<BrandController>(builder: (context, brandProvider,_) {
-            return Consumer<SellerProductController>(builder: (context, productController, _) {
-              return Consumer<ShopController>(builder: (context, shopController, _) {
                   return Container(
                     constraints: BoxConstraints(maxHeight: size.height * 0.9),
                     decoration: BoxDecoration(color: Theme.of(context).highlightColor,
@@ -115,32 +104,27 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
 
 
                             (categoryProvider.selectedCategoryIds.isNotEmpty || brandProvider.selectedBrandIds.isNotEmpty
-                                ||(widget.fromShop ? searchProvider.sellerPublishingHouseIds.isNotEmpty : searchProvider.publishingHouseIds.isNotEmpty) ||
-                                (widget.fromShop ? searchProvider.selectedSellerAuthorIds.isNotEmpty : searchProvider.selectedAuthorIds.isNotEmpty)
+                                ||(searchProvider.publishingHouseIds.isNotEmpty) ||
+                                (searchProvider.selectedAuthorIds.isNotEmpty)
                             ) ? InkWell(
                               onTap: () async {
                                 showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget());
-                                await categoryProvider.resetChecked(widget.fromShop ? widget.slug! : null, widget.fromShop);
+                                await categoryProvider.resetChecked();
                                 searchProvider.setFilterApply(isFiltered: false);
                                 categoryProvider.selectedCategoryIds.clear();
                                 brandProvider.selectedBrandIds.clear();
-                                searchProvider.selectedSellerAuthorIds.clear();
-                                searchProvider.sellerPublishingHouseIds.clear();
                                 searchProvider.publishingHouseIds.clear();
                                 searchProvider.selectedAuthorIds.clear();
-                                searchProvider.resetChecked(widget.slug ?? '', widget.fromShop);
+                                searchProvider.resetChecked();
                                 if(context.mounted) {
                                   Provider.of<SearchProductController>(context, listen: false).setProductTypeIndex(0, false);
                                 }
-                                shopController.disableSearch();
 
                                 if(context.mounted) {
                                   Navigator.of(context).pop();
                                 }
 
-                                if(!widget.fromShop) {
                                   Provider.of<ProductController>(Get.context!, listen: false).getClearanceSearchProduct(offset: 1, query: Provider.of<ProductController>(Get.context!, listen: false).searchText ?? '');
-                                }
                               },
                               child: Row(children: [
                                 SizedBox(width: 20, child: Image.asset(Images.reset)),
@@ -301,7 +285,7 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
                                     },
                                     displayStringForOption: (value) =>  _authorList![value].name!,
                                     onSelected: (int value) {
-                                      searchProvider.checkedToggleAuthors(value, widget.fromShop);
+                                      searchProvider.checkedToggleAuthors(value);
                                     },
                                   ),
 
@@ -320,7 +304,7 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
                                                 CategoryFilterItem(title: _authorList![index].name,
                                                   checked: _authorList![index].isChecked!,
                                                   onTap: () {
-                                                    searchProvider.checkedToggleAuthors(index, widget.fromShop);
+                                                    searchProvider.checkedToggleAuthors(index);
                                                   },
                                                 )
                                               ],
@@ -373,7 +357,7 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
                                     },
                                     displayStringForOption: (value) =>  _publishingHouse![value].name!,
                                     onSelected: (int value) {
-                                      searchProvider.checkedTogglePublishingHouse(value, widget.fromShop);
+                                      searchProvider.checkedTogglePublishingHouse(value);
                                     },
                                   ),
 
@@ -391,7 +375,7 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
                                             return Column(children: [
                                               CategoryFilterItem(title: _publishingHouse![index].name,
                                                   checked: _publishingHouse![index].isChecked!,
-                                                  onTap: () => searchProvider.checkedTogglePublishingHouse(index, widget.fromShop)),
+                                                  onTap: () => searchProvider.checkedTogglePublishingHouse(index)),
                                             ],);
                                           }),
                                       ),
@@ -411,9 +395,6 @@ class ClearanceProductFilterDialogState extends State<ClearanceProductFilterDial
                       ],
                     ),
                   );
-                }
-              );
-            });
           });
         });
       }),

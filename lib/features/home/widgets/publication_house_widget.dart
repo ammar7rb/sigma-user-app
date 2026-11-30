@@ -33,7 +33,7 @@ class PublicatioinHouseWidget extends StatelessWidget {
                     return InkWell(splashColor: Colors.transparent, highlightColor: Colors.transparent,
                       onTap: () {
                         RouterHelper.getSearchRoute(action: RouteAction.push);
-                        Provider.of<SearchProductController>(context, listen: false).checkedTogglePublishingHouse(index, false, fromHomePage: true);
+                        Provider.of<SearchProductController>(context, listen: false).checkedTogglePublishingHouse(index, fromHomePage: true);
                         Provider.of<SearchProductController>(context, listen: false).searchProduct( query : '', offset:1,  publishingIds: Provider.of<SearchProductController>(context, listen: false).publishingHouseIds.toString());
 
                         // Navigator.push(context, MaterialPageRoute(builder: (_) =>   ));

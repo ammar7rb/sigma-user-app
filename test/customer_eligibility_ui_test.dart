@@ -115,6 +115,35 @@ void main() {
     auth.dispose();
     profile.dispose();
   });
+  testWidgets('suspension banner keeps the catalog and technical support visible',
+      (tester) async {
+    final auth = _AuthStub()..suspended = true;
+    final profile = _ProfileStub();
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthController>.value(value: auth),
+        ChangeNotifierProvider<ProfileController>.value(value: profile),
+      ],
+      child: MaterialApp(
+        home: CustomerAccountNotices(
+          onRenew: () {},
+          child: const Scaffold(body: Text('الكتالوج')),
+        ),
+      ),
+    ));
+    expect(find.textContaining('حسابك موقوف مؤقتًا'), findsOneWidget);
+    expect(find.text('الدعم الفني'), findsOneWidget);
+    expect(find.text('الكتالوج'), findsOneWidget);
+    auth.suspended = false;
+    auth.notifyListeners();
+    await tester.pump();
+    expect(find.textContaining('حسابك موقوف مؤقتًا'), findsNothing);
+    expect(find.text('الكتالوج'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    auth.dispose();
+    profile.dispose();
+  });
+
   testWidgets('button text follows actual light and dark backgrounds',
       (tester) async {
     for (final surface in [
@@ -181,6 +210,11 @@ void main() {
 }
 
 class _AuthStub extends ChangeNotifier implements AuthController {
+  bool suspended = false;
+
+  @override
+  bool get accountSuspended => suspended;
+
   @override
   bool isLoggedIn() => true;
   @override

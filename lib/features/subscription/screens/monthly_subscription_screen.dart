@@ -130,33 +130,19 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
     }
   }
 
-  Future<void> checkout(
-      {int? packageId,
-      int? offerId,
-      int quantity = 1,
-      bool renew = false}) async {
+  Future<void> checkout({required int packageId, bool renew = false}) async {
     if (busy || pendingTransaction != null) return;
-    final items =
-        data?[offerId == null ? 'packages' : 'increase_offers'] as List? ?? [];
-    final item = items
-        .cast<Map>()
-        .where((p) => p['id'] == (offerId ?? packageId))
-        .firstOrNull;
+    final items = data?['packages'] as List? ?? [];
+    final item = items.cast<Map>().where((p) => p['id'] == packageId).firstOrNull;
     if (item == null) return;
-    final amount = (double.tryParse(item[renew
-                    ? 'renewal_price'
-                    : offerId == null
-                        ? 'package_price'
-                        : 'price']
-                .toString()) ??
-            0) *
-        quantity;
+    final amount = double.tryParse(
+      item[renew ? 'renewal_price' : 'package_price'].toString(),
+    ) ?? 0;
     pendingTransaction = {
       'request_key': requestKey,
       'operation': renew ? 'renew_limit' : 'purchase',
-      if (packageId != null) 'package_id': packageId,
-      if (offerId != null) 'offer_id': offerId,
-      'quantity': quantity,
+      'package_id': packageId,
+      'quantity': 1,
       'quote_token': item['quote_token'],
       'expected_amount': amount.toStringAsFixed(3),
       'expected_subscription_id': subscription['active'] == true
@@ -250,10 +236,7 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
                         busy: busy || pendingTransaction != null,
                         onRenew: (packageId) =>
                             checkout(packageId: packageId, renew: true),
-                        onIncrease: (offerId, quantity) =>
-                            checkout(offerId: offerId, quantity: quantity),
-                        onBuy: (packageId, offerId) =>
-                            checkout(packageId: packageId, offerId: offerId)),
+                        onBuy: (packageId) => checkout(packageId: packageId)),
                   const SizedBox(height: 32),
                   Text('سجل دفعات الاشتراك',
                       style: Theme.of(context).textTheme.titleLarge),

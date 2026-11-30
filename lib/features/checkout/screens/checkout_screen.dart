@@ -4,7 +4,6 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_responsive_c
 import 'package:flutter_sixvalley_ecommerce/features/address/controllers/address_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/domain/models/cart_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checkout_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_insurance/controllers/customer_order_insurance_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile_contrroller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/shipping/controllers/shipping_controller.dart';
@@ -60,17 +59,12 @@ class CheckoutScreen extends StatefulWidget {
 
 class CheckoutScreenState extends State<CheckoutScreen> {
   bool? _canCheckout;
-  String? _quoteKey;
-  String? _quoteReadyKey;
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey =
       GlobalKey<ScaffoldMessengerState>();
   final GlobalKey<FormState> passwordFormKey = GlobalKey<FormState>();
 
   double _order = 0;
-  double _tax = 0;
   late bool _billingAddress;
-  double? _couponDiscount;
-  double? _referralDiscount;
 
   DebounceHelper debounceHelper = DebounceHelper(milliseconds: 500);
   SplashController splashController =
@@ -90,7 +84,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     Provider.of<ShippingController>(context, listen: false)
         .clearSelectedQuote();
     Provider.of<AddressController>(context, listen: false).getAddressList();
-    // Refer & earn is removed (owner, 2026-11-29): no referral discount request.
 
     Provider.of<CartController>(context, listen: false).getCartData(context);
     Provider.of<CheckoutController>(context, listen: false)
@@ -108,30 +101,12 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     _billingAddress = false;
     Provider.of<CheckoutController>(context, listen: false).clearData();
 
-    if (splashController.configModel?.systemTaxIncludeStatus != 1) {
-      _tax = widget.tax;
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     _order = widget.totalOrderAmount + widget.discount;
-    // Shipping is intentionally calculated only after the delivery address is
-    // selected. Read it from the server-synchronised cart state instead of the
-    // value that was available when the customer first left the cart.
-    final physicalCartGroupIds = widget.cartList
-        .where((cart) =>
-            cart.productType == 'physical' && (cart.isChecked ?? false))
-        .map((cart) => cart.cartGroupId)
-        .whereType<String>()
-        .toSet();
-    final shippingController = Provider.of<ShippingController>(context);
-    final selectedShipping = shippingController.chosenShippingList
-        .where((shipping) =>
-            shipping.isCheckItemExist == 1 &&
-            physicalCartGroupIds.contains(shipping.cartGroupId))
-        .toList();
-
+    final shippingController = context.watch<ShippingController>();
     final checkout = context.watch<CheckoutController>();
     final addresses = context.watch<AddressController>().addressList;
     final resolvedAddressIndex = checkout.selectedAddressId != null &&
@@ -155,19 +130,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         shippingController.hasSelectedQuoteForAddress(selectedAddressId)
             ? shippingController.selectedQuoteCost
             : 0.0;
-    final quoteKey =
-        '${checkout.addressIndex}:${selectedShipping.map((s) => '${s.cartGroupId}:${s.shippingCost}').join(',')}';
-    if (_quoteKey != quoteKey) {
-      _quoteKey = quoteKey;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        await checkout.getOrderInsuranceQuote(couponCode: '');
-        if (mounted && _quoteKey == quoteKey) {
-          setState(() => _quoteReadyKey =
-              checkout.orderInsuranceQuote == null ? null : quoteKey);
-        }
-      });
-    }
+    final taxIncluded = splashController.configModel?.systemTaxIncludeStatus == 1;
+    final cart = context.watch<CartController>();
+    final tax = taxIncluded ? 0.0 : CartHelper().calculateVatTax(cart.cartList);
+    final payableAmount = widget.totalOrderAmount + selectedShippingFee + tax;
     final deliveryIsConfirmed = !widget.hasPhysical ||
         shippingController.hasSelectedQuoteForAddress(selectedAddressId);
     return Scaffold(
@@ -180,16 +146,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
               return Consumer<CheckoutController>(
                   builder: (context, orderProvider, child) {
                 return Builder(builder: (context) {
-                  if (orderProvider.orderInsuranceQuote?.postPurchaseEnabled ==
-                      true) {
-                    _tax = 0;
-                  } else if (splashController
-                          .configModel?.systemTaxIncludeStatus !=
-                      1) {
-                    _tax = CartHelper().calculateVatTax(
-                        Provider.of<CartController>(context, listen: false)
-                            .cartList);
-                  }
                   return Consumer<CartController>(
                       builder: (context, cartProvider, _) {
                     return Consumer<ProfileController>(
@@ -244,14 +200,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                       Text(
                                         PriceConverter.convertPrice(
                                           context,
-                                          orderProvider.orderInsuranceQuote
-                                                  ?.firstPaymentAmount ??
-                                              (_order +
-                                                  selectedShippingFee -
-                                                  widget.discount -
-                                                  (_referralDiscount ?? 0) -
-                                                  (_couponDiscount ?? 0) +
-                                                  _tax),
+                                          payableAmount,
                                         ),
                                         style: textBold.copyWith(
                                           color: Theme.of(context).primaryColor,
@@ -263,12 +212,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                   const SizedBox(
                                       height: Dimensions.paddingSizeSmall),
                                   CustomButton(
-                                    onTap: (orderProvider.isLoading ||
-                                            _quoteReadyKey != _quoteKey ||
-                                            orderProvider
-                                                .insuranceQuoteLoading ||
-                                            orderProvider.orderInsuranceQuote ==
-                                                null)
+                                    onTap: orderProvider.isLoading || cart.cartLoading || shippingController.isLoading
                                         ? null
                                         : () async {
                                             if (!deliveryIsConfirmed) {
@@ -293,27 +237,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                               return;
                                             }
                                             const orderNote = '';
-                                            const couponCode = '';
-                                            const couponAmount = '0';
-                                            final addressId = orderProvider
-                                                        .addressIndex !=
-                                                    null
-                                                ? locationProvider
-                                                    .addressList![orderProvider
-                                                        .addressIndex!]
-                                                    .id
-                                                    .toString()
-                                                : '';
+                                            final addressId = selectedAddressId?.toString() ?? '';
                                             if (orderProvider.isWalletChecked) {
-                                              final payableAmount = orderProvider
-                                                      .orderInsuranceQuote
-                                                      ?.firstPaymentAmount ??
-                                                  (_order +
-                                                      selectedShippingFee -
-                                                      widget.discount -
-                                                      (_referralDiscount ?? 0) -
-                                                      (_couponDiscount ?? 0) +
-                                                      _tax);
                                               final availableBalance =
                                                   profileProvider.userInfoModel
                                                           ?.walletBalance ??
@@ -331,8 +256,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                               await orderProvider
                                                   .payWithPurchaseWallet(
                                                       addressId,
-                                                      couponCode,
-                                                      couponAmount,
                                                       orderNote,
                                                       _callback);
                                             } else if (orderProvider
@@ -353,8 +276,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                           .getGuestToken(),
                                                   addressId: addressId,
                                                   billingAddressId: '',
-                                                  couponCode: couponCode,
-                                                  couponDiscount: couponAmount,
                                                   paymentMethod: orderProvider
                                                       .selectedDigitalPaymentMethodName);
                                             } else if (orderProvider
@@ -372,16 +293,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                 return;
                                               }
                                               RouterHelper.getOfflinePaymentScreen(
-                                                  payableAmount: orderProvider
-                                                          .orderInsuranceQuote!
-                                                          .firstPaymentAmount ??
-                                                      (_order +
-                                                          selectedShippingFee -
-                                                          widget.discount -
-                                                          (_referralDiscount ??
-                                                              0) -
-                                                          _couponDiscount! +
-                                                          _tax),
+                                                  payableAmount: payableAmount,
                                                   callback: _callback);
                                             } else {
                                               showModalBottomSheet(
@@ -452,15 +364,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                             physics: const BouncingScrollPhysics(),
                             padding: const EdgeInsets.all(0),
                             children: [
-                              if (!orderProvider.insuranceQuoteLoading &&
-                                  orderProvider.orderInsuranceQuote == null)
-                                TextButton.icon(
-                                    onPressed: () =>
-                                        setState(() => _quoteKey = null),
-                                    icon: const Icon(Icons.refresh),
-                                    label: Text(getTranslated(
-                                            'checkout_quote_retry', context) ??
-                                        '')),
                               Padding(
                                 padding: const EdgeInsets.only(
                                     bottom: Dimensions.paddingSizeDefault),
@@ -545,12 +448,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                 child: Consumer<CheckoutController>(
                                   builder:
                                       (context, checkoutController, child) {
-                                    _couponDiscount = 0;
-                                    _referralDiscount =
-                                        Provider.of<CheckoutController>(context)
-                                                .referralAmount
-                                                ?.amount ??
-                                            0;
                                     return Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -578,18 +475,12 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                           amount: PriceConverter.convertPrice(
                                               context, selectedShippingFee),
                                         ),
-                                        if (checkoutController
-                                                    .orderInsuranceQuote
-                                                    ?.postPurchaseEnabled !=
-                                                true &&
-                                            splashController.configModel
-                                                    ?.systemTaxIncludeStatus !=
-                                                1)
+                                        if (!taxIncluded)
                                           AmountWidget(
                                             title:
                                                 getTranslated('tax', context),
                                             amount: PriceConverter.convertPrice(
-                                                context, _tax),
+                                                context, tax),
                                           ),
                                         Divider(
                                             height: 5,
@@ -598,37 +489,12 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                           fontSize: Dimensions.fontSizeLarge,
                                           isTitleBlack: true,
                                           title:
-                                              '${getTranslated('total_payable', context)} ${checkoutController.orderInsuranceQuote?.postPurchaseEnabled != true && splashController.configModel?.systemTaxIncludeStatus == 1 ? getTranslated('inc_vat_tax', context) : ''}',
+                                              '${getTranslated('total_payable', context)} ${taxIncluded ? getTranslated('inc_vat_tax', context) : ''}',
                                           amount: PriceConverter.convertPrice(
                                             context,
-                                            checkoutController
-                                                    .orderInsuranceQuote
-                                                    ?.firstPaymentAmount ??
-                                                (_order +
-                                                    selectedShippingFee -
-                                                    (_referralDiscount ?? 0) -
-                                                    widget.discount -
-                                                    _couponDiscount! +
-                                                    _tax),
+                                            payableAmount,
                                           ),
                                         ),
-                                        if (checkoutController
-                                                .orderInsuranceQuote
-                                                ?.postPurchaseEnabled ==
-                                            true)
-                                          Padding(
-                                            padding:
-                                                const EdgeInsets.only(top: 10),
-                                            child: Text(
-                                              getTranslated(
-                                                      'post_purchase_insurance_checkout_notice',
-                                                      context) ??
-                                                  '',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
-                                            ),
-                                          ),
                                         SizedBox(
                                             height:
                                                 Dimensions.paddingSizeSmall),
@@ -650,7 +516,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   void _callback(bool isSuccess, String message, String orderID,
-      bool createAccount) async {
+      bool createAccount) {
     if (isSuccess) {
       showCustomSnackBarWidget(
         getTranslated('order_placed_successfully', Get.context!) ?? message,
@@ -659,22 +525,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       );
       final firstOrderId = int.tryParse(orderID.split(',').first.trim());
       if (firstOrderId != null) {
-        final requiresInsurance =
-            await Provider.of<CustomerOrderInsuranceController>(Get.context!,
-                    listen: false)
-                .load(firstOrderId);
-        if (requiresInsurance) {
-          RouterHelper.getCustomerOrderInsuranceRoute(
-            orderId: firstOrderId,
-            action: RouteAction.pushReplacement,
-          );
-        } else {
-          RouterHelper.getOrderDetailsScreenRoute(
-            orderId: firstOrderId,
-            action: RouteAction.pushReplacement,
-            isNotification: true,
-          );
-        }
+        RouterHelper.getOrderDetailsScreenRoute(
+          orderId: firstOrderId,
+          action: RouteAction.pushReplacement,
+          isNotification: true,
+        );
       }
     } else {
       showCustomSnackBarWidget(message, Get.context!,

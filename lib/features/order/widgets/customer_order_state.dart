@@ -24,7 +24,7 @@ class CustomerOrderState extends StatelessWidget {
         builder: (dialogContext) => AlertDialog(
               title: const Text('إلغاء الطلب'),
               content: Text(withRefund
-                  ? 'سيُلغى الطلب بالكامل ويُطلب رد ثمن المشتريات والشحن المدفوع خلال ١٥ إلى ٣٠ يومًا من تاريخ الإلغاء.'
+                  ? 'سيُلغى الطلب بالكامل ويُطلب رد ثمن المشتريات والشحن المدفوع.'
                   : 'سيُرسل طلب إلغاء الطلب بالكامل إلى الإدارة للمراجعة.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('تراجع')),
@@ -43,7 +43,7 @@ class CustomerOrderState extends StatelessWidget {
       await _refresh(context);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(withRefund ? 'تم طلب إلغاء الطلب ورد المبلغ.' : 'تم إرسال طلب إلغاء الطلب إلى الإدارة.')));
+            content: Text(withRefund ? 'تم طلب إلغاء الطلب ورد المبلغ.' : 'طلب الإلغاء قيد مراجعة الإدارة.')));
       }
     } catch (_) {
       if (context.mounted) {
@@ -97,7 +97,7 @@ class CustomerOrderState extends StatelessWidget {
       final complete = refund['status'] == 'completed';
       return Padding(padding: const EdgeInsets.all(16), child: Text(complete
           ? 'تم تسجيل رد المبلغ.'
-          : 'طلب رد المبلغ قيد مراجعة الإدارة خلال ١٥ إلى ٣٠ يومًا من تاريخ طلب الإلغاء.'));
+          : 'طلب رد المبلغ قيد مراجعة الإدارة.'));
     }
     final shipments = order.shipmentCount > 1
         ? Padding(
@@ -119,7 +119,6 @@ class CustomerOrderState extends StatelessWidget {
       'order_payment_review': 'الدفع قيد المراجعة',
       'monthly_subscription': 'اختيار باقة لاستكمال الطلب',
       'administrative_freeze': 'مراجعة القيود الإدارية',
-      'outstanding_invoice': 'سداد الفاتورة المستحقة',
     };
     // Payment under review is said once, in short words.
     final underReview = order.purchaseEligibility?['stage'] == 'payment_under_review' ||

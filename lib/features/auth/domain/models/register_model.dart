@@ -6,12 +6,11 @@ class RegisterModel {
   String? phone;
   String? socialId;
   String? loginMedium;
-  String? referCode;
   int? termsAccepted;    
   int? privacyAccepted;
   List<int> policyVersionIds = const [];
 
-  RegisterModel({this.email, this.password, this.fName, this.lName, this.socialId,this.loginMedium, this.referCode, this.termsAccepted, this.privacyAccepted, this.policyVersionIds = const []});
+  RegisterModel({this.email, this.password, this.fName, this.lName, this.socialId,this.loginMedium, this.termsAccepted, this.privacyAccepted, this.policyVersionIds = const []});
 
   RegisterModel.fromJson(Map<String, dynamic> json) {
     email = json['email'];
@@ -21,7 +20,6 @@ class RegisterModel {
     phone = json['phone'];
     socialId = json['social_id'];
     loginMedium = json['login_medium'];
-    referCode = json['referral_code'];
     termsAccepted = json['terms_accepted'];
     privacyAccepted = json['privacy_accepted'];
     policyVersionIds = (json['policy_version_ids'] as List? ?? const []).map((id) => int.parse(id.toString())).toList();
@@ -36,7 +34,6 @@ class RegisterModel {
     data['phone'] = phone;
     data['social_id'] = socialId;
     data['login_medium'] = loginMedium;
-    data['referral_code'] = referCode;
     data['terms_accepted'] = termsAccepted; 
     data['privacy_accepted'] = privacyAccepted;
     data['policy_version_ids'] = policyVersionIds;

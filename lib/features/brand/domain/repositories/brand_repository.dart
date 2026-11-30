@@ -1,6 +1,5 @@
 import 'package:flutter_sixvalley_ecommerce/common/enums/data_source_enum.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
-import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/api_response.dart';
 import 'package:flutter_sixvalley_ecommerce/data/services/data_sync_service.dart';
 import 'package:flutter_sixvalley_ecommerce/features/brand/domain/repositories/brand_repo_interface.dart';
@@ -17,16 +16,6 @@ class BrandRepository extends DataSyncService implements BrandRepoInterface {
         '${AppConstants.brandUri}&limit=24&offset=$offset', source);
   }
 
-  @override
-  Future<ApiResponseModel> getSellerWiseBrandList(String slug) async {
-    try {
-      final response =
-          await dioClient.get('${AppConstants.sellerWiseBrandList}$slug');
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
 
   @override
   Future add(value) {

@@ -41,7 +41,12 @@ class DioClient {
     dio!.interceptors.add(loggingInterceptor);
     dio!.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
       final body = error.response?.data;
-      if (error.response?.statusCode == 403 && body is Map && body['account_suspended'] == true) {
+      final currentToken = sharedPreferences.getString(AppConstants.userLoginToken);
+      if (currentToken != null &&
+          error.requestOptions.headers['Authorization'] == 'Bearer $currentToken' &&
+          error.response?.statusCode == 403 &&
+          body is Map &&
+          body['account_suspended'] == true) {
         onAccountSuspended?.call();
       }
       handler.next(error);
