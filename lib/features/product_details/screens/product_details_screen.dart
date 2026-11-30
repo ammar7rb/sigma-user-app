@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/customer_product_actions.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/sigma_product_policy_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/no_internet_screen_widget.dart'
@@ -264,6 +265,8 @@ class _ProductDetailsState extends State<ProductDetails> {
                                     ProductTitleWidget(
                                         productModel:
                                             details.productDetailsModel),
+                                    if (details.productDetailsModel case final product?)
+                                      CustomerProductActions(product: product),
                                     const SigmaProductPolicyWidget(),
                                     (details.productDetailsModel?.productType ==
                                                 'digital' &&
@@ -485,7 +488,7 @@ class _ProductDetailsProductListWidget extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                       vertical: Dimensions.paddingSizeExtraSmall),
                   child: TitleRowWidget(
-                      title: getTranslated('related_products', context),
+                      title: Directionality.of(context) == TextDirection.rtl ? 'منتجات مماثلة' : 'Similar products',
                       isDetailsPage: true))
               : const SizedBox();
         }),

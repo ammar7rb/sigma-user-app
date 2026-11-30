@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/order_details/widgets/customer_order_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/widgets/customer_order_state.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakba
 import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checkout_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/offline_payment/widgets/offline_payment_section_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order/controllers/order_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/controllers/order_details_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/helpers/order_payment_display.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/widgets/cal_chat_widget.dart';
@@ -51,17 +51,30 @@ class OrderDetailsScreen extends StatefulWidget {
 
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
-  void _loadData(BuildContext context) async {
-    if(Provider.of<AuthController>(context, listen: false).isLoggedIn() && !widget.fromTrack) {
-      await Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderDetails(widget.orderId.toString());
-      await Provider.of<OrderController>(Get.context!, listen: false).initTrackingInfo(widget.orderId.toString());
-      await Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderFromOrderId(widget.orderId.toString());
-    } else {
-      await Provider.of<OrderDetailsController>(Get.context!, listen: false).trackOrder(orderId: widget.orderId.toString(), phoneNumber: widget.phone, isUpdate: false);
-      await Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderFromOrderId(widget.orderId.toString());
+  bool _loadFailed = false;
+
+  Future<void> _loadData(BuildContext context) async {
+    if (_loadFailed) setState(() => _loadFailed = false);
+    final details = context.read<OrderDetailsController>();
+    final checkout = context.read<CheckoutController>();
+    final orderId = widget.orderId.toString();
+    try {
+      if (context.read<AuthController>().isLoggedIn() && !widget.fromTrack) {
+        await details.getOrderDetails(orderId);
+      } else {
+        await details.trackOrder(orderId: orderId, phoneNumber: widget.phone, isUpdate: false);
+      }
+      if (!mounted) return;
+      await details.getOrderFromOrderId(orderId);
+      if (!mounted) return;
+      if (details.orders == null || details.orderDetails?.isNotEmpty != true) {
+        setState(() => _loadFailed = true);
+      } else {
+        checkout.getOfflinePaymentList();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
     }
-    Provider.of<CheckoutController>(Get.context!, listen: false).getOfflinePaymentList();
-    await Provider.of<OrderDetailsController>(Get.context!, listen: false).getTrackOrderDetailsId(orderId: widget.orderId.toString());
   }
 
   @override
@@ -81,6 +94,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ar = Directionality.of(context) == TextDirection.rtl;
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async{
@@ -104,16 +118,20 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           toolbarHeight: 80, leadingWidth: 0, automaticallyImplyLeading: false,
           title: Consumer<OrderDetailsController> (
             builder: (context, orderProvider, _) {
-              return (orderProvider.orderDetails != null && orderProvider.orders != null) ?
-              OrderDetailsStatusWidget(isNotification: widget.isNotification) : const SizedBox();
+              return (orderProvider.orderDetails?.isNotEmpty == true && orderProvider.orders != null) ?
+              OrderDetailsStatusWidget(isNotification: widget.isNotification)
+                  : Row(children: [const BackButton(), Text(ar ? 'تفاصيل الطلب' : 'Order details')]);
             }
           )
         ),
 
-        body: RefreshIndicator(
-          onRefresh: () async {
-            _loadData(context);
-          },
+        body: _loadFailed ? Center(
+          child: TextButton(
+            onPressed: () => _loadData(context),
+            child: Text(ar ? 'تعذّر تحميل تفاصيل الطلب. حاول تاني.' : 'Could not load the order. Try again.'),
+          ),
+        ) : RefreshIndicator(
+          onRefresh: () => _loadData(context),
           child: Consumer<SplashController>(
             builder: (context, config, _) {
               return config.configModel != null?
@@ -156,20 +174,21 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       }
                     }
 
-                    if(orderProvider.orderDetails != null && orderProvider.orders?.orderType != 'POS') {
-                      referAndEarnDiscount = orderProvider.orderDetails?[0].order?.referAndEarnDiscount ?? 0;
+                    if(orderProvider.orders?.orderType != 'POS') {
+                      referAndEarnDiscount = orderProvider.orderDetails!.first.order?.referAndEarnDiscount ?? 0;
                     }
 
                     tax = orderProvider.orders?.totalTaxAmount ?? 0 ;
                   }
 
 
-                  return (orderProvider.orderDetails != null && orderProvider.orders != null) ?
+                  return (orderProvider.orderDetails?.isNotEmpty == true && orderProvider.orders != null) ?
                   Column(
                     children: [
                       Expanded(
                         child: ListView(padding: const EdgeInsets.all(0), children: [
                           const SizedBox(height: Dimensions.paddingSizeDefault),
+                          CustomerOrderSummary(order: orderProvider.orders!),
                           CustomerOrderState(order: orderProvider.orders!),
                           const OrderPaymentInfoWidget(),
                           PostPaymentRefundCard(order: orderProvider.orders),

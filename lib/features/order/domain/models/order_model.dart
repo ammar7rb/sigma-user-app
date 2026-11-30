@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/order/domain/models/customer_tracking_stage.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/image_full_url.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/domain/models/seller_model.dart';
 
@@ -90,6 +91,11 @@ class Orders {
   /// Every vendor part of this checkout; the app shows them as one order.
   List<int> groupOrderIds = [];
   int shipmentCount = 1;
+  String? customerStatusLabel;
+  String? customerPaymentStatusLabel;
+  String? customerPaymentMethodLabel;
+  List<CustomerTrackingStage> trackingSteps = const [];
+  List<CustomerShipment> shipments = const [];
   String? customerCancelRequestStatus;
 
   Orders(
@@ -159,6 +165,11 @@ class Orders {
     customerType = json['customer_type'];
     paymentStatus = json['payment_status'];
     orderStatus = json['order_status'];
+    customerStatusLabel = json['customer_status_label']?.toString();
+    customerPaymentStatusLabel = json['customer_payment_status_label']?.toString();
+    customerPaymentMethodLabel = json['customer_payment_method_label']?.toString();
+    trackingSteps = CustomerTrackingStage.fromJson(json['tracking_steps']);
+    shipments = CustomerShipment.fromJson(json['shipments']);
     customerFulfillmentStatus = json['customer_fulfillment_status'];
     purchaseEligibility = json['purchase_eligibility'] is Map ? Map<String, dynamic>.from(json['purchase_eligibility']) : null;
     groupOrderIds = (json['group_order_ids'] is List ? json['group_order_ids'] as List : [])
@@ -176,9 +187,9 @@ class Orders {
     transactionRef = json['transaction_ref'];
     paymentBy = json['payment_by'];
     paymentNote = json['payment_note'];
-    orderAmount = json['order_amount'].toDouble();
+    orderAmount = double.tryParse(json['order_amount'].toString());
     if (json['paid_amount'] != null) {
-      paidAmount = json['paid_amount'].toDouble();
+      paidAmount = double.tryParse(json['paid_amount'].toString()) ?? 0;
     } else {
       paidAmount = 0;
     }
@@ -186,10 +197,10 @@ class Orders {
     cause = json['cause'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    discountAmount = json['discount_amount'].toDouble();
+    discountAmount = double.tryParse(json['discount_amount'].toString()) ?? 0;
     discountType = json['discount_type'];
     shippingMethodId = json['shipping_method_id'];
-    shippingCost = json['shipping_cost'].toDouble();
+    shippingCost = double.tryParse(json['shipping_cost'].toString()) ?? 0;
     isShippingFree = json['is_shipping_free'] ?? false;
     orderGroupId = json['order_group_id'];
     verificationCode = json['verification_code'];
@@ -216,7 +227,7 @@ class Orders {
         ? BillingAddressData.fromJson(json['billing_address_data'])
         : null;
     orderType = json['order_type'];
-    extraDiscount = json['extra_discount'].toDouble();
+    extraDiscount = double.tryParse(json['extra_discount'].toString()) ?? 0;
     extraDiscountType = json['extra_discount_type'];
     freeDeliveryBearer = json['free_delivery_bearer'];
     shippingType = json['shipping_type'];
@@ -505,9 +516,9 @@ class Details {
     product =
         json['product'] != null ? Product.fromJson(json['product']) : null;
     qty = json['qty'];
-    price = json['price'].toDouble();
-    tax = json['tax'].toDouble();
-    discount = json['discount'].toDouble();
+    price = double.tryParse(json['price'].toString()) ?? 0;
+    tax = double.tryParse(json['tax'].toString()) ?? 0;
+    discount = double.tryParse(json['discount'].toString()) ?? 0;
   }
 }
 
@@ -524,5 +535,31 @@ class Product {
     thumbnailFullUrl = json['thumbnail_full_url'] != null
         ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
         : null;
+  }
+}
+
+
+class CustomerShipment {
+  final String number;
+  final String status;
+  final List<CustomerTrackingStage> steps;
+  final List<({String name, String quantity})> items;
+
+  const CustomerShipment(this.number, this.status, this.steps, this.items);
+
+  static List<CustomerShipment> fromJson(dynamic json) {
+    if (json is! List) return const [];
+    return json.whereType<Map>().map((shipment) {
+      final items = shipment['items'];
+      return CustomerShipment(
+        shipment['number']?.toString() ?? '',
+        shipment['customer_status_label']?.toString() ?? '',
+        CustomerTrackingStage.fromJson(shipment['tracking_steps']),
+        items is List ? items.whereType<Map>().map((item) => (
+          name: item['name']?.toString() ?? '',
+          quantity: item['qty']?.toString() ?? '',
+        )).toList() : const [],
+      );
+    }).toList();
   }
 }

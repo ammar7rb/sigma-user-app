@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/customer_checkout_steps.dart';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/credit_limit_strip.dart';
@@ -228,7 +229,6 @@ class CartScreenState extends State<CartScreen> {
                 ? Consumer<SplashController>(
                     builder: (context, configProvider, _) {
                     return Container(
-                        height: cartList.isNotEmpty ? 112 : 0,
                         padding: const EdgeInsets.symmetric(
                             horizontal: Dimensions.paddingSizeDefault,
                             vertical: Dimensions.paddingSizeSmall),
@@ -236,7 +236,7 @@ class CartScreenState extends State<CartScreen> {
                             color: Theme.of(context).cardColor,
                             borderRadius: BorderRadius.circular(10)),
                         child: cartList.isNotEmpty
-                            ? Column(children: [
+                            ? Column(mainAxisSize: MainAxisSize.min, children: [
                                 const CreditLimitStrip(cart: true),
                                 Padding(
                                   padding: const EdgeInsets.only(
@@ -393,10 +393,9 @@ class CartScreenState extends State<CartScreen> {
                                                     cart.quantity!;
                                               }
                                             }
-                                            log("===Here===>$total======${sellerGroupList[index].minimumOrderAmountInfo!}>");
+                                            log("===Here===>$total======${(sellerGroupList[index].minimumOrderAmountInfo ?? 0)}>");
                                             if (total <
-                                                sellerGroupList[index]
-                                                    .minimumOrderAmountInfo!) {
+                                                (sellerGroupList[index].minimumOrderAmountInfo ?? 0)) {
                                               minimum = true;
                                             }
                                           }
@@ -593,7 +592,7 @@ class CartScreenState extends State<CartScreen> {
 
                                             for (CartModel seller
                                                 in sellerGroupList) {
-                                              if (seller.isGroupItemChecked!) {
+                                              if (seller.isGroupItemChecked == true) {
                                                 sellerGroupLenght += 1;
                                               }
                                             }
@@ -630,8 +629,9 @@ class CartScreenState extends State<CartScreen> {
                                                   vertical:
                                                       Dimensions.fontSizeSmall),
                                               child: Text(
-                                                  getTranslated(
-                                                      'checkout', context)!,
+                                                  Directionality.of(context) == TextDirection.rtl
+                                                      ? 'متابعة الدفع'
+                                                      : 'Continue to payment',
                                                   style: titilliumSemiBold
                                                       .copyWith(
                                                           fontSize: Dimensions
@@ -653,6 +653,7 @@ class CartScreenState extends State<CartScreen> {
                 isBackButtonExist: widget.showBackButton),
             body: SigmaResponsiveContent(
                 child: Column(children: [
+              const CustomerCheckoutSteps(current: 0),
               cart.cartLoading
                   ? const Expanded(child: CartPageShimmerWidget())
                   : sellerList.isNotEmpty
@@ -747,8 +748,7 @@ class CartScreenState extends State<CartScreen> {
                                         //         Provider.of<ShippingController>(context, listen: false).shippingList?[index].shippingIndex == -1 && sellerGroupList[index].isGroupItemChecked == true)
                                         //}---');
 
-                                        bool showColor = (sellerGroupList[index]
-                                                    .minimumOrderAmountInfo! >
+                                        bool showColor = ((sellerGroupList[index].minimumOrderAmountInfo ?? 0) >
                                                 totalCost) ||
                                             (configProvider.configModel!.shippingMethod ==
                                                     'sellerwise_shipping' &&
@@ -771,8 +771,7 @@ class CartScreenState extends State<CartScreen> {
                                                     -1 &&
                                                 sellerGroupList[index].isGroupItemChecked == true);
 
-                                        bool isNotValidated = (sellerGroupList[index]
-                                                    .minimumOrderAmountInfo! >
+                                        bool isNotValidated = ((sellerGroupList[index].minimumOrderAmountInfo ?? 0) >
                                                 totalCost) ||
                                             (configProvider.configModel!.shippingMethod ==
                                                     'sellerwise_shipping' &&
@@ -835,9 +834,8 @@ class CartScreenState extends State<CartScreen> {
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  sellerGroupList[index]
-                                                          .shopInfo!
-                                                          .isNotEmpty
+                                                  cartProductList[index]
+                                                      .isNotEmpty
                                                       ? ColoredBox(
                                                           color: Colors
                                                               .transparent,
@@ -950,8 +948,7 @@ class CartScreenState extends State<CartScreen> {
                                                           ),
                                                         )
                                                       : const SizedBox(),
-                                                  if ((sellerGroupList[index]
-                                                              .minimumOrderAmountInfo! >
+                                                  if (((sellerGroupList[index].minimumOrderAmountInfo ?? 0) >
                                                           totalCost) ||
                                                       (false &&
                                                           configProvider
@@ -1584,8 +1581,8 @@ class CartScreenState extends State<CartScreen> {
           total += (cart.price! - cart.discount!) * cart.quantity!;
         }
       }
-      log("===Here===>$total======${sellerGroupList[index].minimumOrderAmountInfo!}>");
-      if (total < sellerGroupList[index].minimumOrderAmountInfo!) {
+      log("===Here===>$total======${(sellerGroupList[index].minimumOrderAmountInfo ?? 0)}>");
+      if (total < (sellerGroupList[index].minimumOrderAmountInfo ?? 0)) {
         minimum = true;
         return (
           productCart: cartProductList[0][0],

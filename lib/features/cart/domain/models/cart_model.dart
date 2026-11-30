@@ -133,13 +133,7 @@ class CartModel {
     productInfo = json['product'] != null ? ProductInfo.fromJson(json['product']) : null;
     productType = json['product_type'];
     slug = json['slug'];
-    if(json['minimum_order_amount_info'] != null){
-      try{
-        minimumOrderAmountInfo = json['minimum_order_amount_info'].toDouble();
-      }catch(e){
-        minimumOrderAmountInfo = double.parse(json['minimum_order_amount_info'].toString());
-      }
-    }
+    minimumOrderAmountInfo = double.tryParse(json['minimum_order_amount_info'].toString()) ?? 0;
     increment = false;
     decrement = false;
     freeDeliveryOrderAmount = json['free_delivery_order_amount'] != null ? FreeDeliveryOrderAmount.fromJson(json['free_delivery_order_amount']) : null;

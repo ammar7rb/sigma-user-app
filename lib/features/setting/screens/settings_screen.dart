@@ -1,10 +1,14 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_expanded_app_bar_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
+import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
+import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/more/widgets/logout_confirm_bottom_sheet_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile_contrroller.dart';
+import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/setting/widgets/select_language_bottom_sheet_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -12,64 +16,79 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Provider.of<SplashController>(context, listen: false).setFromSetting(true);
-    final localization = Provider.of<LocalizationController>(context);
-    return PopScope(
-      onPopInvokedWithResult: (_, __) =>
-          Provider.of<SplashController>(context, listen: false)
-              .setFromSetting(false),
-      child: CustomExpandedAppBarWidget(
-        title: getTranslated('settings', context),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              children: [
-                Text(getTranslated('settings', context) ?? '',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                Text(
-                    localization.isLtr
-                        ? 'Choose your preferred language'
-                        : 'اختر اللغة المناسبة لك',
-                    style: TextStyle(color: Theme.of(context).hintColor)),
-                const SizedBox(height: 20),
-                _SettingsTile(
-                  icon: Icons.language_rounded,
-                  title: getTranslated('choose_language', context) ?? '',
-                  subtitle: localization.isLtr ? 'English' : 'العربية',
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showModalBottomSheet(
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
+    final ar = Directionality.of(context) == TextDirection.rtl;
+    final signedIn = context.watch<AuthController>().isLoggedIn();
+    final profile = context.watch<ProfileController>();
+
+    Future<void> chooseLanguage() async {
+      final splash = context.read<SplashController>();
+      splash.setFromSetting(true);
+      try {
+        await showModalBottomSheet<void>(
+          backgroundColor: Colors.transparent,
+          isScrollControlled: true,
+          context: context,
+          builder: (_) => const SelectLanguageBottomSheetWidget(),
+        );
+      } finally {
+        splash.setFromSetting(false);
+      }
+    }
+
+    return Scaffold(
+      appBar: CustomAppBar(title: ar ? 'الإعدادات' : 'Settings'),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (signedIn)
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(ar ? 'تغيير كلمة المرور' : 'Change password'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const _ChangePasswordScreen(),
+                  )),
+                ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(ar ? 'اللغة' : 'Language'),
+                subtitle: Text(ar ? 'العربية' : 'English'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: chooseLanguage,
+              ),
+              if (signedIn) ...[
+                ListTile(
+                  leading: const Icon(Icons.logout),
+                  title: Text(ar ? 'تسجيل الخروج' : 'Sign out'),
+                  onTap: () => showModalBottomSheet<void>(
                     context: context,
-                    builder: (_) => const SelectLanguageBottomSheetWidget(),
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => const LogoutCustomBottomSheetWidget(),
                   ),
                 ),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                      color:
-                          Theme.of(context).primaryColor.withValues(alpha: .08),
-                      borderRadius: BorderRadius.circular(16)),
-                  child: Row(children: [
-                    Icon(Icons.payments_outlined,
-                        color: Theme.of(context).primaryColor),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: Text(localization.isLtr
-                            ? 'Prices are displayed in Egyptian pounds.'
-                            : 'جميع الأسعار معروضة بالجنيه المصري.')),
-                  ]),
+                ListTile(
+                  leading: const Icon(Icons.delete_outline),
+                  textColor: Theme.of(context).colorScheme.error,
+                  iconColor: Theme.of(context).colorScheme.error,
+                  title: Text(ar ? 'حذف الحساب' : 'Delete account'),
+                  onTap: () async {
+                    final id = profile.userInfoModel?.id?.toString()
+                        ?? await profile.getUserInfo(context);
+                    if (context.mounted && (int.tryParse(id) ?? 0) > 0) {
+                      await showModalBottomSheet<void>(
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        context: context,
+                        builder: (_) => DeleteAccountBottomSheet(customerId: id),
+                      );
+                    }
+                  },
                 ),
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -77,55 +96,101 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Widget trailing;
-  final VoidCallback onTap;
-  const _SettingsTile(
-      {required this.icon,
-      required this.title,
-      required this.subtitle,
-      required this.trailing,
-      required this.onTap});
+class _ChangePasswordScreen extends StatefulWidget {
+  const _ChangePasswordScreen();
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Theme.of(context).dividerColor)),
-            child: Row(children: [
-              Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                      color:
-                          Theme.of(context).primaryColor.withValues(alpha: .10),
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Icon(icon, color: Theme.of(context).primaryColor)),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(title,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 3),
-                    Text(subtitle,
-                        style: TextStyle(
-                            fontSize: 12, color: Theme.of(context).hintColor)),
-                  ])),
-              trailing,
-            ]),
+  State<_ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<_ChangePasswordScreen> {
+  final _form = GlobalKey<FormState>();
+  final _current = TextEditingController();
+  final _password = TextEditingController();
+  final _confirmation = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  String _copy(String ar, String en) =>
+      Directionality.of(context) == TextDirection.rtl ? ar : en;
+
+  Future<void> _save() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() { _busy = true; _error = null; });
+    try {
+      await di.sl<DioClient>().post('/api/v1/customer/account-settings/password', data: {
+        'current_password': _current.text,
+        'password': _password.text,
+        'password_confirmation': _confirmation.text,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_copy('تم تغيير كلمة المرور.', 'Password changed.')),
+      ));
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      final data = error is DioException ? error.response?.data : null;
+      final errors = data is Map ? data['errors'] : null;
+      setState(() => _error = errors is Map && errors.containsKey('current_password')
+          ? _copy('كلمة المرور الحالية غير صحيحة.', 'The current password is incorrect.')
+          : _copy('تعذّر تغيير كلمة المرور. حاول تاني.', 'Could not change your password. Try again.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _password.dispose();
+    _confirmation.dispose();
+    super.dispose();
+  }
+
+  Widget _field(TextEditingController controller, String label, String hint,
+      String? Function(String?) validator) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: TextFormField(
+      controller: controller,
+      obscureText: true,
+      enabled: !_busy,
+      enableSuggestions: false,
+      autocorrect: false,
+      autofillHints: [hint],
+      maxLength: 255,
+      decoration: InputDecoration(labelText: label, counterText: ''),
+      validator: validator,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: CustomAppBar(title: _copy('تغيير كلمة المرور', 'Change password')),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: Form(
+          key: _form,
+          child: AutofillGroup(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _field(_current, _copy('كلمة المرور الحالية', 'Current password'), AutofillHints.password,
+                  (value) => value == null || value.isEmpty ? _copy('اكتب كلمة المرور الحالية', 'Enter the current password') : null),
+                _field(_password, _copy('كلمة المرور الجديدة', 'New password'), AutofillHints.newPassword,
+                  (value) => (value?.length ?? 0) < 8 ? _copy('اكتب ٨ حروف على الأقل', 'Enter at least 8 characters') : null),
+                _field(_confirmation, _copy('تأكيد كلمة المرور', 'Confirm password'), AutofillHints.newPassword,
+                  (value) => value != _password.text ? _copy('كلمتا المرور مختلفتان', 'The passwords do not match') : null),
+                if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                FilledButton(onPressed: _busy ? null : _save, child: Text(_copy('حفظ', 'Save'))),
+                if (_busy) const LinearProgressIndicator(),
+              ],
+            ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

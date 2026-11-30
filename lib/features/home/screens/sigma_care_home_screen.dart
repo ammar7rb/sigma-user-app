@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_line_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
@@ -118,6 +119,13 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
                     child: const SearchHomePageWidget()),
                 BannersWidget(),
                 const _CategoriesSection(),
+                ListTile(
+                  leading: const SigmaLineIcon(SigmaLine.stethoscope),
+                  title: Text(arabic ? 'الأجهزة الطبية' : 'Medical devices'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => RouterHelper.getDashboardRoute(
+                      page: 'medical_devices', action: RouteAction.push),
+                ),
                 const CreditLimitStrip(),
                 if (_sections == null && !_failed)
                   const Padding(

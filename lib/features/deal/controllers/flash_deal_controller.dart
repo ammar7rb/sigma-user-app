@@ -66,7 +66,8 @@ class FlashDealController extends ChangeNotifier {
     if (_flashDealList.isEmpty || reload) {
 
       ApiResponseModel apiResponse = await flashDealServiceInterface.getFlashDeal();
-      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      if (apiResponse.response?.statusCode == 200 &&
+          apiResponse.response?.data is Map<String, dynamic>) {
         _flashDeal = FlashDealModel.fromJson(apiResponse.response!.data);
 
 

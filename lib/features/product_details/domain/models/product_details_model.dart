@@ -40,6 +40,7 @@ class ProductDetailsModel {
   double? _discount;
   String? _discountType;
   int? _currentStock;
+  bool isMedicalDevice = false;
   int? _minimumOrderQty;
   String? _details;
   String? _productionDate;
@@ -502,6 +503,7 @@ class ProductDetailsModel {
     _discount = (json['discount'] as num?)?.toDouble() ?? 0;
     _discountType = json['discount_type'];
     _currentStock = json['current_stock'];
+    isMedicalDevice = (int.tryParse(json['medical_device_id']?.toString() ?? '') ?? 0) > 0;
     if(json['minimum_order_qty'] != null){
       _minimumOrderQty = int.parse(json['minimum_order_qty'].toString());
     }else{

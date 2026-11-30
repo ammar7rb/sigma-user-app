@@ -196,14 +196,14 @@ class _OrderWidgetState extends State<OrderWidget> {
                           color: _getStatusBgColor(context, widget.orderModel!.orderStatus),
                         ),
                         child: Text(
-                          widget.orderModel?.customerFulfillmentStatus == 'preparing' && widget.orderModel?.orderStatus == 'pending'
+                          widget.orderModel?.customerStatusLabel ?? (widget.orderModel?.customerFulfillmentStatus == 'preparing' && widget.orderModel?.orderStatus == 'pending'
                               ? 'قيد التجهيز'
                               : (getTranslated(
                                       widget.orderModel!.orderStatus == 'pending'
                                           ? 'RUNNING'
                                           : widget.orderModel!.orderStatus,
                                       context) ??
-                                  ''),
+                                  '')),
                           style: textBold.copyWith(
                             fontSize: Dimensions.fontSizeSmall,
                             color: _getStatusTextColor(context, widget.orderModel!.orderStatus),

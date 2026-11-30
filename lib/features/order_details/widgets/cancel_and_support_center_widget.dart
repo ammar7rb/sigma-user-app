@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/order_details/widgets/customer_order_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/domain/models/order_model.dart';
@@ -87,11 +88,7 @@ class CancelAndSupportWidget extends StatelessWidget {
                   orderModel!.orderStatus != 'returned'  && orderModel!.orderStatus != 'fail_to_delivered' )) ?
 
               CustomButton(buttonText: getTranslated('TRACK_ORDER', context),
-                onTap: () =>
-                  RouterHelper.getTrackingResultRoute(
-                    action: RouteAction.push,
-                    orderID: orderModel!.id.toString(),
-                  ),
+                onTap: () => CustomerOrderSummary.showTracking(context, orderModel!),
               ) : const SizedBox(),
 
             ],

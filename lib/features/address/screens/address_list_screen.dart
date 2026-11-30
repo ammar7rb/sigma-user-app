@@ -119,7 +119,7 @@ class AddressItemWidget extends StatelessWidget {
                   children: <InlineSpan>[
                     TextSpan(
                         text:
-                            '${locationProvider.addressList![index].addressType?.toUpperCase()} ',
+                            '${_addressTypeLabel(context, locationProvider.addressList![index].addressType)} ',
                         style: textBold.copyWith(
                           color: Theme.of(context).textTheme.bodyLarge?.color,
                           fontSize: Dimensions.fontSizeSmall,
@@ -275,4 +275,15 @@ class AddressItemWidget extends StatelessWidget {
         const SizedBox(height: 200),
     ]);
   }
+}
+
+
+String _addressTypeLabel(BuildContext context, String? value) {
+  final ar = Directionality.of(context) == TextDirection.rtl;
+  return switch (value?.toLowerCase()) {
+    'office' || 'workplace' => ar ? 'مكتب' : 'Office',
+    'permanent' || 'others' => ar ? 'دائم' : 'Permanent',
+    'home' => ar ? 'منزل' : 'Home',
+    _ => value ?? '',
+  };
 }

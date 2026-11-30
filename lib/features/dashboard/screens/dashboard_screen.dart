@@ -119,6 +119,14 @@ class DashBoardScreenState extends State<DashBoardScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant DashBoardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.pageIndex != null && widget.pageIndex != oldWidget.pageIndex) {
+      _pageIndex = widget.pageIndex!;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     final blocked = auth.isLoggedIn() && auth.accountSuspended &&

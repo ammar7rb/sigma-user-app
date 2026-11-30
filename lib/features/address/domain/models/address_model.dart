@@ -64,7 +64,7 @@ class AddressModel {
     country = json['country'];
     latitude = json['latitude'];
     longitude = json['longitude'];
-    isBilling = json['is_billing'] ?? false;
+    isBilling = [true, 1, '1'].contains(json['is_billing']);
     email = json['email'];
     district = json['district'];
     area = json['area'];

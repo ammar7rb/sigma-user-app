@@ -7,6 +7,7 @@ import 'package:flutter_sixvalley_ecommerce/features/order/domain/models/order_m
 import 'package:flutter_sixvalley_ecommerce/features/order/domain/services/order_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/api_checker.dart';
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
@@ -23,9 +24,12 @@ class OrderController with ChangeNotifier {
 
   OrderModel? orderModel;
   OrderModel? deliveredOrderModel;
+  int _listGeneration = 0;
   Future<void> getOrderList(int offset, String status, {String? type, bool refresh = false}) async {
 
-    var localData =  await database.getCacheResponseById(AppConstants.orderUri);
+    final generation = offset == 1 && type != 'reorder' ? ++_listGeneration : _listGeneration;
+    final useCache = type == 'reorder' && !kIsWeb;
+    final localData = useCache ? await database.getCacheResponseById(AppConstants.orderUri) : null;
 
     if(type == 'reorder') {
       if(localData != null) {
@@ -42,12 +46,17 @@ class OrderController with ChangeNotifier {
     }
 
     ApiResponseModel apiResponse = await orderServiceInterface.getOrderList(offset, status, type: type);
+    if (type != 'reorder' && generation != _listGeneration) return;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       if(offset == 1){
         orderModel = OrderModel.fromJson(apiResponse.response?.data);
         if(type == 'reorder'){
           deliveredOrderModel = OrderModel.fromJson(apiResponse.response?.data);
 
+          if (!useCache) {
+            notifyListeners();
+            return;
+          }
           if(localData != null) {
             await database.updateCacheResponse(AppConstants.orderUri, CacheResponseCompanion(
               endPoint: const Value(AppConstants.orderUri),
@@ -88,8 +97,10 @@ class OrderController with ChangeNotifier {
       selectedType = 'ongoing';
       getOrderList(1, 'ongoing');
     }else if(_orderTypeIndex == 1){
-      selectedType = 'delivered';
-      getOrderList(1, 'delivered');
+      selectedType = 'past';
+      getOrderList(1, 'past');
+    } else {
+      _listGeneration++;
     }
     if(notify) {
       notifyListeners();

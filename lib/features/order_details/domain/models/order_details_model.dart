@@ -139,10 +139,10 @@ class OrderDetailsModel {
       _productDetails = Product.fromJson(json['product_details']);
     }
     _qty = json['qty'];
-    _price = json['price'].toDouble();
-    _tax = json['tax'].toDouble();
+    _price = double.tryParse(json['price'].toString()) ?? 0;
+    _tax = double.tryParse(json['tax'].toString()) ?? 0;
     _taxModel = json['tax_model'];
-    _discount = json['discount'].toDouble();
+    _discount = double.tryParse(json['discount'].toString()) ?? 0;
     _deliveryStatus = json['delivery_status'];
     _paymentStatus = json['payment_status'];
     _createdAt = json['created_at'];

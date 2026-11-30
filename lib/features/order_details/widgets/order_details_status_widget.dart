@@ -59,7 +59,7 @@ class OrderDetailsStatusWidget extends StatelessWidget {
                         ),
                         children: [
                           TextSpan(
-                            text: ' ${getTranslated('${orderProvider.orders?.orderStatus}', context)}',
+                            text: ' ${orderProvider.orders?.customerStatusLabel ?? getTranslated(orderProvider.orders?.orderStatus, context) ?? ''}',
                             style: textBold.copyWith(
                               fontSize: Dimensions.fontSizeLarge,
                               color: orderProvider.orders?.orderStatus == 'delivered'

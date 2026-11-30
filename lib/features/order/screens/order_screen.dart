@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/order_details/screens/guest_track_order_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/controllers/order_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/widgets/order_shimmer_widget.dart';
@@ -37,7 +38,14 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ar = Directionality.of(context) == TextDirection.rtl;
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
@@ -49,6 +57,7 @@ class _OrderScreenState extends State<OrderScreen> {
       },
       child: RefreshIndicator(
         onRefresh: () async {
+          if (isGuestMode || context.read<OrderController>().orderTypeIndex == 2) return;
           return await Provider.of<OrderController>(context, listen: false).getOrderList(
             1, Provider.of<OrderController>(context, listen: false).selectedType, refresh: true
           );
@@ -71,13 +80,17 @@ class _OrderScreenState extends State<OrderScreen> {
 
                 Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
                   child: Row(children: [
-                    OrderTypeButton(text: getTranslated('RUNNING', context), index: 0),
+                    OrderTypeButton(text: ar ? 'طلبات نشطة' : 'Active', index: 0),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
-                    OrderTypeButton(text: getTranslated('DELIVERED', context), index: 1)])),
+                    OrderTypeButton(text: ar ? 'طلبات سابقة' : 'Past', index: 1),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                    OrderTypeButton(text: ar ? 'تتبع الطلبات' : 'Track orders', index: 2)])),
 
 
 
-                  Expanded(child: orderController.orderModel != null ? (orderController.orderModel!.orders != null &&
+                  Expanded(child: orderController.orderTypeIndex == 2
+                    ? const GuestOrderTrackingForm()
+                    : orderController.orderModel != null ? (orderController.orderModel!.orders != null &&
                       orderController.orderModel!.orders!.isNotEmpty)?
                     SingleChildScrollView(
                       controller: scrollController,

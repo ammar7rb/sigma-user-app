@@ -256,58 +256,37 @@ class _MoreScreenState extends State<MoreScreen> {
                         error: _walletOverviewError,
                         onRetry: _loadWalletOverview,
                         onChanged: _loadWalletOverview),
-                    menu(
-                        SigmaIcons.creditCard2Front,
-                        'اشتر الآن وادفع لاحقًا',
-                        'Buy now, pay later',
-                        () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => const CreditProductsScreen()))),
-                    menu(
-                        SigmaIcons.person,
-                        'الملف الشخصي',
-                        'Profile',
-                        () => RouterHelper.getProfileScreen1Route(
-                            action: RouteAction.push)),
-                    menu(
-                        SigmaIcons.geoAlt,
-                        'العناوين المحفوظة',
-                        'Saved addresses',
-                        () => RouterHelper.getAddressListScreen(
-                            action: RouteAction.push)),
-                    menu(
-                        SigmaIcons.boxSeam,
-                        'الطلبات السابقة',
-                        'Order history',
-                        () => RouterHelper.getOrderScreenRoute(
-                            action: RouteAction.push, isBackButtonExist: true)),
-                    // The messages left the bottom bar: the administration's replies and the device reports.
-                    menu(
-                        SigmaIcons.chatDots,
-                        'الرسائل والدعم الفني',
-                        'Messages & support',
-                        () => RouterHelper.getSupportTicketRoute(
-                            action: RouteAction.push)),
+                    menu(SigmaIcons.person, 'الملف الشخصي', 'Profile',
+                        () => RouterHelper.getProfileScreen1Route(action: RouteAction.push)),
+                    menu(SigmaIcons.boxSeam, 'الطلبات', 'Orders',
+                        () => RouterHelper.getOrderScreenRoute(action: RouteAction.push)),
+                    menu(SigmaIcons.wallet2, 'المحفظة', 'Wallet',
+                        () => RouterHelper.getWalletRoute(action: RouteAction.push)),
+                    menu(SigmaIcons.calendarCheck, 'الاشتراكات', 'Subscriptions',
+                        () => RouterHelper.getMonthlySubscriptionRoute(action: RouteAction.push)),
+                    menu(Icons.settings_outlined, 'الإعدادات', 'Settings',
+                        () => RouterHelper.getSettingsRoute(action: RouteAction.push)),
+                    menu(SigmaIcons.chatDots, 'الرسائل والدعم الفني', 'Messages & support',
+                        () => RouterHelper.getSupportTicketRoute(action: RouteAction.push)),
+                    menu(SigmaIcons.boxArrowLeft, 'تسجيل الخروج', 'Sign out',
+                        () => showModalBottomSheet<void>(
+                            context: context,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => const LogoutCustomBottomSheetWidget())),
+                  ] else ...[
+                    menu(SigmaIcons.lock, 'نسيت كلمة المرور؟', 'Forgot password?',
+                        () => RouterHelper.getForgetPasswordScreenRoute(action: RouteAction.push)),
+                    menu(SigmaIcons.boxArrowLeft, 'تسجيل الدخول', 'Sign in',
+                        () => RouterHelper.getLoginRoute(action: RouteAction.push)),
                   ],
-                  menu(
-                      SigmaIcons.lock,
-                      'نسيت كلمة المرور؟',
-                      'Forgot password?',
-                      () => RouterHelper.getForgetPasswordScreenRoute(
-                          action: RouteAction.push)),
-                  menu(
-                      SigmaIcons.boxArrowLeft,
-                      auth.isLoggedIn() ? 'تسجيل الخروج' : 'تسجيل الدخول',
-                      auth.isLoggedIn() ? 'Sign out' : 'Sign in', () {
-                    if (!auth.isLoggedIn()) {
-                      RouterHelper.getLoginRoute(action: RouteAction.push);
-                    } else {
-                      showModalBottomSheet(
-                          context: context,
-                          backgroundColor: Colors.transparent,
-                          builder: (_) =>
-                              const LogoutCustomBottomSheetWidget());
-                    }
-                  }),
+                  menu(SigmaIcons.boxSeam, 'تتبع الطلبات', 'Track orders',
+                      () => RouterHelper.getGuestTrackOrderRoute(action: RouteAction.push)),
+                  menu(SigmaIcons.creditCard2Front, 'اشترِ الآن وادفع لاحقًا', 'Buy now, pay later',
+                      () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => const CreditProductsScreen()))),
+                  menu(Icons.medical_services_outlined, 'الأجهزة الطبية', 'Medical devices',
+                      () => RouterHelper.getDashboardRoute(
+                          page: 'medical_devices', action: RouteAction.push)),
                   const SizedBox(height: 24),
                 ]))));
   }

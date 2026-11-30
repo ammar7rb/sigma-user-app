@@ -74,6 +74,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   static const String _egyptCountryName = 'Egypt';
   static const LatLng _egyptCenter = LatLng(26.8206, 30.8025);
   final bool _mapAddressPickerEnabled = false;
+  late String _addressType;
+  late bool _isBilling;
   String zip = '', country = 'EG';
   late final LatLng _defaut = _egyptCenter;
 
@@ -89,7 +91,13 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     Provider.of<AuthController>(context, listen: false)
         .setCountryCode(_egyptDialCode, notify: false);
     _countryCodeController.text = _egyptCountryName;
-    Provider.of<AddressController>(context, listen: false).getAddressType();
+    final type = widget.address?.addressType?.toLowerCase();
+    _addressType = switch (type) {
+      'office' || 'workplace' => 'office',
+      'permanent' || 'others' => 'permanent',
+      _ => 'home',
+    };
+    _isBilling = !widget.fromCheckout && (widget.address?.isBilling ?? widget.isBilling ?? false);
     Provider.of<AddressController>(context, listen: false)
         .getShippingGovernorates();
     Provider.of<AddressController>(context, listen: false)
@@ -111,9 +119,9 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       if (EgyptLocationHelper.governorates.contains(savedGovernorate)) {
         _selectedGovernorate = savedGovernorate;
       }
-      _zipCodeController.text = '${widget.address?.zip}';
+      _zipCodeController.text = widget.address?.zip ?? '';
       _districtController.text =
-          widget.address?.district ?? widget.address?.area ?? '';
+          widget.address?.district ?? '';
       _streetController.text = widget.address?.street ?? '';
       _landmarkController.text = widget.address?.landmark ?? '';
       _areaController.text = widget.address?.area ?? '';
@@ -124,16 +132,6 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           widget.address?.unitNumber ?? '';
       _detailControllers['company_details']!.text =
           widget.address?.companyDetails ?? '';
-      if (widget.address!.addressType == 'Home') {
-        Provider.of<AddressController>(context, listen: false)
-            .updateAddressIndex(0, false);
-      } else if (widget.address!.addressType == 'Workplace') {
-        Provider.of<AddressController>(context, listen: false)
-            .updateAddressIndex(1, false);
-      } else {
-        Provider.of<AddressController>(context, listen: false)
-            .updateAddressIndex(2, false);
-      }
       String countryCode = _egyptDialCode;
       Provider.of<AuthController>(context, listen: false)
           .setCountryCode(countryCode, notify: false);
@@ -163,6 +161,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   @override
   void dispose() {
     _areaController.dispose();
+    _zipCodeController.dispose();
+    _zipNode.dispose();
     for (final controller in _detailControllers.values) {
       controller.dispose();
     }
@@ -660,7 +660,6 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                               hintText: getTranslated('city', context),
                               inputType: TextInputType.text,
                               controller: _cityController,
-                              focusNode: _zipNode,
                               inputAction: TextInputAction.next,
                               validator: (value) =>
                                   ValidateCheck.validateEmptyText(
@@ -668,6 +667,48 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                             ),
                             const SizedBox(
                                 height: Dimensions.paddingSizeDefaultAddress),
+
+                            TextFormField(
+                              controller: _zipCodeController,
+                              focusNode: _zipNode,
+                              keyboardType: TextInputType.number,
+                              maxLength: 20,
+                              decoration: InputDecoration(
+                                labelText: Directionality.of(context) == TextDirection.rtl
+                                    ? 'الرمز البريدي (اختياري)' : 'Postal code (optional)',
+                                counterText: '',
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              initialValue: _addressType,
+                              decoration: InputDecoration(labelText: Directionality.of(context) == TextDirection.rtl
+                                  ? 'نوع العنوان' : 'Address type'),
+                              items: [
+                                for (final entry in const {
+                                  'permanent': 'دائم',
+                                  'home': 'منزل',
+                                  'office': 'مكتب',
+                                }.entries)
+                                  DropdownMenuItem(value: entry.key, child: Text(
+                                    Directionality.of(context) == TextDirection.rtl
+                                        ? entry.value : entry.key[0].toUpperCase() + entry.key.substring(1),
+                                  )),
+                              ],
+                              onChanged: (value) {
+                                if (value != null) setState(() => _addressType = value);
+                              },
+                            ),
+                            if (!widget.fromCheckout)
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(Directionality.of(context) == TextDirection.rtl
+                                    ? 'عنوان الشحن' : 'Shipping address'),
+                                subtitle: _isBilling ? Text(Directionality.of(context) == TextDirection.rtl
+                                    ? 'عنوان الفوترة' : 'Billing address') : null,
+                                value: !_isBilling,
+                                onChanged: (shipping) => setState(() => _isBilling = !shipping),
+                              ),
 
                             if (widget.fromCheckout) ...[
                               Text(
@@ -725,7 +766,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                             false) {
                                           AddressModel addressModel =
                                               AddressModel(
-                                            addressType: 'Home',
+                                            addressType: _addressType,
                                             contactPersonName:
                                                 _contactPersonNameController
                                                     .text,
@@ -745,7 +786,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                                         context,
                                                         listen: false)
                                                     .getGuestToken(),
-                                            isBilling: false,
+                                            isBilling: _isBilling,
                                             address: locationController
                                                 .locationController.text,
                                             latitude: null,

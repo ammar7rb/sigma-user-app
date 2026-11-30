@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
+import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/customer_account_number_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/customer_communication_header.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/widgets/customer_contact_phones.dart';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_button_widget.dart';
@@ -53,20 +55,42 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
   bool isMailChanged = false;
   bool isPhoneChanged = false;
 
-  File? file;
-  final picker = ImagePicker();
+  bool _photoLoading = false;
+  ProfileModel? _loadedProfile;
 
-  void _choose() async {
-    final pickedFile = await ImageValidationHelper.validateAndPickImage(
-      source: ImageSource.gallery,
-      context: context
-    );
-
-      if (pickedFile != null) {
-        setState(() {
-          file = File(pickedFile.path);
-        });
+  Future<void> _choose() async {
+    if (_photoLoading) return;
+    final profile = context.read<ProfileController>();
+    final auth = context.read<AuthController>();
+    final token = auth.getUserToken();
+    final ar = Directionality.of(context) == TextDirection.rtl;
+    setState(() => _photoLoading = true);
+    try {
+      final picked = await ImageValidationHelper.validateAndPickImage(
+        source: ImageSource.gallery,
+        context: context,
+        maxHeight: 4096,
+        maxWidth: 4096,
+      );
+      if (!mounted || picked == null || auth.getUserToken() != token) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted || auth.getUserToken() != token) return;
+      await di.sl<DioClient>().post('/api/v1/customer/profile-image', data: FormData.fromMap({
+        'image': MultipartFile.fromBytes(bytes, filename: picked.name),
+      }));
+      if (!mounted || auth.getUserToken() != token) return;
+      await profile.getUserInfo(context);
+    } catch (_) {
+      if (mounted) {
+        showCustomSnackBarWidget(
+          ar ? 'تعذّر حفظ الصورة. حاول تاني.' : 'Could not save the photo. Try again.',
+          context,
+          snackBarType: SnackBarType.error,
+        );
       }
+    } finally {
+      if (mounted) setState(() => _photoLoading = false);
+    }
   }
 
   final phoneToolTipKey = GlobalKey<State<Tooltip>>();
@@ -83,7 +107,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
        && Provider.of<ProfileController>(context, listen: false).userInfoModel!.lName == _lastNameController.text
        && Provider.of<ProfileController>(context, listen: false).userInfoModel!.phone == _phoneController.text
        && Provider.of<ProfileController>(context, listen: false).userInfoModel!.email == _emailController.text
-       && file == null && _passwordController.text.isEmpty && _confirmPasswordController.text.isEmpty
+       && _passwordController.text.isEmpty && _confirmPasswordController.text.isEmpty
     ) {
       showCustomSnackBarWidget(getTranslated('change_something_to_update', context), context, snackBarType: SnackBarType.warning);
     } else if (firstName.isEmpty) {
@@ -111,7 +135,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
       updateUserInfoModel.currentPassword = _currentPasswordController.text;
 
       await Provider.of<ProfileController>(context, listen: false).updateUserInfo(
-        updateUserInfoModel, pass, file, Provider.of<AuthController>(context, listen: false).getUserToken(),
+        updateUserInfoModel, pass, null, Provider.of<AuthController>(context, listen: false).getUserToken(),
       ).then((response) {
         if(response.isSuccess) {
           Provider.of<ProfileController>(Get.context!, listen: false).getUserInfo(Get.context!);
@@ -129,7 +153,15 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
 
   @override
   void dispose() {
-    _currentPasswordController.dispose();
+    for (final controller in [_firstNameController, _lastNameController,
+      _emailController, _phoneController, _passwordController,
+      _currentPasswordController, _confirmPasswordController]) {
+      controller.dispose();
+    }
+    for (final focus in [_fNameFocus, _lNameFocus, _emailFocus, _phoneFocus,
+      _addressFocus, _passwordFocus, _confirmPasswordFocus]) {
+      focus.dispose();
+    }
     super.dispose();
   }
 
@@ -164,10 +196,24 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
           builder: (context,authController,_) {
             return Consumer<ProfileController>(
               builder: (context,profile,_) {
-                _firstNameController.text = profile.userInfoModel?.fName ?? '';
-                _lastNameController.text = profile.userInfoModel?.lName ?? '';
-                _emailController.text = profile.userInfoModel?.email ?? '';
-                _phoneController.text = profile.userInfoModel?.phone ?? '';
+                final info = profile.userInfoModel;
+                if (!identical(info, _loadedProfile)) {
+                  if (_loadedProfile?.fName == _firstNameController.text || _loadedProfile == null) {
+                    _firstNameController.text = info?.fName ?? '';
+                  }
+                  if (_loadedProfile?.lName == _lastNameController.text || _loadedProfile == null) {
+                    _lastNameController.text = info?.lName ?? '';
+                  }
+                  if (_loadedProfile?.email == _emailController.text || _loadedProfile == null) {
+                    _emailController.text = info?.email ?? '';
+                  }
+                  if (_loadedProfile?.phone == _phoneController.text || _loadedProfile == null) {
+                    _phoneController.text = info?.phone ?? '';
+                  }
+                  _loadedProfile = info;
+                }
+                final ar = Directionality.of(context) == TextDirection.rtl;
+                final memberSince = DateTime.tryParse(info?.createdAt ?? '')?.toLocal();
                 return profile.userInfoModel != null ?  Column(children: [
 
                   Stack(
@@ -192,12 +238,20 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                 border: Border.all(color: Colors.white, width: 3),
                                 shape: BoxShape.circle,),
                               child: Stack(clipBehavior: Clip.none, children: [
-                                ClipRRect(borderRadius: BorderRadius.circular(50),
-                                  child: file == null ?
-                                  CustomImageWidget(image: "${profile.userInfoModel?.imageFullUrl?.path}",
-                                    height: Dimensions.profileImageSize, fit: BoxFit.cover,width: Dimensions.profileImageSize,) :
-                                  Image.file(file!, width: Dimensions.profileImageSize,
-                                    height: Dimensions.profileImageSize, fit: BoxFit.fill),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(50),
+                                  child: InkWell(
+                                    onTap: _photoLoading ? null : _choose,
+                                    child: Stack(alignment: Alignment.center, children: [
+                                      CustomImageWidget(
+                                        image: profile.userInfoModel?.imageFullUrl?.path ?? '',
+                                        height: Dimensions.profileImageSize,
+                                        width: Dimensions.profileImageSize,
+                                        fit: BoxFit.cover,
+                                      ),
+                                      if (_photoLoading) const CircularProgressIndicator(),
+                                    ]),
+                                  ),
                                 ),
                                 Positioned(bottom: 0, right: -5,
                                   child: Container(
@@ -211,7 +265,10 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                     ),
                                     child: CircleAvatar(backgroundColor: Theme.of(context).primaryColor,
                                         radius: 14,
-                                        child: IconButton(onPressed: _choose,
+                                        child: IconButton(
+                                            tooltip: Directionality.of(context) == TextDirection.rtl
+                                                ? 'تغيير الصورة' : 'Change photo',
+                                            onPressed: _photoLoading ? null : _choose,
                                             padding: const EdgeInsets.all(0),
                                             icon: Icon(Icons.camera_alt_sharp,
                                                 color:  Theme.of(context).colorScheme.secondaryContainer, size: 18))),
@@ -255,6 +312,21 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                       CustomerAccountNumberWidget(accountNumber: profile.userInfoModel!.accountNumber!, color: Theme.of(context).primaryColor),
                       const SizedBox(height: Dimensions.paddingSizeLarge),
                     ],
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(authController.accountSuspended ? Icons.pause_circle_outline : Icons.check_circle_outline),
+                          title: Text(ar ? 'حالة الحساب' : 'Account status'),
+                          subtitle: Text(authController.accountSuspended
+                              ? (ar ? 'معلّق' : 'Suspended')
+                              : (ar ? 'نشط' : 'Active')),
+                        ),
+                        if (memberSince != null)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.calendar_today_outlined),
+                            title: Text(ar ? 'عضو منذ' : 'Member since'),
+                            subtitle: Text(MaterialLocalizations.of(context).formatShortDate(memberSince)),
+                          ),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
                         CustomTextFieldWidget(
                             labelText: getTranslated('first_name', context),

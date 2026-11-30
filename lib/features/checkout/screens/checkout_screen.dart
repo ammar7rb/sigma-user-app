@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/customer_checkout_steps.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_responsive_content.dart';
@@ -364,6 +365,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                             physics: const BouncingScrollPhysics(),
                             padding: const EdgeInsets.all(0),
                             children: [
+                              CustomerCheckoutSteps(current: deliveryIsConfirmed ? 2 : 1),
                               Padding(
                                 padding: const EdgeInsets.only(
                                     bottom: Dimensions.paddingSizeDefault),

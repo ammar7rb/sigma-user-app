@@ -1,169 +1,129 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_details/controllers/order_details_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/velidate_check.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_button_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_textfield_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
+import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
+import 'package:flutter_sixvalley_ecommerce/features/order/widgets/customer_order_progress.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
 
-class GuestTrackOrderScreen extends StatefulWidget {
+class GuestTrackOrderScreen extends StatelessWidget {
   final String? orderId;
   final String? phone;
   const GuestTrackOrderScreen({super.key, this.orderId, this.phone});
 
   @override
-  State<GuestTrackOrderScreen> createState() => _GuestTrackOrderScreenState();
+  Widget build(BuildContext context) => Scaffold(
+    appBar: CustomAppBar(title: Directionality.of(context) == TextDirection.rtl
+        ? 'تتبع الطلبات' : 'Track orders'),
+    body: GuestOrderTrackingForm(orderId: orderId, phone: phone),
+  );
 }
 
-class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
-  static const String countryCode = '+20';
-
-  TextEditingController orderIdController = TextEditingController();
-  TextEditingController phoneNumberController = TextEditingController();
-
-  GlobalKey<FormState> formKey = GlobalKey();
-
+class GuestOrderTrackingForm extends StatefulWidget {
+  final String? orderId;
+  final String? phone;
+  const GuestOrderTrackingForm({super.key, this.orderId, this.phone});
 
   @override
-  void initState() {
-    super.initState();
-    if(widget.orderId != null) {
-      orderIdController.text = widget.orderId ?? '';
-    }
+  State<GuestOrderTrackingForm> createState() => _GuestOrderTrackingFormState();
+}
 
-    if(widget.phone != null) {
-      final storedPhone = (widget.phone ?? '').replaceAll(RegExp(r'\D'), '');
-      phoneNumberController.text = storedPhone.startsWith('20')
-          ? storedPhone.substring(2)
-          : (storedPhone.startsWith('0') ? storedPhone.substring(1) : storedPhone);
+class _GuestOrderTrackingFormState extends State<GuestOrderTrackingForm> {
+  final _form = GlobalKey<FormState>();
+  late final _order = TextEditingController(text: widget.orderId);
+  late final _phone = TextEditingController(text: EgyptPhoneHelper.normalizeLocal(widget.phone ?? ''));
+  bool _busy = false;
+  String? _error;
+  String? _status;
+  List<CustomerTrackingStage> _stages = const [];
+
+  String _copy(String ar, String en) =>
+      Directionality.of(context) == TextDirection.rtl ? ar : en;
+
+  Future<void> _submit() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+      _status = null;
+    });
+    try {
+      final response = await di.sl<DioClient>().post('/api/v1/order/customer-status', data: {
+        'order_id': int.parse(EgyptPhoneHelper.digitsOnly(_order.text)),
+        'phone_number': EgyptPhoneHelper.toInternational(_phone.text),
+      });
+      if (!mounted) return;
+      final data = response.data as Map;
+      setState(() {
+        _status = data['customer_status_label']?.toString();
+        _stages = CustomerTrackingStage.fromJson(data['tracking_steps']);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error is DioException && error.response?.statusCode == 404
+          ? _copy('راجع رقم الطلب ورقم الموبايل.', 'Check the order number and mobile number.')
+          : _copy('تعذّر تتبع الطلب. حاول تاني.', 'Could not track the order. Try again.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
+  @override
+  void dispose() {
+    _order.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final double widthSize = MediaQuery.sizeOf(context).width;
-
-    return PopScope(
-      canPop: Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, result) async{
-        if(widget.phone != null) {
-          RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
-        } else {
-          return;
-        }
-      },
-      child: Scaffold(
-        appBar: CustomAppBar(title: getTranslated('TRACK_ORDER', context),
-        onBackPressed: () {
-          if(widget.phone != null) {
-            RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
-          } else {
-            Navigator.pop(context);
-          }
-        }),
-
-        body: Consumer<OrderDetailsController>(
-          builder: (context, orderTrackingProvider, _) {
-            return Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
-              child: Form(
-                key: formKey,
-                child: ListView( physics: const ClampingScrollPhysics(), children: [
-
-                  const SizedBox(height: Dimensions.paddingSizeOverLarge),
-
-                  Column(mainAxisAlignment: MainAxisAlignment.center,children: [
-                    CustomAssetImageWidget(Images.truckImage, height: widthSize * 0.17),
-
-                    Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault), child: Text(
-                      getTranslated('track_your_order_from_here', context)!,
-                      style: textRegular.copyWith(color: Theme.of(context).hintColor),
-                      textAlign: TextAlign.center,
-                    )),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeThirtyFive),
-
-                  CustomTextFieldWidget(
-                    controller: orderIdController,
-                    prefixIcon: Images.orderIdIcon,
-                    prefixColor: Theme.of(context).primaryColor,
-                    isAmount: true,
-                    inputType: TextInputType.phone,
-                    hintText: getTranslated('enter_order_id', context),
-                    labelText: getTranslated('order_id', context),
-                    labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                    required: true,
-                    showLabelText: false,
-                    validator: (value)=> ValidateCheck.validateEmptyText(value, 'order_id_is_required'),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-
-                  CustomTextFieldWidget(
-                    countryDialCode: countryCode,
-                    showCodePicker: false,
-                    inputType: TextInputType.phone,
-                    prefixColor: Theme.of(context).primaryColor,
-                    controller: phoneNumberController,
-                    inputAction: TextInputAction.done,
-                    hintText: '${getTranslated('enter_phone_number', context)}',
-                    required: true,
-                    labelText: '${getTranslated('phone_number', context)}',
-                    labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                    showLabelText: false,
-                    validator: (value)=> ValidateCheck.validateEmptyText(value, 'phone_number_is_required'),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraOverLarge),
-
-
-
-                  CustomButton(
-                    isLoading: orderTrackingProvider.searching,
-                    buttonText: '${getTranslated('track_order', context)}',
-                    onTap: () async {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                      String orderId = orderIdController.text.trim();
-                      var localPhone = phoneNumberController.text.replaceAll(RegExp(r'\D'), '');
-                      if (localPhone.startsWith('20')) localPhone = localPhone.substring(2);
-                      if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
-                      String phone = '$countryCode$localPhone';
-
-                      if(formKey.currentState?.validate() ?? false) {
-                        await orderTrackingProvider.trackOrder(orderId: orderId, phoneNumber: phone, isUpdate: true,).then((value) async {
-                          if (value.response?.statusCode == 200) {
-                            await orderTrackingProvider.getTrackOrderDetailsId(orderId: orderId);
-
-                            if(context.mounted) {
-                              RouterHelper.getTrackingResultRoute(
-                                action: RouteAction.push,
-                                orderID: orderId,
-                              );
-                              orderIdController.text = '';
-                              phoneNumberController.text = '';
-                            }
-                          }
-                        });
-                      }
-                    },
-                  ),
-                ]),
-              ),
-            );
-          }
-        )
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 600),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _order,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: _copy('رقم الطلب', 'Order number')),
+                  validator: (v) => (int.tryParse(EgyptPhoneHelper.digitsOnly(v ?? '')) ?? 0) < 1
+                      ? _copy('اكتب رقم طلب صحيح', 'Enter a valid order number') : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  textDirection: TextDirection.ltr,
+                  inputFormatters: EgyptPhoneHelper.inputFormatters,
+                  decoration: InputDecoration(labelText: _copy('رقم الموبايل', 'Mobile number')),
+                  validator: (v) => !EgyptPhoneHelper.isValidLocal(v ?? '')
+                      ? _copy('اكتب رقم موبايل مصري صحيح', 'Enter a valid Egyptian mobile number') : null,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(onPressed: _busy ? null : _submit,
+                  child: Text(_copy('تتبع الطلب', 'Track order'))),
+              ],
+            ),
+          ),
+          if (_busy) const LinearProgressIndicator(),
+          if (_error != null) Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+          if (_status != null) ...[
+            const SizedBox(height: 16),
+            Text(_status!, style: Theme.of(context).textTheme.titleLarge, semanticsLabel: _status),
+            CustomerOrderProgress(stages: _stages),
+          ],
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
