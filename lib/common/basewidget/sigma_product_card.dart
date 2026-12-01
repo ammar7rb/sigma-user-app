@@ -100,7 +100,7 @@ class SigmaProductCard extends StatelessWidget {
     return Material(
       color: SigmaCare.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SigmaCare.radiusShelf),
+        borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
         side: const BorderSide(color: SigmaCare.subtleBorder, width: .8),
       ),
       clipBehavior: Clip.antiAlias,
@@ -108,10 +108,10 @@ class SigmaProductCard extends StatelessWidget {
         onTap: _open,
         highlightColor: SigmaCare.primaryLight,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(8),
           child: horizontal
               ? Row(children: [
-                  SizedBox(width: 112, child: picture),
+                  SizedBox(width: 104, child: picture),
                   const SizedBox(width: SigmaCare.space12),
                   Expanded(child: summary(false)),
                 ])
@@ -125,7 +125,7 @@ class SigmaProductCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       picture,
-                      const SizedBox(height: SigmaCare.space12),
+                      const SizedBox(height: SigmaCare.space8),
                       if (box.hasBoundedHeight)
                         Expanded(child: summary(true))
                       else
@@ -159,37 +159,36 @@ class _Picture extends StatelessWidget {
   Widget build(BuildContext context) => AspectRatio(
         aspectRatio: 1,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(SigmaCare.radiusProduct),
+          borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
           child: Stack(fit: StackFit.expand, children: [
+            // Soft tinted backdrop so white product photos keep an edge.
+            const ColoredBox(color: SigmaCare.productSurface),
             Padding(
-              padding: const EdgeInsets.all(12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(SigmaCare.radiusField),
-                child: CustomImageWidget(
-                    image: product.thumbnailFullUrl?.path ?? '',
-                    fit: BoxFit.contain),
-              ),
+              padding: const EdgeInsets.all(10),
+              child: CustomImageWidget(
+                  image: product.thumbnailFullUrl?.path ?? '',
+                  fit: BoxFit.contain),
             ),
             if (discountLabel != null)
               PositionedDirectional(
-                top: 8,
-                start: 8,
+                top: 6,
+                start: 6,
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                      color: SigmaCare.primary,
-                      borderRadius: BorderRadius.circular(7)),
+                      color: SigmaCare.danger,
+                      borderRadius: BorderRadius.circular(SigmaCare.radiusPill)),
                   child: Text(discountLabel!,
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10,
-                          fontWeight: FontWeight.w600)),
+                          fontWeight: FontWeight.w700)),
                 ),
               ),
             PositionedDirectional(
-              top: 8,
-              end: 8,
+              top: 6,
+              end: 6,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 FavouriteButtonWidget(productId: product.id, sigmaCircle: true),
                 const SizedBox(height: SigmaCare.space4),
@@ -206,12 +205,13 @@ class _Picture extends StatelessWidget {
                 bottom: 0,
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                      const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                   color: const Color(0xCC172942),
                   child: Text(soldOutLabel,
                       textAlign: TextAlign.center,
+                      maxLines: 2,
                       style:
-                          const TextStyle(color: Colors.white, fontSize: 11)),
+                          const TextStyle(color: Colors.white, fontSize: 10.5)),
                 ),
               ),
           ]),
@@ -220,7 +220,7 @@ class _Picture extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  /// True when the card has a fixed height: the cart button is pushed to the bottom.
+  /// True when the card has a fixed height: the price row is pushed to the bottom.
   final bool fill;
   final Product product;
   final double discount;
@@ -245,92 +245,100 @@ class _Summary extends StatelessWidget {
             ? rating!.first.average ?? '0'
             : '0') ??
         0;
-    return Column(
-      mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 42,
-          child: Text(product.name ?? '',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.6,
-                  fontWeight: FontWeight.w600,
-                  color: SigmaCare.ink)),
-        ),
-        const SizedBox(height: 10),
-        Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 6, children: [
-          if (discount > 0)
-            Text(PriceConverter.convertPrice(context, product.unitPrice),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 38,
+            child: Text(product.name ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 11,
-                    color: SigmaCare.muted,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: SigmaCare.muted)),
-          Text(
-              PriceConverter.convertPrice(context, product.unitPrice,
-                  discount: discount > 0 ? discount : null,
-                  discountType: discount > 0 ? discountType : null),
-              style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: SigmaCare.primary,
-                  fontFeatures: [FontFeature.tabularFigures()])),
-        ]),
-        if (average > 0) ...[
-          const SizedBox(height: SigmaCare.space4),
-          Row(children: [
-            for (var i = 1; i <= 5; i++)
-              Icon(
-                  i <= average
-                      ? SigmaIcons.starFill
-                      : (i - average < 1
-                          ? SigmaIcons.starHalf
-                          : SigmaIcons.star),
-                  size: 12,
-                  color: SigmaCare.gold),
+                    fontSize: 12.5,
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                    color: SigmaCare.ink)),
+          ),
+          if (average > 0) ...[
+            const SizedBox(height: 2),
+            Row(children: [
+              const Icon(SigmaIcons.starFill, size: 11, color: SigmaCare.gold),
+              const SizedBox(width: 3),
+              Text('${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
+                  style: const TextStyle(fontSize: 10.5, color: SigmaCare.muted)),
+            ]),
+          ],
+          if (fill) const Spacer() else const SizedBox(height: 6),
+          // Price (never wraps: it scales down) and a round cart button.
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (discount > 0)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                            PriceConverter.convertPrice(
+                                context, product.unitPrice),
+                            maxLines: 1,
+                            style: const TextStyle(
+                                fontSize: 10.5,
+                                color: SigmaCare.muted,
+                                decoration: TextDecoration.lineThrough,
+                                decorationColor: SigmaCare.muted)),
+                      ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                          PriceConverter.convertPrice(context, product.unitPrice,
+                              discount: discount > 0 ? discount : null,
+                              discountType: discount > 0 ? discountType : null),
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: SigmaCare.primary,
+                              fontFeatures: [FontFeature.tabularFigures()])),
+                    ),
+                  ]),
+            ),
             const SizedBox(width: 6),
-            Text('(${product.reviewCount ?? 0})',
-                style: const TextStyle(fontSize: 11, color: SigmaCare.muted)),
+            Semantics(
+              button: true,
+              label: cartLabel,
+              child: Material(
+                color: soldOut ? SigmaCare.page : SigmaCare.primary,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(SigmaCare.radiusField)),
+                child: InkWell(
+                  onTap: soldOut ? null : onAddToCart,
+                  borderRadius: BorderRadius.circular(SigmaCare.radiusField),
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(
+                        soldOut ? Icons.remove_shopping_cart_outlined : SigmaIcons.cartPlus,
+                        size: 17,
+                        color: soldOut ? SigmaCare.muted : Colors.white),
+                  ),
+                ),
+              ),
+            ),
           ]),
         ],
-        if (fill) const Spacer() else const SizedBox(height: 10),
-        SizedBox(
-          height: 42,
-          child: OutlinedButton(
-            onPressed: soldOut ? null : onAddToCart,
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              backgroundColor: soldOut ? SigmaCare.page : SigmaCare.surface,
-              foregroundColor: SigmaCare.primary,
-              disabledForegroundColor: SigmaCare.muted,
-              side: BorderSide(
-                  color: soldOut ? SigmaCare.border : SigmaCare.primary,
-                  width: 1.2),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(SigmaCare.radiusControl)),
-              textStyle: const TextStyle(
-                  fontFamily: SigmaCare.fontFamily,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700),
-            ),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Flexible(
-                  child: Text(cartLabel,
-                      maxLines: 1, overflow: TextOverflow.ellipsis)),
-              const SizedBox(width: 6),
-              const Icon(SigmaIcons.cart3, size: 16),
-            ]),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-/// White 36px circle with a primary icon, like `.product__actions a` on the website.
+/// Small white circle with a primary icon, like `.product__actions a` on the website.
 class _CircleButton extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -350,21 +358,21 @@ class _CircleButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-                width: 36,
-                height: 36,
-                child: Icon(icon, size: 15, color: SigmaCare.primary)),
+                width: 32,
+                height: 32,
+                child: Icon(icon, size: 14, color: SigmaCare.primary)),
           ),
         ),
       );
 }
 
-/// Card width in horizontal rows. On phones two cards fit beside each other,
-/// as on the website (164px on a 375px screen); wider screens use 176 / 196px.
+/// Card width in horizontal rows. On phones two cards fit beside each other
+/// with room to spare; wider screens use 164 / 180px.
 double sigmaRailCardWidth(BuildContext context) {
   final width = MediaQuery.sizeOf(context).width;
-  if (width < 576) return ((width - 44) / 2).clamp(150.0, 200.0);
-  return width < 900 ? 176 : 196;
+  if (width < 576) return ((width - 56) / 2).clamp(140.0, 180.0);
+  return width < 900 ? 164 : 180;
 }
 
-/// Row height for a card of [cardWidth]: square picture, two-line name, price, stars and the cart button.
-double sigmaRailHeight(double cardWidth) => cardWidth + 170;
+/// Row height for a card of [cardWidth]: square picture, two-line name and the price row.
+double sigmaRailHeight(double cardWidth) => cardWidth + 112;

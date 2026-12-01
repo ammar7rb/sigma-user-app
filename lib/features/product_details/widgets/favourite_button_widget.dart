@@ -107,8 +107,8 @@ class FavouriteButtonWidget extends StatelessWidget {
   }
 
   Widget _sigmaCircle(bool active) => Container(
-        width: 36,
-        height: 36,
+        width: 32,
+        height: 32,
         decoration: BoxDecoration(
           color: active ? SigmaCare.primary : SigmaCare.surface,
           shape: BoxShape.circle,
@@ -116,6 +116,6 @@ class FavouriteButtonWidget extends StatelessWidget {
               color: active ? SigmaCare.primary : SigmaCare.subtleBorder),
         ),
         child: Icon(active ? SigmaIcons.heartFill : SigmaIcons.heart,
-            size: 15, color: active ? Colors.white : SigmaCare.primary),
+            size: 14, color: active ? Colors.white : SigmaCare.primary),
       );
 }

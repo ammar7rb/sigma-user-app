@@ -6,6 +6,8 @@ import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_contr
 import 'package:flutter_sixvalley_ecommerce/features/credit_products/screens/credit_products_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/models/product_details_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/route_healper.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:provider/provider.dart';
 
 class CustomerProductActions extends StatelessWidget {
@@ -16,45 +18,98 @@ class CustomerProductActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final ar = Directionality.of(context) == TextDirection.rtl;
     final signedIn = context.watch<AuthController>().isLoggedIn();
-    final stock = product.currentStock;
+    final tiles = <Widget>[
+      if (!product.isMedicalDevice)
+        _ActionTile(
+          icon: SigmaIcons.creditCard2Front,
+          color: SigmaCare.primary,
+          title: ar ? 'اشترِ الآن وادفع لاحقًا' : 'Buy now, pay later',
+          subtitle: ar ? 'اطلب تقسيط هذا المنتج' : 'Ask for instalments',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const CreditProductsScreen(),
+          )),
+        ),
+      _ActionTile(
+        icon: SigmaIcons.exclamationCircle,
+        color: SigmaCare.warning,
+        title: ar ? 'هل لديك مشكلة مع هذا المنتج؟' : 'A problem with this product?',
+        subtitle: ar ? 'أرسل بلاغًا للدعم الفني' : 'Send a report to support',
+        onTap: () {
+          if (!signedIn) {
+            RouterHelper.getLoginRoute(action: RouteAction.push);
+            return;
+          }
+          Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => _ProductReportScreen(product: product),
+          ));
+        },
+      ),
+    ];
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (stock != null && product.productType != 'digital')
-            Text((ar ? 'المتبقي من المخزون ' : 'Stock remaining ') + stock.toString(),
-              style: Theme.of(context).textTheme.titleSmall),
-          if (!product.isMedicalDevice)
-            TextButton.icon(
-              icon: const Icon(Icons.credit_card_outlined),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const CreditProductsScreen(),
-              )),
-              label: Text(ar ? 'اشترِ الآن وادفع لاحقًا' : 'Buy now, pay later'),
-            ),
-          TextButton.icon(
-            icon: const Icon(Icons.support_agent),
-            label: Text(ar ? 'تواصل مع الإدارة' : 'Contact administration'),
-            onPressed: () => signedIn ? RouterHelper.getSupportTicketRoute() : RouterHelper.getContactUsScreenRoute(action: RouteAction.push),
-          ),
-          TextButton.icon(
-            icon: const Icon(Icons.flag_outlined),
-            label: Text(ar ? 'هل لديك مشكلة مع هذا المنتج؟' : 'Having a problem with this product?'),
-            onPressed: () {
-              if (!signedIn) {
-                RouterHelper.getLoginRoute(action: RouteAction.push);
-                return;
-              }
-              Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => _ProductReportScreen(product: product),
-              ));
-            },
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(child: tiles[i]),
+          ],
+        ]),
       ),
     );
   }
+}
+
+/// Icon card: tinted circle, title and a one-line hint.
+class _ActionTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  const _ActionTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
+          side: const BorderSide(color: SigmaCare.subtleBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: .10),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 19, color: color),
+              ),
+              const SizedBox(height: 10),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: SigmaCare.ink)),
+              const SizedBox(height: 2),
+              Text(subtitle,
+                  style: const TextStyle(fontSize: 11.5, color: SigmaCare.muted)),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _ProductReportScreen extends StatefulWidget {

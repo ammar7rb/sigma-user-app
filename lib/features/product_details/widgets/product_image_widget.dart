@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_image_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/discount_tag_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/controllers/product_details_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/domain/models/product_details_model.dart';
@@ -6,424 +7,289 @@ import 'package:flutter_sixvalley_ecommerce/features/product_details/enums/previ
 import 'package:flutter_sixvalley_ecommerce/features/product_details/screens/product_image_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/audio_preview.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/download_preview_file.dart';
+import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/image_preview.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/pdf_preview_flutter.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/video_preview.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/controllers/localization_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/theme/controllers/theme_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_image_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-class ProductImageWidget extends StatelessWidget {
+/// Product gallery: a square white stage with the photo, wishlist/share
+/// circles, a small "2 / 5" counter and dots, then a thumbnail strip.
+/// Counter, dots and thumbnails only appear when there is more than one photo.
+class ProductImageWidget extends StatefulWidget {
   final ProductDetailsModel? productModel;
   final bool fromFlashDeals;
-  ProductImageWidget(
+  const ProductImageWidget(
       {super.key, required this.productModel, required this.fromFlashDeals});
 
+  @override
+  State<ProductImageWidget> createState() => _ProductImageWidgetState();
+}
+
+class _ProductImageWidgetState extends State<ProductImageWidget> {
   final PageController _controller = PageController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _openViewer(List images) {
+    if (images.isEmpty) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ProductImageScreen(
+        title: getTranslated('product_image', context),
+        imageList: widget.productModel!.imagesFullUrl,
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bool isDarkTheme = Provider.of<ThemeController>(context).darkTheme;
+    final product = widget.productModel;
+    if (product == null) return const SizedBox();
+    final images = (product.imagesFullUrl ?? [])
+        .where((image) => (image.path ?? '').isNotEmpty)
+        .toList();
+    final many = images.length > 1;
+    final width = MediaQuery.sizeOf(context).width;
+    final stageHeight = (width - 32).clamp(240.0, 420.0);
 
-    return productModel != null
-        ? Consumer<ProductDetailsController>(
-            builder: (context, productController, _) {
-            return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InkWell(
-                    onTap: () => productModel!.productImagesNull!
-                        ? null
-                        : Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (BuildContext context) {
-                                return ProductImageScreen(
-                                  title:
-                                      getTranslated('product_image', context),
-                                  imageList: productModel!.imagesFullUrl,
-                                );
-                              },
-                            ),
+    return Consumer<ProductDetailsController>(builder: (context, controller, _) {
+      final selected = (controller.imageSliderIndex ?? 0)
+          .clamp(0, images.isEmpty ? 0 : images.length - 1);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            height: stageHeight,
+            decoration: BoxDecoration(
+              color: SigmaCare.surface,
+              borderRadius: BorderRadius.circular(SigmaCare.radiusShelf),
+              border: Border.all(color: SigmaCare.subtleBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(children: [
+              Positioned.fill(
+                child: images.isEmpty
+                    ? const _NoPhoto()
+                    : GestureDetector(
+                        onTap: () => _openViewer(images),
+                        child: PageView.builder(
+                          controller: _controller,
+                          itemCount: images.length,
+                          onPageChanged: controller.setImageSliderSelectedIndex,
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: CustomImageWidget(
+                                image: '${images[index].path}',
+                                fit: BoxFit.contain),
                           ),
-                    child: (productModel != null &&
-                            productModel!.imagesFullUrl != null)
-                        ? Padding(
-                            padding: const EdgeInsets.only(
-                              left: Dimensions.homePagePadding,
-                              top: Dimensions.homePagePadding,
-                              right: Dimensions.homePagePadding,
-                              bottom: Dimensions.paddingSizeEight,
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                    color: Theme.of(context).cardColor,
-                                    border: Border.all(
-                                        color: Provider.of<ThemeController>(
-                                                    context,
-                                                    listen: false)
-                                                .darkTheme
-                                            ? Theme.of(context)
-                                                .hintColor
-                                                .withValues(alpha: .25)
-                                            : Theme.of(context)
-                                                .primaryColor
-                                                .withValues(alpha: .25)),
-                                    borderRadius: BorderRadius.circular(12)),
-                                child: Stack(children: [
-                                  SizedBox(
-                                    height: (MediaQuery.of(context).size.width *
-                                            0.85)
-                                        .clamp(280.0, 440.0),
-                                    child: productModel!.imagesFullUrl != null
-                                        ? PageView.builder(
-                                            controller: _controller,
-                                            itemCount: productModel!
-                                                .imagesFullUrl!.length,
-                                            itemBuilder: (context, index) {
-                                              return ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        Dimensions
-                                                            .paddingSizeSmall),
-                                                child: CustomImageWidget(
-                                                    height: 100,
-                                                    width:
-                                                        MediaQuery.of(context)
-                                                            .size
-                                                            .width,
-                                                    image:
-                                                        '${productModel!.imagesFullUrl![index].path}'),
-                                              );
-                                            },
-                                            onPageChanged: (index) =>
-                                                productController
-                                                    .setImageSliderSelectedIndex(
-                                                        index),
-                                          )
-                                        : const SizedBox(),
-                                  ),
-                                  Positioned(
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 10,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        const SizedBox(),
-                                        const Spacer(),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: _indicators(context),
-                                        ),
-                                        const Spacer(),
-                                        Provider.of<ProductDetailsController>(
-                                                        context)
-                                                    .imageSliderIndex !=
-                                                null
-                                            ? Padding(
-                                                padding: const EdgeInsets.only(
-                                                  right: Dimensions
-                                                      .paddingSizeDefault,
-                                                  bottom: Dimensions
-                                                      .paddingSizeDefault,
-                                                ),
-                                                child: Text(
-                                                    '${productController.imageSliderIndex! + 1}/${productModel?.imagesFullUrl?.length}'),
-                                              )
-                                            : const SizedBox(),
-                                      ],
-                                    ),
-                                  ),
-                                  Positioned(
-                                      top: 16,
-                                      right: 16,
-                                      child: Column(children: [
-                                        FavouriteButtonWidget(
-                                          backgroundColor: isDarkTheme
-                                              ? Theme.of(context).cardColor
-                                              : Theme.of(context).primaryColor,
-                                          productId: productModel?.id,
-                                          fromProductDetails: true,
-                                        ),
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeSmall),
-                                        InkWell(
-                                          onTap: () {
-                                            if (productController
-                                                    .sharableLink !=
-                                                null) {
-                                              SharePlus.instance.share(
-                                                ShareParams(
-                                                  text: productController
-                                                      .sharableLink!,
-                                                ),
-                                              );
-                                            }
-                                          },
-                                          child: Container(
-                                            width: 40,
-                                            height: 40,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  Theme.of(context).cardColor,
-                                              shape: BoxShape.circle,
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyLarge!
-                                                      .color!
-                                                      .withValues(alpha: 0.10),
-                                                  spreadRadius: 0,
-                                                  blurRadius: 15,
-                                                  offset: const Offset(0, 3),
-                                                )
-                                              ],
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(
-                                                  Dimensions.paddingSizeSmall),
-                                              child: Image.asset(Images.share,
-                                                  color: Theme.of(context)
-                                                      .primaryColor),
-                                            ),
-                                          ),
-                                        ),
-                                      ])),
-                                  (productModel?.productType == 'digital' &&
-                                          productModel?.previewFileFullUrl !=
-                                              null &&
-                                          productModel
-                                                  ?.previewFileFullUrl?.path !=
-                                              '')
-                                      ? Positioned(
-                                          right: 10,
-                                          bottom: 10,
-                                          child: InkWell(
-                                            onTap: () => _showPreview(
-                                                productModel?.previewFileFullUrl
-                                                        ?.path ??
-                                                    '',
-                                                productModel?.name ?? '',
-                                                productModel?.previewFileFullUrl
-                                                        ?.key ??
-                                                    '',
-                                                context),
-                                            child: Container(
-                                              padding: const EdgeInsets.all(
-                                                  Dimensions
-                                                      .paddingSizeExtraSmall),
-                                              height: 35,
-                                              width: 81,
-                                              decoration: BoxDecoration(
-                                                  color: Theme.of(context)
-                                                      .cardColor,
-                                                  borderRadius: BorderRadius
-                                                      .circular(Dimensions
-                                                          .paddingSizeExtraSmall),
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                      color: Color(0x0D1B7FED),
-                                                      offset: Offset(0, 6),
-                                                      blurRadius: 12,
-                                                      spreadRadius: -3,
-                                                    ),
-                                                    BoxShadow(
-                                                      color: Color(0x0D1B7FED),
-                                                      offset: Offset(0, -6),
-                                                      blurRadius: 12,
-                                                      spreadRadius: -3,
-                                                    ),
-                                                  ]),
-                                              child: Row(children: [
-                                                Image.asset(
-                                                    Images.previewEyeIcon,
-                                                    width: 15),
-                                                const SizedBox(
-                                                    width: Dimensions
-                                                        .paddingSizeExtraSmall),
-                                                Text(
-                                                    '${getTranslated('preview', context)}',
-                                                    style: titilliumRegular
-                                                        .copyWith(
-                                                            fontSize: Dimensions
-                                                                .fontSizeDefault)),
-                                              ]),
-                                            ),
-                                          ),
-                                        )
-                                      : const SizedBox(),
-                                  if (fromFlashDeals)
-                                    Positioned(
-                                      top: 16,
-                                      left: 16,
-                                      child: Image.asset(Images.flashDeal,
-                                          scale: 2),
-                                    ),
-                                  ((productModel?.discount ?? 0) > 0 ||
-                                          (productModel?.clearanceSale != null))
-                                      ?
-                                      // DiscountTagWidget(productModel: productModel) : const SizedBox.shrink(),
-
-                                      DiscountTagDetailsWidget(
-                                          productModel: productModel!,
-                                          positionedTop: 0,
-                                          topLeftBorderRadius:
-                                              Dimensions.radiusDefault,
-                                          bottomRightBorderRadius:
-                                              Dimensions.radiusDefault)
-                                      : const SizedBox.shrink(),
-                                ]),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
+                        ),
+                      ),
+              ),
+              PositionedDirectional(
+                top: 12,
+                end: 12,
+                child: Column(children: [
+                  FavouriteButtonWidget(
+                      productId: product.id, sigmaCircle: true),
+                  const SizedBox(height: SigmaCare.space8),
+                  _RoundAction(
+                    icon: SigmaIcons.share,
+                    label: Directionality.of(context) == TextDirection.rtl
+                        ? 'مشاركة المنتج'
+                        : 'Share product',
+                    onTap: controller.sharableLink == null
+                        ? null
+                        : () => SharePlus.instance.share(
+                            ShareParams(text: controller.sharableLink!)),
                   ),
-                  Padding(
-                    padding: EdgeInsets.only(
-                      left: Provider.of<LocalizationController>(context,
-                                  listen: false)
-                              .isLtr
-                          ? Dimensions.homePagePadding
-                          : 0,
-                      right: Provider.of<LocalizationController>(context,
-                                  listen: false)
-                              .isLtr
-                          ? 0
-                          : Dimensions.homePagePadding,
-                      bottom: Dimensions.paddingSizeLarge,
+                ]),
+              ),
+              if (many) ...[
+                PositionedDirectional(
+                  bottom: 12,
+                  start: 12,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: SigmaCare.ink.withValues(alpha: .65),
+                      borderRadius: BorderRadius.circular(SigmaCare.radiusPill),
                     ),
-                    child: SizedBox(
-                        height: 60,
-                        child: RepaintBoundary(
-                            child: ListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          addAutomaticKeepAlives: false,
-                          addRepaintBoundaries: false,
-                          itemCount: productModel!.imagesFullUrl!.length,
-                          itemBuilder: (context, index) {
-                            return InkWell(
-                              onTap: () {
-                                productController
-                                    .setImageSliderSelectedIndex(index);
-                                _controller.animateToPage(index,
-                                    duration: const Duration(microseconds: 50),
-                                    curve: Curves.ease);
-                              },
-                              child: Padding(
-                                  padding: const EdgeInsets.only(
-                                      right: Dimensions.paddingSizeSmall),
-                                  child: Center(
-                                      child: Container(
-                                          decoration: BoxDecoration(
-                                              border: Border.all(
-                                                  width: index ==
-                                                          productController
-                                                              .imageSliderIndex
-                                                      ? 2
-                                                      : 0,
-                                                  color: (index ==
-                                                              productController
-                                                                  .imageSliderIndex &&
-                                                          Provider.of<ThemeController>(
-                                                                  context,
-                                                                  listen: false)
-                                                              .darkTheme)
-                                                      ? Theme.of(context)
-                                                          .primaryColor
-                                                      : (index == productController.imageSliderIndex &&
-                                                              !Provider.of<ThemeController>(
-                                                                      context,
-                                                                      listen:
-                                                                          false)
-                                                                  .darkTheme)
-                                                          ? Theme.of(context).primaryColor
-                                                          : const Color(0x00FFFFFF)),
-                                              color: Theme.of(context).cardColor,
-                                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            child: CustomImageWidget(
-                                                height: 50,
-                                                width: 50,
-                                                image:
-                                                    '${productModel!.imagesFullUrl![index].path}'),
-                                          )))),
-                            );
-                          },
-                        ))),
+                    child: Text('\u2066${selected + 1} / ${images.length}\u2069',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600)),
                   ),
-                ]);
-          })
-        : const SizedBox();
-  }
-
-  List<Widget> _indicators(BuildContext context) {
-    List<Widget> indicators = [];
-    for (int index = 0; index < productModel!.imagesFullUrl!.length; index++) {
-      indicators.add(Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeExtraExtraSmall),
-        child: Container(
-          width: index ==
-                  Provider.of<ProductDetailsController>(context)
-                      .imageSliderIndex
-              ? 20
-              : 6,
-          height: 6,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: index ==
-                    Provider.of<ProductDetailsController>(context)
-                        .imageSliderIndex
-                ? Theme.of(context).primaryColor
-                : Theme.of(context).hintColor,
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 18,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < images.length; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          width: i == selected ? 18 : 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: i == selected
+                                ? SigmaCare.primary
+                                : SigmaCare.border,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              if (product.productType == 'digital' &&
+                  (product.previewFileFullUrl?.path ?? '').isNotEmpty)
+                PositionedDirectional(
+                  bottom: 12,
+                  end: 12,
+                  child: ActionChip(
+                    avatar: Image.asset(Images.previewEyeIcon, width: 15),
+                    label: Text('${getTranslated('preview', context)}'),
+                    onPressed: () => _showPreview(
+                        product.previewFileFullUrl?.path ?? '',
+                        product.name ?? '',
+                        product.previewFileFullUrl?.key ?? ''),
+                  ),
+                ),
+              if (widget.fromFlashDeals)
+                PositionedDirectional(
+                  top: 16,
+                  start: 16,
+                  child: Image.asset(Images.flashDeal, scale: 2),
+                ),
+              if ((product.discount ?? 0) > 0 || product.clearanceSale != null)
+                DiscountTagDetailsWidget(
+                    productModel: product,
+                    positionedTop: 0,
+                    topLeftBorderRadius: Dimensions.radiusDefault,
+                    bottomRightBorderRadius: Dimensions.radiusDefault),
+            ]),
           ),
-        ),
-      ));
-    }
-    return indicators;
+          if (many)
+            SizedBox(
+              height: 72,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(top: 12),
+                itemCount: images.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final active = index == selected;
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
+                    onTap: () {
+                      controller.setImageSliderSelectedIndex(index);
+                      _controller.animateToPage(index,
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeOut);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 60,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: SigmaCare.surface,
+                        borderRadius:
+                            BorderRadius.circular(SigmaCare.radiusControl),
+                        border: Border.all(
+                            color: active
+                                ? SigmaCare.primary
+                                : SigmaCare.subtleBorder,
+                            width: active ? 2 : 1),
+                      ),
+                      child: Opacity(
+                        opacity: active ? 1 : .7,
+                        child: CustomImageWidget(
+                            image: '${images[index].path}',
+                            fit: BoxFit.contain),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ]),
+      );
+    });
   }
 
-  void _showPreview(
-      String url, String productName, String fileName, BuildContext context) {
-    PreviewType type =
-        Provider.of<ProductDetailsController>(context, listen: false)
-            .getFileType(url);
-
+  void _showPreview(String url, String productName, String fileName) {
+    final type = Provider.of<ProductDetailsController>(context, listen: false)
+        .getFileType(url);
     showDialog(
         context: context,
-        builder: (BuildContext context) {
-          return Dialog(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-            insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: (type == PreviewType.pdf)
-                ? PdfPreview(url: url, fileName: productName)
-                : (type == PreviewType.image)
-                    ? ImagePreview(url: url, fileName: productName)
-                    : (type == PreviewType.video)
-                        ? VideoPreview(url: url, fileName: productName)
-                        : (type == PreviewType.audio)
-                            ? AudioPreview(url: url, fileName: productName)
-                            : (type == PreviewType.others)
-                                ? DownloadPreview(url: url, fileName: fileName)
-                                : const SizedBox(),
-          );
-        });
+        builder: (BuildContext context) => Dialog(
+              shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(Dimensions.radiusDefault)),
+              insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+              child: switch (type) {
+                PreviewType.pdf => PdfPreview(url: url, fileName: productName),
+                PreviewType.image =>
+                  ImagePreview(url: url, fileName: productName),
+                PreviewType.video =>
+                  VideoPreview(url: url, fileName: productName),
+                PreviewType.audio =>
+                  AudioPreview(url: url, fileName: productName),
+                PreviewType.others =>
+                  DownloadPreview(url: url, fileName: fileName),
+              },
+            ));
   }
+}
+
+class _NoPhoto extends StatelessWidget {
+  const _NoPhoto();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: SigmaCare.productSurface,
+        alignment: Alignment.center,
+        child: const Icon(SigmaIcons.capsule, size: 56, color: SigmaCare.border),
+      );
+}
+
+class _RoundAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  const _RoundAction({required this.icon, required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: SigmaCare.surface,
+          shape: const CircleBorder(
+              side: BorderSide(color: SigmaCare.subtleBorder, width: .8)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+                width: 32,
+                height: 32,
+                child: Icon(icon, size: 14, color: SigmaCare.primary)),
+          ),
+        ),
+      );
 }

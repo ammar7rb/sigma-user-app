@@ -1,4 +1,4 @@
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/public_reference_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_directionality_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product_details/controllers/product_details_controller.dart';
@@ -25,14 +25,12 @@ class ProductTitleWidget extends StatelessWidget {
 
     return productModel != null
         ? Container(
-            margin: const EdgeInsets.symmetric(
-                horizontal: Dimensions.homePagePadding, vertical: 8),
-            padding: const EdgeInsets.all(18),
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: Theme.of(context).dividerColor.withValues(alpha: .35)),
+              borderRadius: BorderRadius.circular(SigmaCare.radiusShelf),
+              border: Border.all(color: SigmaCare.subtleBorder),
             ),
             child: Consumer<ProductDetailsController>(
               builder: (context, details, child) {
@@ -42,17 +40,29 @@ class ProductTitleWidget extends StatelessWidget {
                       Text(
                         productModel!.name ?? '',
                         style: textBold.copyWith(
-                            fontSize: 23,
-                            height: 1.3,
-                            color:
-                                Theme.of(context).textTheme.bodyLarge?.color),
+                            fontSize: 19,
+                            height: 1.45,
+                            color: SigmaCare.ink),
                       ),
-                      const SizedBox(height: 6),
-                      PublicReferenceWidget(reference: productModel!.productNumber),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
+                      const SizedBox(height: 10),
+                      _StockPill(product: productModel!),
+                      const SizedBox(height: 14),
 
-                      Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                      // Price block: current price large, old price beside it,
+                      // on a light blue band.
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: SigmaCare.primaryLight,
+                          borderRadius:
+                              BorderRadius.circular(SigmaCare.radiusCard),
+                        ),
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 10,
+                          runSpacing: 4,
                           children: [
                             CustomDirectionalityWidget(
                               child: Text(
@@ -93,8 +103,12 @@ class ProductTitleWidget extends StatelessWidget {
                                         : productModel?.discountType,
                                   )}' : ''}',
                                 style: titilliumBold.copyWith(
-                                  color: Theme.of(context).primaryColor,
-                                  fontSize: Dimensions.fontSizeLarge,
+                                  color: SigmaCare.primary,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                               ),
                             ),
@@ -104,20 +118,20 @@ class ProductTitleWidget extends StatelessWidget {
                                     productModel!
                                             .clearanceSale!.discountAmount! >
                                         0)) ...[
-                              const SizedBox(
-                                  width: Dimensions.paddingSizeSmall),
                               CustomDirectionalityWidget(
                                 child: Text(
                                     '${PriceConverter.convertPrice(context, startingPrice)}'
                                     '${endingPrice != null ? ' - ${PriceConverter.convertPrice(context, endingPrice)}' : ''}',
                                     style: titilliumRegular.copyWith(
-                                        color: Theme.of(context).hintColor,
+                                        fontSize: 13,
+                                        color: SigmaCare.muted,
                                         decoration:
                                             TextDecoration.lineThrough)),
                               ),
                             ],
                           ]),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      ),
+                      const SizedBox(height: 12),
 
                       if ((details.orderCount ?? 0) > 0 ||
                           (details.wishCount ?? 0) > 0)
@@ -307,4 +321,44 @@ class ProductTitleWidget extends StatelessWidget {
       ((productModel!.colors != null && productModel!.colors!.isNotEmpty) &&
           productModel!.choiceOptions != null &&
           productModel!.choiceOptions!.isNotEmpty);
+}
+
+/// "Available · 100 left" in green, or "Out of stock" in red.
+class _StockPill extends StatelessWidget {
+  final ProductDetailsModel product;
+  const _StockPill({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final stock = product.currentStock;
+    if (product.productType == 'digital' || stock == null) {
+      return const SizedBox.shrink();
+    }
+    final ar = Directionality.of(context) == TextDirection.rtl;
+    final available = stock > 0;
+    final color = available ? SigmaCare.success : SigmaCare.danger;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .08),
+          borderRadius: BorderRadius.circular(SigmaCare.radiusPill),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(available ? Icons.check_circle_rounded : Icons.cancel_rounded,
+              size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+              available
+                  ? (ar
+                      ? 'متوفر · المتبقي من المخزون \u2066$stock\u2069'
+                      : 'In stock · \u2066$stock\u2069 left')
+                  : (ar ? 'غير متوفر حاليًا' : 'Out of stock'),
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+        ]),
+      ),
+    );
+  }
 }

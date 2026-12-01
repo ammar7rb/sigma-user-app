@@ -257,6 +257,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                                   );
                                 }),
                               ProductImageWidget(
+                                  key: ValueKey(details.productDetailsModel?.id),
                                   productModel: details.productDetailsModel,
                                   fromFlashDeals: widget.fromFlashDeals),
                               Column(
@@ -267,7 +268,6 @@ class _ProductDetailsState extends State<ProductDetails> {
                                             details.productDetailsModel),
                                     if (details.productDetailsModel case final product?)
                                       CustomerProductActions(product: product),
-                                    const SigmaProductPolicyWidget(),
                                     (details.productDetailsModel?.productType ==
                                                 'digital' &&
                                             (_publishingHouse.isNotEmpty ||
@@ -354,82 +354,16 @@ class _ProductDetailsState extends State<ProductDetails> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          if (details.productDetailsModel
-                                                      ?.productionDate !=
-                                                  null ||
-                                              details.productDetailsModel
-                                                      ?.expiryDate !=
-                                                  null)
-                                            Container(
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    Theme.of(context).cardColor,
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                                border: Border.all(
-                                                    color: Theme.of(context)
-                                                        .dividerColor
-                                                        .withValues(
-                                                            alpha: .35)),
-                                              ),
-                                              margin:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault,
-                                                      vertical: 6),
-                                              padding: const EdgeInsets.all(
-                                                  Dimensions
-                                                      .paddingSizeDefault),
-                                              child: Row(children: [
-                                                Expanded(
-                                                    child: Text(
-                                                        '${getTranslated('production_date', context)}: ${details.productDetailsModel?.productionDate ?? '-'}')),
-                                                Expanded(
-                                                    child: Text(
-                                                        '${getTranslated('expiry_date', context)}: ${details.productDetailsModel?.expiryDate ?? '-'}')),
-                                              ]),
+                                          if ((details.productDetailsModel?.details?.isNotEmpty ?? false) ||
+                                              details.productDetailsModel?.productionDate != null ||
+                                              details.productDetailsModel?.expiryDate != null)
+                                            ProductSpecificationWidget(
+                                              productSpecification: ProductHelper.removeIframe(
+                                                  details.productDetailsModel!.details ?? ''),
+                                              productionDate: details.productDetailsModel?.productionDate,
+                                              expiryDate: details.productDetailsModel?.expiryDate,
                                             ),
-                                          (details.productDetailsModel
-                                                          ?.details !=
-                                                      null &&
-                                                  details.productDetailsModel!
-                                                      .details!.isNotEmpty)
-                                              ? Container(
-                                                  decoration: BoxDecoration(
-                                                    color: Theme.of(context)
-                                                        .cardColor,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            20),
-                                                    border: Border.all(
-                                                        color: Theme.of(context)
-                                                            .dividerColor
-                                                            .withValues(
-                                                                alpha: .35)),
-                                                  ),
-                                                  margin: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault,
-                                                      vertical: 6),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      vertical: Dimensions
-                                                          .paddingSizeSmall,
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault),
-                                                  child:
-                                                      ProductSpecificationWidget(
-                                                    productSpecification:
-                                                        ProductHelper
-                                                            .removeIframe(details
-                                                                    .productDetailsModel!
-                                                                    .details ??
-                                                                ''),
-                                                  ),
-                                                )
-                                              : const SizedBox(),
+                                          const SigmaProductPolicyWidget(),
                                           (details.productDetailsModel
                                                           ?.videoUrl !=
                                                       null &&
