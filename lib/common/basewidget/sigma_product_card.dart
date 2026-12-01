@@ -97,42 +97,53 @@ class SigmaProductCard extends StatelessWidget {
               : (arabic ? 'أضف إلى السلة' : 'Add to cart'),
           onAddToCart: () => _quickView(context),
         );
-    return Material(
-      color: SigmaCare.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
-        side: const BorderSide(color: SigmaCare.subtleBorder, width: .8),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(SigmaCare.radiusHero),
+        boxShadow: [
+          BoxShadow(
+              color: SigmaCare.ink.withValues(alpha: .06),
+              blurRadius: 14,
+              offset: const Offset(0, 4)),
+        ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: _open,
-        highlightColor: SigmaCare.primaryLight,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: horizontal
-              ? Row(children: [
-                  SizedBox(width: 104, child: picture),
-                  const SizedBox(width: SigmaCare.space12),
-                  Expanded(child: summary(false)),
-                ])
-              // Grids with a fixed cell height stretch the card; masonry grids and
-              // lists give it unbounded height, so it then takes its natural height.
-              : LayoutBuilder(
-                  builder: (context, box) => Column(
-                    mainAxisSize: box.hasBoundedHeight
-                        ? MainAxisSize.max
-                        : MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      picture,
-                      const SizedBox(height: SigmaCare.space8),
-                      if (box.hasBoundedHeight)
-                        Expanded(child: summary(true))
-                      else
-                        summary(false),
-                    ],
+      child: Material(
+        color: SigmaCare.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SigmaCare.radiusHero),
+          side: const BorderSide(color: SigmaCare.subtleBorder, width: .6),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _open,
+          highlightColor: SigmaCare.primaryLight,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: horizontal
+                ? Row(children: [
+                    SizedBox(width: 104, child: picture),
+                    const SizedBox(width: SigmaCare.space12),
+                    Expanded(child: summary(false)),
+                  ])
+                // Grids with a fixed cell height stretch the card; masonry grids and
+                // lists give it unbounded height, so it then takes its natural height.
+                : LayoutBuilder(
+                    builder: (context, box) => Column(
+                      mainAxisSize: box.hasBoundedHeight
+                          ? MainAxisSize.max
+                          : MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        picture,
+                        const SizedBox(height: SigmaCare.space8),
+                        if (box.hasBoundedHeight)
+                          Expanded(child: summary(true))
+                        else
+                          summary(false),
+                      ],
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );
@@ -178,7 +189,8 @@ class _Picture extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                       color: SigmaCare.danger,
-                      borderRadius: BorderRadius.circular(SigmaCare.radiusPill)),
+                      borderRadius:
+                          BorderRadius.circular(SigmaCare.radiusPill)),
                   child: Text(discountLabel!,
                       style: const TextStyle(
                           color: Colors.white,
@@ -252,14 +264,14 @@ class _Summary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 38,
+            height: 36,
             child: Text(product.name ?? '',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                     fontSize: 12.5,
-                    height: 1.5,
-                    fontWeight: FontWeight.w600,
+                    height: 1.45,
+                    fontWeight: FontWeight.w700,
                     color: SigmaCare.ink)),
           ),
           if (average > 0) ...[
@@ -267,11 +279,13 @@ class _Summary extends StatelessWidget {
             Row(children: [
               const Icon(SigmaIcons.starFill, size: 11, color: SigmaCare.gold),
               const SizedBox(width: 3),
-              Text('${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
-                  style: const TextStyle(fontSize: 10.5, color: SigmaCare.muted)),
+              Text(
+                  '${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
+                  style:
+                      const TextStyle(fontSize: 10.5, color: SigmaCare.muted)),
             ]),
           ],
-          if (fill) const Spacer() else const SizedBox(height: 6),
+          if (fill) const Spacer() else const SizedBox(height: 8),
           // Price (never wraps: it scales down) and a round cart button.
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
@@ -297,7 +311,8 @@ class _Summary extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                          PriceConverter.convertPrice(context, product.unitPrice,
+                          PriceConverter.convertPrice(
+                              context, product.unitPrice,
                               discount: discount > 0 ? discount : null,
                               discountType: discount > 0 ? discountType : null),
                           maxLines: 1,
@@ -314,19 +329,20 @@ class _Summary extends StatelessWidget {
               button: true,
               label: cartLabel,
               child: Material(
-                color: soldOut ? SigmaCare.page : SigmaCare.primary,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(SigmaCare.radiusField)),
+                color: soldOut ? SigmaCare.page : SigmaCare.primaryLight,
+                shape: const CircleBorder(),
                 child: InkWell(
                   onTap: soldOut ? null : onAddToCart,
-                  borderRadius: BorderRadius.circular(SigmaCare.radiusField),
+                  customBorder: const CircleBorder(),
                   child: SizedBox(
-                    width: 36,
-                    height: 36,
+                    width: 34,
+                    height: 34,
                     child: Icon(
-                        soldOut ? Icons.remove_shopping_cart_outlined : SigmaIcons.cartPlus,
-                        size: 17,
-                        color: soldOut ? SigmaCare.muted : Colors.white),
+                        soldOut
+                            ? Icons.remove_shopping_cart_outlined
+                            : SigmaIcons.cartPlus,
+                        size: 16,
+                        color: soldOut ? SigmaCare.muted : SigmaCare.primary),
                   ),
                 ),
               ),
@@ -375,4 +391,4 @@ double sigmaRailCardWidth(BuildContext context) {
 }
 
 /// Row height for a card of [cardWidth]: square picture, two-line name and the price row.
-double sigmaRailHeight(double cardWidth) => cardWidth + 112;
+double sigmaRailHeight(double cardWidth) => cardWidth + 100;

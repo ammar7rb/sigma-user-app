@@ -1,5 +1,4 @@
 import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/customer_product_actions.dart';
-import 'package:flutter_sixvalley_ecommerce/features/product_details/widgets/sigma_product_policy_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/no_internet_screen_widget.dart'
     show NoInternetOrDataScreenWidget;
@@ -363,7 +362,6 @@ class _ProductDetailsState extends State<ProductDetails> {
                                               productionDate: details.productDetailsModel?.productionDate,
                                               expiryDate: details.productDetailsModel?.expiryDate,
                                             ),
-                                          const SigmaProductPolicyWidget(),
                                           (details.productDetailsModel
                                                           ?.videoUrl !=
                                                       null &&
