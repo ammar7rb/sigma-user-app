@@ -8,15 +8,17 @@ class CustomerAccountNumberWidget extends StatelessWidget {
       {super.key, required this.accountNumber, this.color});
 
   @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(getTranslated('your_account_number_is', context) ?? '',
-              style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-          SelectableText(accountNumber,
-              textDirection: TextDirection.ltr,
-              style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-        ],
+  // One line: label then the number. A SelectableText inside a Wrap takes the
+  // whole width, which pushed the number onto its own line.
+  Widget build(BuildContext context) => SelectableText.rich(
+        TextSpan(children: [
+          TextSpan(
+              text: '${getTranslated('your_account_number_is', context) ?? ''} ',
+              style: TextStyle(fontWeight: FontWeight.w600)),
+          TextSpan(
+              text: '\u2066$accountNumber\u2069',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+        ]),
+        style: TextStyle(color: color),
       );
 }

@@ -2,6 +2,7 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'dart:async';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile_contrroller.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
@@ -169,73 +170,150 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
         double.tryParse('${current['open_checkout_reserved_amount']}') ?? 0;
     final projected = available - (amount == reserved ? 0 : amount);
     final ratio = granted > 0 ? projected / granted : 0;
+    final insufficient = projected < 0;
     final color = ratio > .5
-        ? SigmaCare.success
+        ? SigmaCare.primary
         : ratio > .1
             ? SigmaCare.warning
             : SigmaCare.danger;
-    final text = projected < 0
+    final status = insufficient
         ? getTranslated('credit_insufficient', context)!
         : ratio > .5
             ? getTranslated('credit_available_status', context)!
             : ratio > .1
                 ? getTranslated('credit_reduced_status', context)!
                 : getTranslated('credit_low_status', context)!;
-    return Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            border: Border.all(color: color),
-            borderRadius: BorderRadius.circular(12)),
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.cart ? getTranslated('credit_indicator', context)! : getTranslated('credit_title', context)!,
-              style: Theme.of(context).textTheme.titleMedium),
-          Text('${getTranslated('credit_available', context)!} ${available.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!} · $text',
-              style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-          if (widget.profile)
-            Text(
-                '${getTranslated('credit_granted', context)!} ${granted.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!} · ${getTranslated('credit_committed', context)!} ${current['committed_limit']} ${getTranslated('currency_egp', context)!}'),
-          Text(
-              '${getTranslated('credit_cart', context)!} ${amount.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!} · ${getTranslated('credit_remaining', context)!} ${projected.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!}'),
-          if (widget.profile)
-            TextButton(
-                onPressed: () async {
-                  await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const MonthlySubscriptionScreen()));
-                  await load();
-                },
-                child: Text(current['has_active_package'] == true
-                    ? getTranslated('credit_renew_or_upgrade', context)!
-                    : getTranslated('credit_choose_package', context)!)),
-          if (projected < 0)
-            TextButton(
-                onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                            title: Text(getTranslated('credit_insufficient', context)!),
-                            content: Text(
-                                _creditAdvice(context, available)),
-                            actions: [
-                              TextButton(
-                                  onPressed: () => Navigator.pop(ctx),
-                                  child: Text(getTranslated('credit_return_to_cart', context)!)),
-                              FilledButton(
-                                  onPressed: () {
-                                    Navigator.pop(ctx);
-                                    Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (_) =>
-                                                const MonthlySubscriptionScreen()));
-                                  },
-                                  child:
-                                      Text(getTranslated('credit_renew_or_upgrade', context)!))
-                            ])),
-                child: Text(getTranslated('credit_show_options', context)!)),
-        ]));
+    final currency = getTranslated('currency_egp', context)!;
+    final remainingText = '${_short(projected)} $currency';
+    final grantedText = '${_short(granted)} $currency';
+    final muted = SigmaCare.muted.withValues(alpha: .7);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final committed = double.tryParse('${current['committed_limit']}');
+
+    // One slim line: "Credit left  1,900 EGP / 3,000 EGP". The granted
+    // amount is smaller and faded so the bar stays light above the page.
+    return Padding(
+        // The profile summary already sits inside a padded section.
+        padding: EdgeInsets.symmetric(
+            horizontal: widget.profile ? 0 : SigmaCare.space16,
+            vertical: SigmaCare.space8),
+        child: Semantics(
+          button: true,
+          label:
+              '${getTranslated('credit_left', context)!} $remainingText / $grantedText. $status',
+          excludeSemantics: true,
+          child: Material(
+            color: insufficient ? _dangerSurface : SigmaCare.productSurface,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(SigmaCare.radiusField),
+                side: BorderSide(
+                    color: insufficient
+                        ? _dangerBorder
+                        : SigmaCare.subtleBorder)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => insufficient
+                  ? _showOptions(context, available)
+                  : _openPackages(context),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: SigmaCare.space12, vertical: 6),
+                    child: Row(children: [
+                      Expanded(
+                          child: Text(getTranslated('credit_left', context)!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 12, color: SigmaCare.muted))),
+                      const SizedBox(width: SigmaCare.space8),
+                      Text.rich(
+                          TextSpan(children: [
+                            TextSpan(
+                                text: '\u2066$remainingText\u2069',
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: color)),
+                            TextSpan(
+                                text: ' / \u2066$grantedText\u2069',
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: muted)),
+                          ]),
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontFeatures: [FontFeature.tabularFigures()])),
+                      const SizedBox(width: SigmaCare.space4),
+                      Icon(rtl ? Icons.chevron_left : Icons.chevron_right,
+                          size: 18, color: muted),
+                    ]),
+                  ),
+                ),
+                if (widget.profile && committed != null)
+                  _note(
+                      '${getTranslated('credit_committed', context)!} \u2066${_short(committed)} $currency\u2069',
+                      TextStyle(fontSize: 11, color: muted)),
+                if (insufficient)
+                  _note(
+                      '$status · ${getTranslated('credit_show_options', context)!}',
+                      const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: SigmaCare.danger)),
+                LinearProgressIndicator(
+                    value: ratio.clamp(0, 1).toDouble(),
+                    minHeight: 2,
+                    backgroundColor: SigmaCare.subtleBorder,
+                    valueColor: AlwaysStoppedAnimation(color)),
+              ]),
+            ),
+          ),
+        ));
+  }
+
+  static const _dangerSurface = Color(0xFFFFF6F5);
+  static const _dangerBorder = Color(0xFFF1D5D2);
+
+  Widget _note(String text, TextStyle style) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+            SigmaCare.space12, 0, SigmaCare.space12, SigmaCare.space8),
+        child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(text, style: style)),
+      );
+
+  /// 9700 -> "9,700", 1900.5 -> "1,900.5": no trailing zero decimals.
+  static String _short(double value) =>
+      NumberFormat('#,##0.##', 'en').format(value);
+
+  Future<void> _openPackages(BuildContext context) async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const MonthlySubscriptionScreen()));
+    await load();
+  }
+
+  void _showOptions(BuildContext context, double available) {
+    showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+                title: Text(getTranslated('credit_insufficient', context)!),
+                content: Text(_creditAdvice(context, available)),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(
+                          getTranslated('credit_return_to_cart', context)!)),
+                  FilledButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _openPackages(context);
+                      },
+                      child: Text(
+                          getTranslated('credit_renew_or_upgrade', context)!))
+                ]));
   }
 }

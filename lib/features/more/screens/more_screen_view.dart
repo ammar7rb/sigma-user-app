@@ -99,10 +99,10 @@ class _AccountOverviewSection extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _BalanceCard(
-                      title: 'الباقة الشهرية',
+                      title: getTranslated('monthly_package', context)!,
                       value: data!.subscriptionActive
-                          ? 'مدفوع · ${data!.subscriptionPackageName ?? ''}\nمتبقي ${data!.subscriptionRemainingDays} يومًا'
-                          : 'اشترك أو جدّد',
+                          ? '${getTranslated('package_paid', context)!} · ${data!.subscriptionPackageName ?? ''}\n${getTranslated('package_days_left', context)!.replaceAll('{days}', '${data!.subscriptionRemainingDays}')}'
+                          : getTranslated('subscribe_or_renew', context)!,
                       icon: SigmaIcons.calendarCheck,
                       color: SigmaCare.success,
                       onTap: () async {

@@ -89,8 +89,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final size = MediaQuery.of(context).size;
     final configModel =
         Provider.of<SplashController>(context, listen: false).configModel!;
-    final LocalizationController localizationProvider =
-        Provider.of<LocalizationController>(context, listen: false);
     // final socialStatus = configModel.customerLogin?.socialMediaLoginOptions;
 
     if (configModel.customerLogin!.loginOption!.manualLogin == 0 &&
@@ -393,9 +391,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                   padding:
                                                       const EdgeInsets.all(8.0),
                                                   child: Text(
-                                                    localizationProvider.isLtr
-                                                        ? "${getTranslated('forget_password', context)!}?"
-                                                        : "${getTranslated('forget_password', context)!}؟",
+                                                    getTranslated('forget_password', context)!,
                                                     style: Theme.of(context)
                                                         .textTheme
                                                         .displayMedium!
