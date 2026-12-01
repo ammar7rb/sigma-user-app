@@ -2,12 +2,10 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/controllers/cart_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/cart/domain/models/cart_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:provider/provider.dart';
 
 class CartQuantityButton extends StatelessWidget {
@@ -33,17 +31,18 @@ class CartQuantityButton extends StatelessWidget {
                 cartProvider.updateCartProductQuantity(cartModel!.id, cartModel!.quantity!+1, context, true, index);
               }else if(isIncrement && quantity! == maxQty!){
                 showCustomSnackBarWidget(getTranslated('out_of_stock', context), context, snackBarType: SnackBarType.warning);
-              }else{
-                cartProvider.removeFromCartAPI(cartModel!.id, index);
               }
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10.0),
-              child: (!isIncrement && quantity! == minimumOrderQuantity!) ?
-              CustomAssetImageWidget(Images.cartDeleteIcon, height: 20, width: 20) :
-              Icon(
+              // Removing the product is the card's delete button; at the
+              // minimum quantity the minus is only greyed out.
+              child: Icon(
                 isIncrement ? CupertinoIcons.add : CupertinoIcons.minus,
-                color: Theme.of(context).primaryColor, size: 17, fontWeight: FontWeight.w900
+                color: !isIncrement && quantity! <= minimumOrderQuantity!
+                    ? Theme.of(context).disabledColor
+                    : Theme.of(context).primaryColor,
+                size: 17, fontWeight: FontWeight.w900
               ),
             ),
 

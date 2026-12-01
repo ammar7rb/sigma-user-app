@@ -259,7 +259,7 @@ class _CollapsibleAddressSectionState extends State<CollapsibleAddressSection>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Address',
+                  getTranslated('address', context) ?? 'Address',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,

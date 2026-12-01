@@ -24,46 +24,60 @@ class MonthlySubscriptionSummary extends StatelessWidget {
     String money(dynamic value) =>
         NumberFormat('#,##0.###', 'ar').format(double.tryParse('$value') ?? 0);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (active) ...[
-        Row(children: [
-          Expanded(
-              child: Text('${subscription['package_name'] ?? 'باقتك الحالية'}',
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800))),
-          const Icon(Icons.check_circle, size: 18, color: SigmaCare.success),
-          const SizedBox(width: 6),
-          Text('مدفوع',
-              style: theme.textTheme.labelLarge
-                  ?.copyWith(color: SigmaCare.success))
-        ]),
-        const SizedBox(height: 8),
-        Text(
-            'متبقي ${subscription['remaining_days']} يومًا${expiry == null ? '' : ' · تنتهي ${expiry.year}/${expiry.month}/${expiry.day}'}',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        if (allowance != null) ...[
-          const SizedBox(height: 20),
-          Wrap(spacing: 28, runSpacing: 14, children: [
-            for (final item in <String, String>{
-              'granted_limit': 'إجمالي الحد الممنوح خلال الاشتراك',
-              'committed_limit': 'المستخدم أو المحجوز خلال الاشتراك',
-              'available_limit': 'المتاح الآن'
-            }.entries)
-              if (allowance[item.key] != null)
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(item.value,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
-                  const SizedBox(height: 4),
-                  Text('${money(allowance[item.key])} ج.م',
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                ]),
+      if (active)
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+              color: const Color(0xFFEAF6F0),
+              borderRadius: BorderRadius.circular(SigmaCare.radiusShelf),
+              border: Border.all(
+                  color: SigmaCare.success.withValues(alpha: .25))),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(
+                  child: Text(
+                      '${subscription['package_name'] ?? 'باقتك الحالية'}',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: SigmaCare.success))),
+              const Icon(Icons.check_circle,
+                  size: 16, color: SigmaCare.success),
+              const SizedBox(width: 4),
+              Text('مدفوع',
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(color: SigmaCare.success))
+            ]),
+            const SizedBox(height: 4),
+            Text(
+                'متبقي ${subscription['remaining_days']} يومًا${expiry == null ? '' : ' · تنتهي ${expiry.year}/${expiry.month}/${expiry.day}'}',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: SigmaCare.muted)),
+            if (allowance != null) ...[
+              const SizedBox(height: 8),
+              for (final item in <String, String>{
+                'granted_limit': 'إجمالي الحد الممنوح خلال الاشتراك',
+                'committed_limit': 'المستخدم أو المحجوز خلال الاشتراك',
+                'available_limit': 'المتاح الآن'
+              }.entries)
+                if (allowance[item.key] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(children: [
+                      Expanded(
+                          child: Text(item.value,
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: SigmaCare.muted))),
+                      Text('${money(allowance[item.key])} ج.م',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: SigmaCare.ink)),
+                    ]),
+                  ),
+            ],
           ]),
-        ],
-        const SizedBox(height: 20),
-        const Divider(),
-      ] else
+        )
+      else
         Text(
             subscription['status'] == 'expired'
                 ? 'انتهت باقتك. اختر الباقة المناسبة للمتابعة.'

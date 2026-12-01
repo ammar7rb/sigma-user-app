@@ -171,7 +171,7 @@ class CustomerOrderState extends StatelessWidget {
                     MaterialPageRoute<void>(
                         builder: (_) => const MonthlySubscriptionScreen())),
                 icon: const Icon(Icons.calendar_month_outlined),
-                label: const Text('الاشتراك الشهري')),
+                label: const Text('الباقات')),
         ]),
       ),
       _cancelSection(context),

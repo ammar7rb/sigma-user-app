@@ -305,11 +305,9 @@ class CartScreenState extends State<CartScreen> {
                                             top: Dimensions.paddingSizeSmall,
                                             bottom:
                                                 Dimensions.paddingSizeSmall),
-                                        child: CustomAssetImageWidget(
-                                          Images.cartBox,
-                                          height: 35,
-                                          width: 35,
-                                        ),
+                                        child: Icon(Icons.shopping_cart_outlined,
+                                            size: 28,
+                                            color: Theme.of(context).primaryColor),
                                       ),
                                       Positioned(
                                         top: 2,
@@ -674,9 +672,7 @@ class CartScreenState extends State<CartScreen> {
                                       itemCount: sellerList.length,
                                       physics: NeverScrollableScrollPhysics(),
                                       separatorBuilder: (context, index) {
-                                        return SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeSmall);
+                                        return const SizedBox.shrink();
                                       },
                                       itemBuilder: (context, index) {
                                         bool hasPhysical = false;
@@ -796,25 +792,7 @@ class CartScreenState extends State<CartScreen> {
                                           decoration: BoxDecoration(
                                             color: showColor
                                                 ? _currentColor
-                                                : index.floor().isOdd
-                                                    ? Theme.of(context)
-                                                        .cardColor
-                                                    : Theme.of(context)
-                                                        .cardColor,
-                                            boxShadow:
-                                                Provider.of<ThemeController>(
-                                                            context,
-                                                            listen: false)
-                                                        .darkTheme
-                                                    ? null
-                                                    : [
-                                                        BoxShadow(
-                                                            color: Colors.grey
-                                                                .withValues(
-                                                                    alpha: 0.3),
-                                                            spreadRadius: 1,
-                                                            blurRadius: 5)
-                                                      ],
+                                                : Colors.transparent,
                                             border: Border.all(
                                                 color:
                                                     validated && isNotValidated
@@ -832,7 +810,7 @@ class CartScreenState extends State<CartScreen> {
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  cartProductList[index]
+                                                  index == 0 && cartProductList[index]
                                                       .isNotEmpty
                                                       ? ColoredBox(
                                                           color: Colors
@@ -866,7 +844,7 @@ class CartScreenState extends State<CartScreen> {
                                                                               Flexible(
                                                                                 child: InkWell(child: Text(getTranslated('products', context) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.start, style: textBold.copyWith(fontWeight: FontWeight.w500, fontSize: Dimensions.fontSizeLarge, color: Provider.of<ThemeController>(context, listen: false).darkTheme ? Theme.of(context).hintColor : Theme.of(context).textTheme.bodyLarge?.color))),
                                                                               ),
-                                                                              Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall), child: Text('(${cartProductList[index].length})', style: textBold.copyWith(color: Provider.of<ThemeController>(context, listen: false).darkTheme ? Theme.of(context).hintColor : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge))),
+                                                                              Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall), child: Text('(${cartProductList.fold<int>(0, (sum, group) => sum + group.length)})', style: textBold.copyWith(color: Provider.of<ThemeController>(context, listen: false).darkTheme ? Theme.of(context).hintColor : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge))),
                                                                               if (shopClose)
                                                                                 JustTheTooltip(
                                                                                   backgroundColor: Colors.black87,

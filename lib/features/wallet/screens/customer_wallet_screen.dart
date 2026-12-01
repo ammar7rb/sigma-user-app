@@ -1,3 +1,7 @@
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_section.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/sigma_date.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/egypt_phone_helper.dart';
 import 'dart:math';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
@@ -85,10 +89,6 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
     }
   }
 
-  Widget card(Widget child) => Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(padding: const EdgeInsets.all(16), child: child));
-
   Future<void> pickStatementDate(bool start) async {
     final picked = await showDatePicker(
         context: context,
@@ -150,32 +150,221 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
     await load();
   }
 
-  Widget balance(String key, dynamic amount, IconData icon, String wallet) =>
-      card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(icon, color: Theme.of(context).primaryColor),
-          const SizedBox(width: 8),
-          Expanded(
-              child:
-                  Text(tr(key), style: Theme.of(context).textTheme.titleMedium))
+  bool get _canDeposit =>
+      data!['purchase_enabled'] == true &&
+      (list(data!['offline_methods']).isNotEmpty ||
+          list(data!['digital_methods']).isNotEmpty);
+
+  BoxDecoration get _cardBox => BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
+        border: Border.all(color: SigmaCare.subtleBorder),
+      );
+
+  /// Blue balance card with the two wallet actions.
+  Widget balanceHero() => Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [Color(0xFF0E2A63), SigmaCare.primary, Color(0xFF2E6BD6)],
+            stops: [0, .55, 1],
+          ),
+          borderRadius: BorderRadius.circular(SigmaCare.radiusShelf),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(SigmaIcons.wallet2, color: Colors.white, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(tr('purchase_wallet'),
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: .85),
+                      fontSize: 13)),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(money(data!['purchase_balance']),
+              textAlign: TextAlign.start,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(tr('purchase_wallet_only_notice'),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: .75), fontSize: 12)),
+          const SizedBox(height: 16),
+          Row(children: [
+            if (_canDeposit) ...[
+              Expanded(
+                child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: SigmaCare.primary,
+                        minimumSize: const Size.fromHeight(44)),
+                    onPressed: () => deposit('purchase'),
+                    icon: const Icon(SigmaIcons.plusLg, size: 14),
+                    label: Text(tr('wallet_make_deposit'),
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                          color: Colors.white.withValues(alpha: .6)),
+                      minimumSize: const Size.fromHeight(44)),
+                  // Same as the website wallet: a «طلب سحب» entry.
+                  onPressed: () async {
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const CustomerWithdrawalScreen()));
+                    await load();
+                  },
+                  icon: const Icon(SigmaIcons.cashCoin, size: 15),
+                  label: const Text('طلب سحب', maxLines: 1)),
+            ),
+          ]),
         ]),
-        Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(money(amount),
-                style: Theme.of(context).textTheme.headlineSmall)),
-        Text(tr('${wallet}_wallet_only_notice')),
-        if ((wallet != 'purchase' || data!['purchase_enabled'] == true) &&
-            (list(data!['offline_methods']).isNotEmpty ||
-                list(data!['digital_methods']).isNotEmpty))
-          TextButton.icon(
-              onPressed: () => deposit(wallet),
-              icon: const Icon(Icons.add_circle_outline),
-              label: Text(tr('wallet_make_deposit'))),
-      ]));
+      );
+
+  Widget packagesTile() {
+    final subscription = map(data!['subscription']);
+    final active = subscription['active'] == true;
+    return SigmaSection(
+        margin: const EdgeInsets.only(top: 12),
+        children: [
+          SigmaMenuTile(
+              icon: SigmaIcons.calendarCheck,
+              color: SigmaCare.success,
+              title: tr('account_subscriptions'),
+              subtitle: active
+                  ? tr('package_days_left').replaceAll(
+                      '{days}', '${subscription['remaining_days']}')
+                  : tr('subscribe_or_renew'),
+              onTap: () async {
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const MonthlySubscriptionScreen()));
+                await load();
+              }),
+        ]);
+  }
+
+  Widget heading(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+        child: Text(text,
+            style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: SigmaCare.ink)),
+      );
+
+  Widget empty(String text) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: _cardBox,
+        child: Column(children: [
+          const Icon(SigmaIcons.receipt, color: SigmaCare.border, size: 28),
+          const SizedBox(height: 8),
+          Text(text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: SigmaCare.muted, fontSize: 13)),
+        ]),
+      );
+
+  Widget _muted(String text) => Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Text(text,
+            style: const TextStyle(fontSize: 11.5, color: SigmaCare.muted)),
+      );
+
+  Widget _row(IconData icon, Color color, String title, String amount,
+          List<Widget> details) =>
+      Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(12),
+        decoration: _cardBox,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+                color: color.withValues(alpha: .10), shape: BoxShape.circle),
+            child: Icon(icon, size: 16, color: color),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Text(title,
+                      style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: SigmaCare.ink)),
+                ),
+                const SizedBox(width: 8),
+                Text(amount,
+                    style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: color)),
+              ]),
+              ...details,
+            ]),
+          ),
+        ]),
+      );
+
+  Widget depositRow(Map item) {
+    final status = '${item['status']}';
+    final color = status == 'approved'
+        ? SigmaCare.success
+        : status == 'rejected'
+            ? SigmaCare.danger
+            : SigmaCare.warning;
+    return _row(SigmaIcons.cashCoin, color, tr('wallet_status_$status'),
+        money(item['amount']), [
+      _muted(sigmaDate(item['created_at'])),
+      if (item['review_note'] != null) _muted('${item['review_note']}'),
+    ]);
+  }
+
+  Widget entryRow(Map item) {
+    final debit = double.tryParse('${item['debit']}') ?? 0;
+    final credit =
+        double.tryParse('${item['credited_amount'] ?? item['credit']}') ?? 0;
+    final out = debit > 0;
+    final orders =
+        list(item['orders']).map((o) => 'طلب #${o['order_id']}').join('، ');
+    return _row(
+        out ? Icons.north_east_rounded : Icons.south_west_rounded,
+        out ? SigmaCare.danger : SigmaCare.success,
+        '${entryLabel(item)}${item['package_name'] == null ? '' : ' · ${item['package_name']}'}',
+        // The sign sits inside the same left-to-right run as the amount.
+        '\u2066${out ? '-' : '+'}${money(out ? debit : credit).replaceAll(RegExp('[\u2066\u2069]'), '')}\u2069',
+        [
+          _muted(sigmaDate(item['created_at'])),
+          _muted('${tr('purchase_wallet')}: ${money(item['balance'])}'),
+          _muted(
+              '${paymentLabel(item['payment_method'])} · ${item['reference_label'] ?? item['reference'] ?? item['transaction_id']}'),
+          if (orders.isNotEmpty) _muted(orders),
+          if (item['customer_note'] != null)
+            _muted('ملاحظة الإدارة: ${item['customer_note']}'),
+        ]);
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: Text(tr('wallet_my_wallet'))),
+      appBar: AppBar(title: Text(tr('wallet_my_wallet')), centerTitle: true),
       body: RefreshIndicator(
           onRefresh: load,
           child: data == null
@@ -188,124 +377,82 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                 ])
               : ListView(padding: const EdgeInsets.all(16), children: [
                   if (error != null) Text(error!),
-                  balance('purchase_wallet', data!['purchase_balance'],
-                      Icons.shopping_bag_outlined, 'purchase'),
-                  Card(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
-                          leading: Icon(Icons.calendar_month_outlined,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer),
-                          title: Text('الاشتراك الشهري',
-                              style: TextStyle(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onPrimaryContainer,
-                                  fontWeight: FontWeight.w700)),
-                          subtitle: Text(
-                              map(data!['subscription'])['active'] == true
-                                  ? 'فعال · متبقي ${map(data!['subscription'])['remaining_days']} يومًا'
-                                  : 'إدارة الاشتراك والدفع',
-                              style: TextStyle(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onPrimaryContainer)),
-                          trailing: const Icon(Icons.chevron_left),
-                          onTap: () async {
-                            await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) =>
-                                        const MonthlySubscriptionScreen()));
-                            await load();
-                          })),
-                  // Same as the website wallet: a «طلب سحب» entry.
-                  Card(
-                      child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
-                          leading: const Icon(Icons.account_balance_wallet_outlined),
-                          title: const Text('طلب سحب',
-                              style: TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: const Text(
-                              'حوّل رصيدك لمحفظتك أو InstaPay أو حسابك البنكي'),
-                          trailing: const Icon(Icons.chevron_left),
-                          onTap: () async {
-                            await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) =>
-                                        const CustomerWithdrawalScreen()));
-                            await load();
-                          })),
-                  const SizedBox(height: 20),
-                  Text(tr('wallet_deposit_history'),
-                      style: Theme.of(context).textTheme.titleLarge),
+                  balanceHero(),
+                  packagesTile(),
+                  heading(tr('wallet_deposit_history')),
                   for (final item in pagedItems('deposits'))
-                    card(ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                            '${money(item['amount'])} · ${tr('wallet_status_${item['status']}')}'),
-                        subtitle: Text(
-                            '${item['created_at']}${item['review_note'] == null ? '' : '\n${item['review_note']}'}'))),
+                    depositRow(item as Map),
                   if (pagedItems('deposits').isEmpty)
-                    Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(tr('wallet_no_records'))),
-                  const SizedBox(height: 20),
-                  Text(tr('wallet_statement'),
-                      style: Theme.of(context).textTheme.titleLarge),
-                  pagination('deposits', true),
-                  DropdownButtonFormField<String>(
-                      initialValue: entryType,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: tr('wallet_transaction_type')),
-                      items: [
-                        DropdownMenuItem(
-                            value: null, child: Text(tr('wallet_all_transactions'))),
-                        for (final type in const [
-                          'deposit', 'purchase', 'subscription', 'upgrade',
-                          'renew_limit', 'refund', 'adjustment',
-                        ])
-                          DropdownMenuItem(value: type, child: Text(tr('wallet_entry_$type'))),
-                      ],
-                      onChanged: (value) {
-                        setState(() {
-                          entryType = value;
-                          page = 1;
-                        });
-                        load();
-                      }),
-                  Wrap(spacing: 8, children: [
-                    TextButton(
-                        onPressed: () => pickStatementDate(true),
-                        child: Text(fromDate ?? tr('wallet_date_from'))),
-                    TextButton(
-                        onPressed: () => pickStatementDate(false),
-                        child: Text(toDate ?? tr('wallet_date_to'))),
-                    TextButton(
-                        onPressed: () {
-                          setState(() {
-                            fromDate = null;
-                            toDate = null;
-                            page = 1;
-                          });
-                          load();
-                        },
-                        child: Text(tr('wallet_clear_dates')))
-                  ]),
+                    empty(tr('wallet_no_records'))
+                  else
+                    pagination('deposits', true),
+                  heading(tr('wallet_statement')),
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                    decoration: _cardBox,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DropdownButtonFormField<String>(
+                              initialValue: entryType,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                  labelText: tr('wallet_transaction_type')),
+                              items: [
+                                DropdownMenuItem(
+                                    value: null,
+                                    child: Text(tr('wallet_all_transactions'))),
+                                for (final type in const [
+                                  'deposit',
+                                  'purchase',
+                                  'subscription',
+                                  'upgrade',
+                                  'renew_limit',
+                                  'refund',
+                                  'adjustment',
+                                ])
+                                  DropdownMenuItem(
+                                      value: type,
+                                      child: Text(tr('wallet_entry_$type'))),
+                              ],
+                              onChanged: (value) {
+                                setState(() {
+                                  entryType = value;
+                                  page = 1;
+                                });
+                                load();
+                              }),
+                          Wrap(spacing: 8, children: [
+                            TextButton.icon(
+                                onPressed: () => pickStatementDate(true),
+                                icon: const Icon(SigmaIcons.calendarCheck,
+                                    size: 14),
+                                label:
+                                    Text(fromDate ?? tr('wallet_date_from'))),
+                            TextButton.icon(
+                                onPressed: () => pickStatementDate(false),
+                                icon: const Icon(SigmaIcons.calendarCheck,
+                                    size: 14),
+                                label: Text(toDate ?? tr('wallet_date_to'))),
+                            if (fromDate != null || toDate != null)
+                              TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      fromDate = null;
+                                      toDate = null;
+                                      page = 1;
+                                    });
+                                    load();
+                                  },
+                                  child: Text(tr('wallet_clear_dates')))
+                          ]),
+                        ]),
+                  ),
                   for (final item in pagedItems('purchase_entries'))
-                    card(ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                            '${entryLabel(item)}${item['package_name'] == null ? '' : ' · ${item['package_name']}'}'),
-                        subtitle: Text(
-                            '${tr('wallet_credit')}: ${money(item['credited_amount'] ?? item['credit'])} · ${tr('wallet_debit')}: ${money(item['debit'])}\n${tr('purchase_wallet')}: ${money(item['balance'])} · ${item['created_at']}\n${paymentLabel(item['payment_method'])} · ${item['reference_label'] ?? item['reference'] ?? item['transaction_id']}\n${list(item['orders']).map((o) => 'طلب #${o['order_id']}').join('\n')}${item['customer_note'] == null ? '' : '\nملاحظة الإدارة: ${item['customer_note']}'}'))),
+                    entryRow(item as Map),
                   if (pagedItems('purchase_entries').isEmpty)
-                    Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(tr('wallet_no_filtered_entries'))),
+                    empty(tr('wallet_no_filtered_entries')),
                   pagination('purchase_entries', false),
                 ])));
 }

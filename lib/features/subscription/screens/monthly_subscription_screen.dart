@@ -1,3 +1,7 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_section.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/screens/customer_wallet_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/features/profile/controllers/profile_contrroller.dart';
@@ -135,6 +139,9 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
     final amount = double.tryParse(
       item[renew ? 'renewal_price' : 'package_price'].toString(),
     ) ?? 0;
+    // Nothing is charged before the customer confirms the wallet payment.
+    if (!await confirmWalletPayment(item, amount, renew) || !mounted) return;
+    if (busy || pendingTransaction != null) return;
     pendingTransaction = {
       'request_key': requestKey,
       'operation': renew ? 'renew_limit' : 'purchase',
@@ -148,6 +155,79 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
       'expected_revision': subscription['limit_revision'] ?? 0,
     };
     await sendPending();
+  }
+
+  Future<void> openWallet() async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const CustomerWalletScreen()));
+    if (mounted) await load();
+  }
+
+  Future<bool> confirmWalletPayment(Map item, double amount, bool renew) async {
+    final balance = double.tryParse('${data?['purchase_balance']}');
+    final short = balance != null && balance < amount;
+    final active = subscription['active'] == true;
+    final current = active && subscription['package_id'] == item['id'];
+    String money(double value) =>
+        '${NumberFormat('#,##0.###', 'ar').format(value)} ج.م';
+    final title = renew
+        ? 'تجديد حد الباقة'
+        : current
+            ? 'تجديد الباقة'
+            : active
+                ? 'ترقية الباقة'
+                : 'الاشتراك في الباقة';
+    Widget line(String label, String value, [Color? color]) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Expanded(
+                child: Text(label,
+                    style: const TextStyle(color: SigmaCare.muted))),
+            Text(value,
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: color ?? SigmaCare.ink)),
+          ]),
+        );
+    final accepted = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+              title: Text(title),
+              content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    line('الباقة', '${item['name']}'),
+                    line('المبلغ', money(amount), SigmaCare.primary),
+                    line('طريقة الدفع', 'رصيد المحفظة'),
+                    if (balance != null) line('رصيدك الآن', money(balance)),
+                    if (balance != null && !short)
+                      line('رصيدك بعد الخصم', money(balance - amount)),
+                    const SizedBox(height: 8),
+                    Text(
+                        short
+                            ? 'رصيد المحفظة غير كافٍ. اشحن المحفظة ثم أعد المحاولة.'
+                            : renew
+                                ? 'يعود حد باقتك كاملًا ويبقى تاريخ الانتهاء كما هو.'
+                                : 'تبدأ مدة جديدة 30 يومًا من الآن.',
+                        style: TextStyle(
+                            fontSize: 12.5,
+                            color:
+                                short ? SigmaCare.danger : SigmaCare.muted)),
+                  ]),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('إلغاء')),
+                FilledButton(
+                    onPressed: () {
+                      Navigator.pop(ctx, !short);
+                      if (short) openWallet();
+                    },
+                    child: Text(short ? 'شحن المحفظة' : 'تأكيد الدفع')),
+              ],
+            ));
+    return accepted == true;
   }
 
   Future<void> sendPending() async {
@@ -176,81 +256,121 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
     });
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('الباقات الشهرية')),
-      body: RefreshIndicator(
-          onRefresh: load,
-          child: ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.all(20),
-              children: [
-                if (error != null)
-                  Semantics(
-                      liveRegion: true,
-                      child: Column(children: [
-                        Text(error!,
-                            style: TextStyle(
-                                color: Theme.of(context).colorScheme.error)),
-                        TextButton(
-                            onPressed: busy
-                                ? null
-                                : (pendingTransaction == null
-                                    ? load
-                                    : sendPending),
-                            child: Text(pendingTransaction == null
-                                ? 'إعادة تحميل البيانات'
-                                : 'إعادة إرسال العملية نفسها'))
-                      ])),
-                if (data == null && error == null)
-                  const Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Center(child: CircularProgressIndicator())),
-                if (data != null) ...[
+  Widget walletCard() {
+    final balance = double.tryParse('${data?['purchase_balance']}');
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+          color: SigmaCare.primaryLight,
+          borderRadius: BorderRadius.circular(SigmaCare.radiusCard)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(SigmaIcons.wallet2, color: SigmaCare.primary, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                const Text('رصيد المحفظة',
+                    style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
+                if (balance != null)
                   Text(
-                      'تُخصم معاملات الباقات مباشرة من رصيد محفظة المنصة وتُفعّل فورًا.'),
-                  if (subscription['active'] == true)
-                    const Text(
-                        'الترقية بسعر الباقة الأعلى كاملًا، مع الحفاظ على تاريخ انتهاء الاشتراك الحالي.'),
-                  TextButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const CustomerWalletScreen())),
-                      icon: const Icon(Icons.account_balance_wallet_outlined),
-                      label: const Text('شحن محفظة المنصة')),
-                  if (subscription['legacy_open_payment'] != null)
-                    const Text(
-                        'توجد عملية سابقة محفوظة في السجل. لا تُخصم تلقائيًا؛ تابع حالتها مع الإدارة.'),
-                  MonthlySubscriptionSummary(
-                      subscription: subscription, busy: busy, onCheckout: null),
-                  if (data?['packages'] != null)
-                    MonthlyPackageChoices(
-                        data: data!,
-                        busy: busy || pendingTransaction != null,
-                        onRenew: (packageId) =>
-                            checkout(packageId: packageId, renew: true),
-                        onBuy: (packageId) => checkout(packageId: packageId)),
-                  const SizedBox(height: 32),
-                  Text('سجل دفعات الاشتراك',
-                      style: Theme.of(context).textTheme.titleLarge),
-                  for (final payment
-                      in (data!['payments'] as Map?)?['data'] as List? ?? [])
-                    ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                            '${payment['quoted_amount']} ${payment['currency_code']}'),
-                        subtitle: Text('${{
-                          'draft': 'لم يُرسل الدفع بعد',
-                          'pending_review': 'الدفع قيد المراجعة',
-                          'approved': 'تم اعتماد الدفع',
-                          'rejected': 'رُفض الدفع',
-                          'cancelled': 'ملغى'
-                        }[payment['status']]}${payment['review_note'] == null ? '' : '\n${payment['review_note']}'}'),
-                        trailing: Text('#${payment['id']}')),
-                ],
-              ])));
+                      '${NumberFormat('#,##0.###', 'ar').format(balance)} ج.م',
+                      style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: SigmaCare.primary)),
+              ])),
+          TextButton(
+              onPressed: busy ? null : openWallet,
+              child: const Text('شحن محفظة المنصة')),
+        ]),
+        const SizedBox(height: 6),
+        const Text(
+            'تُخصم معاملات الباقات مباشرة من رصيد محفظة المنصة وتُفعّل فورًا.',
+            style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
+        if (subscription['active'] == true)
+          const Text('الترقية أو تجديد الباقة تبدأ مدة جديدة 30 يومًا من تاريخ الدفع.',
+              style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
+      ]),
+    );
+  }
+
+  static const _paymentStates = {
+    'draft': 'لم يُرسل الدفع بعد',
+    'pending_review': 'الدفع قيد المراجعة',
+    'approved': 'تم اعتماد الدفع',
+    'rejected': 'رُفض الدفع',
+    'cancelled': 'ملغى'
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final payments =
+        (data?['payments'] as Map?)?['data'] as List? ?? const [];
+    return Scaffold(
+        appBar: AppBar(title: const Text('الباقات'), centerTitle: true),
+        body: RefreshIndicator(
+            onRefresh: load,
+            child: ListView(
+                controller: scrollController,
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (error != null)
+                    Semantics(
+                        liveRegion: true,
+                        child: Column(children: [
+                          Text(error!,
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error)),
+                          TextButton(
+                              onPressed: busy
+                                  ? null
+                                  : (pendingTransaction == null
+                                      ? load
+                                      : sendPending),
+                              child: Text(pendingTransaction == null
+                                  ? 'إعادة تحميل البيانات'
+                                  : 'إعادة إرسال العملية نفسها'))
+                        ])),
+                  if (data == null && error == null)
+                    const Padding(
+                        padding: EdgeInsets.all(40),
+                        child: Center(child: CircularProgressIndicator())),
+                  if (data != null) ...[
+                    walletCard(),
+                    if (subscription['legacy_open_payment'] != null)
+                      const Text(
+                          'توجد عملية سابقة محفوظة في السجل. لا تُخصم تلقائيًا؛ تابع حالتها مع الإدارة.'),
+                    const SizedBox(height: 12),
+                    MonthlySubscriptionSummary(
+                        subscription: subscription,
+                        busy: busy,
+                        onCheckout: null),
+                    if (data?['packages'] != null)
+                      MonthlyPackageChoices(
+                          data: data!,
+                          busy: busy || pendingTransaction != null,
+                          onRenew: (packageId) =>
+                              checkout(packageId: packageId, renew: true),
+                          onBuy: (packageId) =>
+                              checkout(packageId: packageId)),
+                    if (payments.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      SigmaSection(
+                          title: 'سجل دفعات الاشتراك',
+                          margin: EdgeInsets.zero,
+                          children: [
+                            for (final payment in payments)
+                              SigmaMenuTile(
+                                  icon: SigmaIcons.receipt,
+                                  title:
+                                      '${payment['terms_name'] ?? 'باقة'} · ${payment['quoted_amount']} ${payment['currency_code']}',
+                                  subtitle:
+                                      '${_paymentStates[payment['status']] ?? payment['status']} · \u2066#${payment['id']}\u2069${payment['review_note'] == null ? '' : '\n${payment['review_note']}'}'),
+                          ]),
+                    ],
+                  ],
+                ])));
+  }
 }

@@ -1,3 +1,6 @@
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_section.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/sigma_date.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
@@ -115,16 +118,19 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
             for (final conversation in (conversations ?? <SupportTicketModel>[])
                 .where((conversation) =>
                     conversation.purpose != 'account_activation'))
-              ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(conversation.subject ?? 'محادثة الدعم'),
-                  subtitle: Text(conversation.updatedAt ?? ''),
-                  trailing: const Icon(Icons.chevron_left),
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => SupportConversationScreen(
-                              supportTicketModel: conversation)))),
+              SigmaSection(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  children: [
+                    SigmaMenuTile(
+                        icon: SigmaIcons.chatDots,
+                        title: conversation.subject ?? 'محادثة الدعم',
+                        subtitle: sigmaDate(conversation.updatedAt),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => SupportConversationScreen(
+                                    supportTicketModel: conversation)))),
+                  ]),
           ])),
       bottomNavigationBar: SafeArea(
           child: Padding(

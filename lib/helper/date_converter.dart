@@ -36,7 +36,8 @@ class DateConverter {
   }
 
   static String localDateToIsoStringAMPMOrder(DateTime dateTime) {
-    return DateFormat('dd MMM yyyy, h:mm a ').format(dateTime.toLocal());
+    // Isolated left to right so Arabic text does not reorder the date.
+    return '\u2066${DateFormat('dd MMM yyyy, h:mm a').format(dateTime.toLocal())}\u2069';
   }
 
   static String isoStringToLocalTimeOnly(String dateTime) {

@@ -139,6 +139,10 @@ void main() {
     }
     await tester.tap(button);
     await tester.pumpAndSettle();
+    // The wallet is charged only after the confirmation dialog.
+    expect(adapter.bodies, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'تأكيد الدفع'));
+    await tester.pumpAndSettle();
     tester
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position

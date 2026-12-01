@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:intl/intl.dart';
 
+/// The package cards. Every action is paid from the wallet balance: subscribe or
+/// upgrade, renew the current package, or renew only its credit limit. There is
+/// no limit purchase or increase.
 class MonthlyPackageChoices extends StatefulWidget {
   final Map<String, dynamic> data;
   final bool busy;
@@ -22,39 +26,51 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
   String money(dynamic value) =>
       NumberFormat('#,##0.###', 'ar').format(number(value));
 
+  Widget _fact(IconData icon, String label, String value) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(children: [
+          Icon(icon, size: 15, color: SigmaCare.primary),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(label,
+                  style:
+                      const TextStyle(fontSize: 12.5, color: SigmaCare.muted))),
+          Text(value,
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: SigmaCare.ink)),
+        ]),
+      );
+
+  ButtonStyle get _buttonShape => ButtonStyle(
+        minimumSize: WidgetStateProperty.all(const Size.fromHeight(46)),
+        shape: WidgetStateProperty.all(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SigmaCare.radiusControl))),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     final sub = widget.data['subscription'] as Map? ?? {};
     final allowance = sub['allowance'] as Map? ?? {};
     final active = sub['active'] == true;
     final pending = sub['open_payment'] as Map?;
     final locked = widget.busy;
     final packages = widget.data['packages'] as List? ?? [];
-    final accent = dark ? const Color(0xFFFFB985) : SigmaCare.primary;
-    final muted = theme.colorScheme.onSurfaceVariant;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 24),
-      Text('باقة تناسبك، وحد ائتماني أكبر',
-          style: theme.textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 10),
-      Text('الحد الائتماني ليس رصيدًا في المحفظة، وتُدفع قيمة الطلب كاملة.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-      if (active)
-        Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('طوّر باقتك على راحتك',
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Text(
-                  'اختر باقة أعلى للترقية، أو جدد حد باقتك الحالية.',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-            ])),
+      const Padding(
+        padding: EdgeInsets.only(top: 20),
+        child: Text('اختر الباقة',
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: SigmaCare.ink)),
+      ),
+      const Padding(
+        padding: EdgeInsets.only(top: 4),
+        child: Text('الحد الائتماني ليس رصيدًا في المحفظة، وتُدفع قيمة الطلب كاملة.',
+            style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
+      ),
       if (packages.isEmpty)
         const Padding(
             padding: EdgeInsets.all(24),
@@ -83,95 +99,89 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
               (p['id'] != sub['package_id'] &&
                   number(p['purchase_limit']) >
                       number(allowance['base_limit']));
-          final emphasized = i % 3 == 1;
-          final border = current
-              ? SigmaCare.success
-              : selected
-                  ? theme.colorScheme.primary
-                  : emphasized
-                      ? accent
-                      : theme.dividerColor;
+          final description = '${p['description'] ?? ''}'.trim();
           return Container(
-              margin: const EdgeInsets.only(top: 18),
-              padding: const EdgeInsets.all(24),
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                  color: emphasized
-                      ? (dark
-                          ? const Color(0xFF35261D)
-                          : SigmaCare.primaryLight)
-                      : theme.colorScheme.surface,
+                  color: SigmaCare.surface,
                   border: Border.all(
-                      color: border, width: current || selected ? 2 : 1),
-                  borderRadius: BorderRadius.circular(14)),
+                      color: current
+                          ? SigmaCare.success
+                          : selected
+                              ? SigmaCare.primary
+                              : SigmaCare.subtleBorder,
+                      width: current || selected ? 1.6 : 1),
+                  borderRadius: BorderRadius.circular(SigmaCare.radiusShelf)),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(children: [
                       Expanded(
                           child: Text('$title',
-                              style: theme.textTheme.headlineSmall
-                                  ?.copyWith(fontWeight: FontWeight.w800))),
+                              style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: SigmaCare.ink))),
                       if (current || selected)
                         Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                                 color: current
                                     ? const Color(0xFFE4F4EA)
-                                    : theme.colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(8)),
+                                    : SigmaCare.primaryLight,
+                                borderRadius: BorderRadius.circular(
+                                    SigmaCare.radiusPill)),
                             child: Text(
                                 current ? 'مدفوع · الباقة الحالية' : 'مختارة',
-                                style: theme.textTheme.labelSmall?.copyWith(
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
                                     color: current
                                         ? SigmaCare.success
-                                        : theme
-                                            .colorScheme.onPrimaryContainer))),
+                                        : SigmaCare.primary))),
                     ]),
-                    const SizedBox(height: 12),
-                    Text(
-                        '${p['description'] ?? 'باقة بحد ائتماني يناسب احتياجاتك.'}',
-                        style:
-                            theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                    const SizedBox(height: 22),
+                    if (description.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(description,
+                            style: const TextStyle(
+                                fontSize: 12.5, color: SigmaCare.muted)),
+                      ),
+                    const SizedBox(height: 8),
                     Text('${money(price)} ج.م',
-                        style: theme.textTheme.headlineLarge
-                            ?.copyWith(fontWeight: FontWeight.w800)),
-                    Text('سعر الباقة',
-                        style:
-                            theme.textTheme.bodySmall?.copyWith(color: muted)),
-                    const SizedBox(height: 20),
+                        style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: SigmaCare.primary)),
+                    _fact(SigmaIcons.creditCard2Front, 'الحد الائتماني',
+                        '${money(capacity)} ج.م'),
+                    _fact(SigmaIcons.calendarCheck, 'مدة الاشتراك الجديد',
+                        '30 يومًا'),
+                    const SizedBox(height: 14),
                     if (!current && eligible)
-                      FilledButton(
-                          style: FilledButton.styleFrom(
-                              backgroundColor: emphasized
-                                  ? SigmaCare.primary
-                                  : SigmaCare.ink,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(48)),
+                      FilledButton.icon(
+                          style: _buttonShape,
                           onPressed: locked
                               ? null
                               : () => widget.onBuy(p['id'] as int),
-                          child: Text(active
+                          icon: const Icon(SigmaIcons.wallet2, size: 16),
+                          label: Text(active
                               ? 'ترقية من رصيد المحفظة'
                               : 'اشتراك من رصيد المحفظة'))
-                    else
-                      Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                              current
-                                  ? 'باقتك الحالية'
-                                  : 'باقة غير متاحة للترقية',
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(color: muted))),
-                    const SizedBox(height: 20),
-                    if (current) ...[
-                      Text('تجديد الحد فقط؛ يبقى تاريخ انتهاء الباقة كما هو.',
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: muted)),
+                    else if (current) ...[
+                      FilledButton.icon(
+                          style: _buttonShape,
+                          onPressed: locked || number(p['package_price']) <= 0
+                              ? null
+                              : () => widget.onBuy(p['id'] as int),
+                          icon: const Icon(SigmaIcons.arrowRepeat, size: 16),
+                          label: Text(
+                              'تجديد الباقة بـ${money(p['package_price'])} ج.م')),
                       const SizedBox(height: 8),
                       OutlinedButton(
+                          style: _buttonShape,
                           onPressed: locked ||
                                   widget.onRenew == null ||
                                   number(p['renewal_price']) <= 0
@@ -180,26 +190,17 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                           child: Text(number(p['renewal_price']) > 0
                               ? 'تجديد الحد بـ${money(p['renewal_price'])} ج.م'
                               : 'رسوم تجديد الحد لم تُحدد بعد')),
-                      const SizedBox(height: 12),
-                    ],
-                    Text('الاشتراك الجديد: 30 يومًا',
-                        style:
-                            theme.textTheme.bodySmall?.copyWith(color: muted)),
-                    Divider(color: theme.dividerColor),
-                    const SizedBox(height: 12),
-                    Row(children: [
-                      Icon(Icons.check_circle_outline, color: accent, size: 20),
-                      const SizedBox(width: 8),
-                      const Text('الحد الائتماني')
-                    ]),
-                    const SizedBox(height: 8),
-                    Text('${money(capacity)} ج.م',
-                        style: theme.textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Text('حد متاح للشراء، وليس رصيدًا في المحفظة.',
-                        style:
-                            theme.textTheme.bodySmall?.copyWith(color: muted)),
+                      const SizedBox(height: 6),
+                      const Text(
+                          'تجديد الحد يعيد حد باقتك كما هو، ويبقى تاريخ الانتهاء دون تغيير.',
+                          textAlign: TextAlign.center,
+                          style:
+                              TextStyle(fontSize: 11.5, color: SigmaCare.muted)),
+                    ] else
+                      const Text('باقة غير متاحة للترقية',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 12.5, color: SigmaCare.muted)),
                   ]));
         }),
     ]);

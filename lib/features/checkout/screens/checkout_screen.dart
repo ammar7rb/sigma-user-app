@@ -338,7 +338,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                 MaterialPageRoute<void>(
                                     builder: (_) =>
                                         const MonthlySubscriptionScreen())),
-                            child: const Text('الاشتراك الشهري')),
+                            child: const Text('الباقات')),
                         TextButton(
                             onPressed: () => Navigator.of(context).pop(),
                             child: const Text('العودة إلى السلة')),
