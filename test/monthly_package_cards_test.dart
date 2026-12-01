@@ -110,7 +110,7 @@ void main() {
                           ]
                         },
                         onBuy: (package) => chosenPackage = package))))));
-    final button = find.text('اشتراك من رصيد المحفظة');
+    final button = find.text('اشترك الآن');
     expect(button, findsOneWidget);
     expect(find.text('باقة غير متاحة للاشتراك'), findsOneWidget);
     await tester.ensureVisible(button);
