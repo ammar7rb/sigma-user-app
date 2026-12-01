@@ -14,7 +14,7 @@
   "total_amount_due": "Total due",
   "via": "via",
   "you_denied": "Permission denied",
-  "checkout_shipping_hint": "Add a shipping address and choose normal or Sigma shipping to see payment options.",
+  "checkout_shipping_hint": "Add the shipping address",
   "wallet_my_wallet": "Wallet",
   "wallet_make_deposit": "Deposit to wallet balance",
   "wallet_deposit_history": "Deposits",

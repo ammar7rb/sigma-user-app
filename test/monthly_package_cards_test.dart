@@ -70,7 +70,9 @@ void main() {
                             },
                             onBuy: (package) =>
                                 chosenPackage = package)))))));
-    expect(find.text('مدفوع · الباقة الحالية'), findsOneWidget);
+    expect(find.text('الباقة الحالية'), findsOneWidget);
+    expect(find.text('تجديد تلقائي'), findsOneWidget);
+    expect(find.textContaining('تجديد الباقة'), findsNothing);
     expect(find.text('الاشتراك في الباقة'), findsNothing);
     expect(find.textContaining('حد الشراء'), findsNothing);
     expect(find.textContaining('المدة 30'), findsNothing);

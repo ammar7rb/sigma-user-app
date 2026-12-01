@@ -157,6 +157,26 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
     await sendPending();
   }
 
+  Future<void> enableAutoRenew() async {
+    if (busy || pendingTransaction != null) return;
+    var enabled = false;
+    await act(() async {
+      await api.post('/api/v1/customer/subscription/auto-renew',
+          data: {'auto_renew': 1});
+      enabled = true;
+    });
+    if (!enabled || !mounted) return;
+    await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+                title: const Text('تم تفعيل التجديد التلقائي'),
+                actions: [
+                  FilledButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('حسنًا'))
+                ]));
+  }
+
   Future<void> openWallet() async {
     await Navigator.push(context,
         MaterialPageRoute(builder: (_) => const CustomerWalletScreen()));
@@ -167,16 +187,13 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
     final balance = double.tryParse('${data?['purchase_balance']}');
     final short = balance != null && balance < amount;
     final active = subscription['active'] == true;
-    final current = active && subscription['package_id'] == item['id'];
     String money(double value) =>
         '${NumberFormat('#,##0.###', 'ar').format(value)} ج.م';
     final title = renew
         ? 'تجديد حد الباقة'
-        : current
-            ? 'تجديد الباقة'
-            : active
-                ? 'ترقية الباقة'
-                : 'الاشتراك في الباقة';
+        : active
+            ? 'ترقية الباقة'
+            : 'الاشتراك في الباقة';
     Widget line(String label, String value, [Color? color]) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
@@ -283,15 +300,8 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
               ])),
           TextButton(
               onPressed: busy ? null : openWallet,
-              child: const Text('شحن محفظة المنصة')),
+              child: const Text('إيداع رصيد المحفظة')),
         ]),
-        const SizedBox(height: 6),
-        const Text(
-            'تُخصم معاملات الباقات مباشرة من رصيد محفظة المنصة وتُفعّل فورًا.',
-            style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
-        if (subscription['active'] == true)
-          const Text('الترقية أو تجديد الباقة تبدأ مدة جديدة 30 يومًا من تاريخ الدفع.',
-              style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
       ]),
     );
   }
@@ -342,6 +352,13 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
                     if (subscription['legacy_open_payment'] != null)
                       const Text(
                           'توجد عملية سابقة محفوظة في السجل. لا تُخصم تلقائيًا؛ تابع حالتها مع الإدارة.'),
+                    if (subscription['active'] != true &&
+                        data?['auto_renew_waiting'] == true)
+                      const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: Text(
+                              'التجديد التلقائي مفعّل. باقتك متوقفة، وبمجرد إيداع قيمتها في المحفظة تتجدد تلقائيًا.',
+                              style: TextStyle(color: SigmaCare.warning))),
                     const SizedBox(height: 12),
                     MonthlySubscriptionSummary(
                         subscription: subscription,
@@ -351,6 +368,7 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
                       MonthlyPackageChoices(
                           data: data!,
                           busy: busy || pendingTransaction != null,
+                          onAutoRenew: enableAutoRenew,
                           onRenew: (packageId) =>
                               checkout(packageId: packageId, renew: true),
                           onBuy: (packageId) =>

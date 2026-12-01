@@ -41,12 +41,6 @@ class MonthlySubscriptionSummary extends StatelessWidget {
                       style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: SigmaCare.success))),
-              const Icon(Icons.check_circle,
-                  size: 16, color: SigmaCare.success),
-              const SizedBox(width: 4),
-              Text('مدفوع',
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(color: SigmaCare.success))
             ]),
             const SizedBox(height: 4),
             Text(

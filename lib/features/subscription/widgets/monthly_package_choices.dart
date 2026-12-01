@@ -3,20 +3,22 @@ import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:intl/intl.dart';
 
-/// The package cards. Every action is paid from the wallet balance: subscribe or
-/// upgrade, renew the current package, or renew only its credit limit. There is
-/// no limit purchase or increase.
+/// The package cards. Everything is paid from the wallet balance: subscribe or
+/// upgrade, turn on automatic renewal for the current package, or renew only its
+/// credit limit (own price, same end date). There is no limit purchase.
 class MonthlyPackageChoices extends StatefulWidget {
   final Map<String, dynamic> data;
   final bool busy;
   final void Function(int packageId) onBuy;
   final void Function(int packageId)? onRenew;
+  final VoidCallback? onAutoRenew;
   const MonthlyPackageChoices(
       {super.key,
       required this.data,
       required this.busy,
       required this.onBuy,
-      this.onRenew});
+      this.onRenew,
+      this.onAutoRenew});
   @override
   State<MonthlyPackageChoices> createState() => _MonthlyPackageChoicesState();
 }
@@ -65,11 +67,6 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: SigmaCare.ink)),
-      ),
-      const Padding(
-        padding: EdgeInsets.only(top: 4),
-        child: Text('الحد الائتماني ليس رصيدًا في المحفظة، وتُدفع قيمة الطلب كاملة.',
-            style: TextStyle(fontSize: 12, color: SigmaCare.muted)),
       ),
       if (packages.isEmpty)
         const Padding(
@@ -134,7 +131,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                                 borderRadius: BorderRadius.circular(
                                     SigmaCare.radiusPill)),
                             child: Text(
-                                current ? 'مدفوع · الباقة الحالية' : 'مختارة',
+                                current ? 'الباقة الحالية' : 'مختارة',
                                 style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -171,14 +168,18 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                               ? 'ترقية من رصيد المحفظة'
                               : 'اشتراك من رصيد المحفظة'))
                     else if (current) ...[
-                      FilledButton.icon(
-                          style: _buttonShape,
-                          onPressed: locked || number(p['package_price']) <= 0
-                              ? null
-                              : () => widget.onBuy(p['id'] as int),
-                          icon: const Icon(SigmaIcons.arrowRepeat, size: 16),
-                          label: Text(
-                              'تجديد الباقة بـ${money(p['package_price'])} ج.م')),
+                      if (widget.data['auto_renew_enabled'] == true)
+                        FilledButton.icon(
+                            style: _buttonShape,
+                            onPressed: null,
+                            icon: const Icon(SigmaIcons.checkCircleFill, size: 16),
+                            label: const Text('التجديد التلقائي مفعّل'))
+                      else
+                        FilledButton.icon(
+                            style: _buttonShape,
+                            onPressed: locked ? null : widget.onAutoRenew,
+                            icon: const Icon(SigmaIcons.arrowRepeat, size: 16),
+                            label: const Text('تجديد تلقائي')),
                       const SizedBox(height: 8),
                       OutlinedButton(
                           style: _buttonShape,
@@ -188,7 +189,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                               ? null
                               : () => widget.onRenew!(p['id'] as int),
                           child: Text(number(p['renewal_price']) > 0
-                              ? 'تجديد الحد بـ${money(p['renewal_price'])} ج.م'
+                              ? 'تجديد الحد الائتماني بـ${money(p['renewal_price'])} ج.م'
                               : 'رسوم تجديد الحد لم تُحدد بعد')),
                       const SizedBox(height: 6),
                       const Text(

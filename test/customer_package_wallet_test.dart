@@ -128,7 +128,7 @@ void main() {
   }
 
   Future<void> renew(WidgetTester tester) async {
-    final button = find.widgetWithText(OutlinedButton, 'تجديد الحد بـ25 ج.م');
+    final button = find.widgetWithText(OutlinedButton, 'تجديد الحد الائتماني بـ25 ج.م');
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     for (var scroll = 0;
@@ -190,7 +190,7 @@ void main() {
     await renew(tester);
     expect(adapter.completed, isFalse);
     expect(find.textContaining('رصيد محفظة المنصة غير كاف'), findsOneWidget);
-    expect(find.text('شحن محفظة المنصة'), findsOneWidget);
+    expect(find.text('إيداع رصيد المحفظة'), findsOneWidget);
     expect(find.textContaining('إنستا'), findsNothing);
     expect(tester.takeException(), isNull);
   });

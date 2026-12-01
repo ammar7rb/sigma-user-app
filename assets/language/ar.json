@@ -14,7 +14,7 @@
   "total_amount_due": "إجمالي المبلغ المستحق",
   "via": "عبر",
   "you_denied": "تم رفض الإذن",
-  "checkout_shipping_hint": "أضف عنوان الشحن ثم اختر شحن عادي أو شحن سيجما لعرض خيارات الدفع.",
+  "checkout_shipping_hint": "أضف عنوان الشحن",
   "wallet_my_wallet": "المحفظة",
   "wallet_make_deposit": "إيداع في رصيد المحفظة",
   "wallet_deposit_history": "الإيداعات",
