@@ -81,7 +81,7 @@ class _AccountOverviewSection extends StatelessWidget {
                 Row(children: [
                   Expanded(
                     child: _BalanceCard(
-                      title: getTranslated('purchase_balance', context) ??
+                      title: getTranslated('wallet_balance', context) ??
                           'Wallet Balance',
                       value:
                           '${_compact(data!.purchaseBalance)} ${getTranslated('egp_short', context) ?? 'EGP'}',
@@ -242,6 +242,10 @@ class _MoreScreenState extends State<MoreScreen> {
             title: Text(arabic ? ar : en),
             trailing: const Icon(Icons.chevron_right_rounded, color: SigmaCare.muted),
             onTap: action);
+    Widget localizedMenu(IconData icon, String key, VoidCallback action) {
+      final label = getTranslated(key, context)!;
+      return menu(icon, label, label, action);
+    }
     return Scaffold(
         body: SigmaResponsiveContent(
             child: RefreshIndicator(
@@ -256,19 +260,19 @@ class _MoreScreenState extends State<MoreScreen> {
                         error: _walletOverviewError,
                         onRetry: _loadWalletOverview,
                         onChanged: _loadWalletOverview),
-                    menu(SigmaIcons.person, 'الملف الشخصي', 'Profile',
+                    localizedMenu(SigmaIcons.person, 'account_profile',
                         () => RouterHelper.getProfileScreen1Route(action: RouteAction.push)),
-                    menu(SigmaIcons.boxSeam, 'الطلبات', 'Orders',
+                    localizedMenu(SigmaIcons.boxSeam, 'account_orders',
                         () => RouterHelper.getOrderScreenRoute(action: RouteAction.push)),
-                    menu(SigmaIcons.wallet2, 'المحفظة', 'Wallet',
+                    localizedMenu(SigmaIcons.wallet2, 'account_wallet',
                         () => RouterHelper.getWalletRoute(action: RouteAction.push)),
-                    menu(SigmaIcons.calendarCheck, 'الاشتراكات', 'Subscriptions',
+                    localizedMenu(SigmaIcons.calendarCheck, 'account_subscriptions',
                         () => RouterHelper.getMonthlySubscriptionRoute(action: RouteAction.push)),
-                    menu(Icons.settings_outlined, 'الإعدادات', 'Settings',
+                    localizedMenu(Icons.settings_outlined, 'account_settings',
                         () => RouterHelper.getSettingsRoute(action: RouteAction.push)),
-                    menu(SigmaIcons.chatDots, 'الرسائل والدعم الفني', 'Messages & support',
+                    localizedMenu(SigmaIcons.chatDots, 'account_support',
                         () => RouterHelper.getSupportTicketRoute(action: RouteAction.push)),
-                    menu(SigmaIcons.boxArrowLeft, 'تسجيل الخروج', 'Sign out',
+                    localizedMenu(SigmaIcons.boxArrowLeft, 'account_sign_out',
                         () => showModalBottomSheet<void>(
                             context: context,
                             backgroundColor: Colors.transparent,
@@ -279,7 +283,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     menu(SigmaIcons.boxArrowLeft, 'تسجيل الدخول', 'Sign in',
                         () => RouterHelper.getLoginRoute(action: RouteAction.push)),
                   ],
-                  menu(SigmaIcons.boxSeam, 'تتبع الطلبات', 'Track orders',
+                  localizedMenu(SigmaIcons.boxSeam, 'orders_track',
                       () => RouterHelper.getGuestTrackOrderRoute(action: RouteAction.push)),
                   menu(SigmaIcons.creditCard2Front, 'اشترِ الآن وادفع لاحقًا', 'Buy now, pay later',
                       () => Navigator.of(context).push(MaterialPageRoute<void>(

@@ -45,7 +45,6 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Directionality.of(context) == TextDirection.rtl;
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
@@ -63,7 +62,7 @@ class _OrderScreenState extends State<OrderScreen> {
           );
         },
         child: Scaffold(
-         appBar: CustomAppBar(title: getTranslated('order', context), isBackButtonExist: widget.isBacButtonExist,
+         appBar: CustomAppBar(title: getTranslated('account_orders', context), isBackButtonExist: widget.isBacButtonExist,
          onBackPressed: () {
            if(widget.fromPlaceOrder) {
              RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
@@ -80,11 +79,11 @@ class _OrderScreenState extends State<OrderScreen> {
 
                 Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
                   child: Row(children: [
-                    OrderTypeButton(text: ar ? 'طلبات نشطة' : 'Active', index: 0),
+                    OrderTypeButton(text: getTranslated('orders_active', context)!, index: 0),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
-                    OrderTypeButton(text: ar ? 'طلبات سابقة' : 'Past', index: 1),
+                    OrderTypeButton(text: getTranslated('orders_past', context)!, index: 1),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
-                    OrderTypeButton(text: ar ? 'تتبع الطلبات' : 'Track orders', index: 2)])),
+                    OrderTypeButton(text: getTranslated('orders_track', context)!, index: 2)])),
 
 
 

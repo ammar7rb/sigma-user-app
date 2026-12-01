@@ -629,9 +629,7 @@ class CartScreenState extends State<CartScreen> {
                                                   vertical:
                                                       Dimensions.fontSizeSmall),
                                               child: Text(
-                                                  Directionality.of(context) == TextDirection.rtl
-                                                      ? 'متابعة الدفع'
-                                                      : 'Continue to payment',
+                                                  getTranslated('continue_to_payment', context)!,
                                                   style: titilliumSemiBold
                                                       .copyWith(
                                                           fontSize: Dimensions

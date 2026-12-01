@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
@@ -13,8 +14,7 @@ class GuestTrackOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: CustomAppBar(title: Directionality.of(context) == TextDirection.rtl
-        ? 'تتبع الطلبات' : 'Track orders'),
+    appBar: CustomAppBar(title: getTranslated('orders_track', context)!),
     body: GuestOrderTrackingForm(orderId: orderId, phone: phone),
   );
 }

@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
@@ -43,7 +44,7 @@ class CustomerOrderState extends StatelessWidget {
       await _refresh(context);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(withRefund ? 'تم طلب إلغاء الطلب ورد المبلغ.' : 'طلب الإلغاء قيد مراجعة الإدارة.')));
+            content: Text(withRefund ? 'تم طلب إلغاء الطلب ورد المبلغ.' : getTranslated('order_cancel_pending', context)!)));
       }
     } catch (_) {
       if (context.mounted) {
@@ -56,14 +57,14 @@ class CustomerOrderState extends StatelessWidget {
   Widget _cancelSection(BuildContext context) {
     if (order.id == null || !_cancellable.contains(order.orderStatus)) return const SizedBox.shrink();
     if (order.customerCancelRequestStatus == 'pending') {
-      return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('طلب الإلغاء قيد مراجعة الإدارة.'));
+      return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(getTranslated('order_cancel_pending', context)!));
     }
     if (order.customerCancelRequestStatus == 'rejected') {
-      return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('تم رفض طلب الإلغاء. يجري استكمال الطلب.'));
+      return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(getTranslated('order_cancel_rejected', context)!));
     }
     final withRefund = order.purchaseEligibility?['can_cancel_for_package'] == true;
     return Padding(
@@ -89,7 +90,7 @@ class CustomerOrderState extends StatelessWidget {
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [Icon(Icons.check_circle, color: Colors.green.shade700), const SizedBox(width: 10), Text('تم التسليم', style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.bold))]),
+        child: Row(children: [Icon(Icons.check_circle, color: Colors.green.shade700), const SizedBox(width: 10), Text(getTranslated('delivered', context)!, style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.bold))]),
       );
     }
     final refund = order.purchaseEligibility?['package_refund'];
@@ -97,7 +98,7 @@ class CustomerOrderState extends StatelessWidget {
       final complete = refund['status'] == 'completed';
       return Padding(padding: const EdgeInsets.all(16), child: Text(complete
           ? 'تم تسجيل رد المبلغ.'
-          : 'طلب رد المبلغ قيد مراجعة الإدارة.'));
+          : getTranslated('order_refund_pending', context)!));
     }
     final shipments = order.shipmentCount > 1
         ? Padding(

@@ -33,6 +33,19 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
   int loadVersion = 0;
   late String selectedWallet;
   String tr(String key) => getTranslated(key, context) ?? key;
+
+  String entryLabel(Map item) {
+    final type = item['entry_type'];
+    if (type == 'increase') return tr('wallet_entry_other');
+    final key = 'wallet_entry_$type';
+    final label = tr(key);
+    return label == key ? '${item['entry_label'] ?? item['transaction_type'] ?? ''}' : label;
+  }
+
+  String paymentLabel(dynamic method) {
+    if (method == 'محفظة المنصة') return tr('wallet_balance');
+    return method?.toString() ?? tr('wallet_not_recorded');
+  }
   String money(dynamic value) =>
       PriceConverter.convertPrice(context, double.tryParse('$value') ?? 0);
   List<dynamic> list(dynamic value) => value is List ? value : const [];
@@ -241,27 +254,21 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Text(tr('wallet_no_records'))),
                   const SizedBox(height: 20),
-                  Text(tr('wallet_history'),
+                  Text(tr('wallet_statement'),
                       style: Theme.of(context).textTheme.titleLarge),
                   pagination('deposits', true),
                   DropdownButtonFormField<String>(
                       initialValue: entryType,
-                      decoration:
-                          const InputDecoration(labelText: 'نوع العملية'),
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: tr('wallet_transaction_type')),
                       items: [
-                        const DropdownMenuItem(
-                            value: null, child: Text('كل العمليات')),
-                        for (final item in {
-                          'deposit': 'إيداع',
-                          'purchase': 'شراء منتجات',
-                          'subscription': 'اشتراك',
-                          'upgrade': 'ترقية',
-                          'renew_limit': 'تجديد الحد',
-                          'refund': 'استرداد',
-                          'adjustment': 'تسوية',
-                        }.entries)
-                          DropdownMenuItem(
-                              value: item.key, child: Text(item.value))
+                        DropdownMenuItem(
+                            value: null, child: Text(tr('wallet_all_transactions'))),
+                        for (final type in const [
+                          'deposit', 'purchase', 'subscription', 'upgrade',
+                          'renew_limit', 'refund', 'adjustment',
+                        ])
+                          DropdownMenuItem(value: type, child: Text(tr('wallet_entry_$type'))),
                       ],
                       onChanged: (value) {
                         setState(() {
@@ -273,10 +280,10 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                   Wrap(spacing: 8, children: [
                     TextButton(
                         onPressed: () => pickStatementDate(true),
-                        child: Text(fromDate ?? 'من تاريخ')),
+                        child: Text(fromDate ?? tr('wallet_date_from'))),
                     TextButton(
                         onPressed: () => pickStatementDate(false),
-                        child: Text(toDate ?? 'إلى تاريخ')),
+                        child: Text(toDate ?? tr('wallet_date_to'))),
                     TextButton(
                         onPressed: () {
                           setState(() {
@@ -286,19 +293,19 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen> {
                           });
                           load();
                         },
-                        child: const Text('مسح التاريخ'))
+                        child: Text(tr('wallet_clear_dates')))
                   ]),
                   for (final item in pagedItems('purchase_entries'))
                     card(ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                            '${item['entry_label'] ?? item['transaction_type']}${item['package_name'] == null ? '' : ' · ${item['package_name']}'}'),
+                            '${entryLabel(item)}${item['package_name'] == null ? '' : ' · ${item['package_name']}'}'),
                         subtitle: Text(
-                            '${tr('wallet_credit')}: ${money(item['credited_amount'] ?? item['credit'])} · ${tr('wallet_debit')}: ${money(item['debit'])}\n${tr('purchase_wallet')}: ${money(item['balance'])} · ${item['created_at']}\n${item['payment_method'] ?? 'طريقة الدفع غير مسجلة'} · ${item['reference_label'] ?? item['reference'] ?? item['transaction_id']}\n${list(item['orders']).map((o) => 'طلب #${o['order_id']}').join('\n')}${item['customer_note'] == null ? '' : '\nملاحظة الإدارة: ${item['customer_note']}'}'))),
+                            '${tr('wallet_credit')}: ${money(item['credited_amount'] ?? item['credit'])} · ${tr('wallet_debit')}: ${money(item['debit'])}\n${tr('purchase_wallet')}: ${money(item['balance'])} · ${item['created_at']}\n${paymentLabel(item['payment_method'])} · ${item['reference_label'] ?? item['reference'] ?? item['transaction_id']}\n${list(item['orders']).map((o) => 'طلب #${o['order_id']}').join('\n')}${item['customer_note'] == null ? '' : '\nملاحظة الإدارة: ${item['customer_note']}'}'))),
                   if (pagedItems('purchase_entries').isEmpty)
-                    const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('لا توجد حركات تطابق التصفية')),
+                    Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(tr('wallet_no_filtered_entries'))),
                   pagination('purchase_entries', false),
                 ])));
 }

@@ -454,7 +454,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                             // Extra address details are optional, like the website.
                             CustomTextFieldWidget(
                               labelText:
-                                  '${getTranslated('delivery_address', context)} (اختياري)',
+                                  getTranslated('address_extra_details', context)!,
                               hintText: getTranslated(
                                   'shipping_address_details', context),
                               inputType: TextInputType.streetAddress,
@@ -508,7 +508,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                         ? 'أدخل المنطقة'
                                         : null),
                             for (final entry in {
-                              'building_number': 'رقم المنزل',
+                              'building_number': getTranslated('address_building_number', context)!,
                               'floor': 'الدور',
                               'unit_number': 'رقم الشقة / المكتب',
                               'company_details': 'بيانات الشركة / المكتب'
@@ -527,7 +527,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                     validator: entry.key == 'building_number'
                                         ? (value) => value == null ||
                                                 value.trim().isEmpty
-                                            ? 'أدخل رقم المنزل'
+                                            ? getTranslated('address_building_required', context)!
                                             : null
                                         : null,
                                   )),
@@ -656,8 +656,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                             CustomTextFieldWidget(
                               required: true,
                               prefixIcon: Images.city,
-                              labelText: getTranslated('city', context),
-                              hintText: getTranslated('city', context),
+                              labelText: getTranslated('address_city_center', context),
+                              hintText: getTranslated('address_city_center', context),
                               inputType: TextInputType.text,
                               controller: _cityController,
                               inputAction: TextInputAction.next,
@@ -702,8 +702,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                             if (!widget.fromCheckout)
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: Text(Directionality.of(context) == TextDirection.rtl
-                                    ? 'عنوان الشحن' : 'Shipping address'),
+                                title: Text(getTranslated('shipping_address', context)!),
                                 subtitle: _isBilling ? Text(Directionality.of(context) == TextDirection.rtl
                                     ? 'عنوان الفوترة' : 'Billing address') : null,
                                 value: !_isBilling,

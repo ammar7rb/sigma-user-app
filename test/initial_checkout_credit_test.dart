@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_sixvalley_ecommerce/localization/app_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +62,21 @@ class InitialAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class LoadedArabic extends LocalizationsDelegate<AppLocalization> {
+  const LoadedArabic(this.translations);
+
+  final AppLocalization translations;
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'ar';
+
+  @override
+  Future<AppLocalization> load(Locale locale) => SynchronousFuture(translations);
+
+  @override
+  bool shouldReload(LoadedArabic old) => translations != old.translations;
+}
+
 void main() {
   late InitialAdapter adapter;
   setUp(() async {
@@ -71,12 +89,24 @@ void main() {
   });
   tearDown(() async => di.sl.reset());
   Future<void> mount(WidgetTester tester, bool loggedIn, Widget child) async {
+    final translations = AppLocalization(const Locale('ar'));
+    await tester.runAsync(translations.load);
     await tester.pumpWidget(MultiProvider(providers: [
       ChangeNotifierProvider<AuthController>(
           create: (_) => InitialAuth(loggedIn)),
       ChangeNotifierProvider<ProfileController>(
           create: (_) => InitialProfile()),
-    ], child: MaterialApp(home: Scaffold(body: child))));
+    ], child: MaterialApp(
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: [
+        LoadedArabic(translations),
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Scaffold(body: child),
+    )));
     await tester.pumpAndSettle();
   }
 

@@ -488,7 +488,7 @@ class _ProductDetailsProductListWidget extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                       vertical: Dimensions.paddingSizeExtraSmall),
                   child: TitleRowWidget(
-                      title: Directionality.of(context) == TextDirection.rtl ? 'منتجات مماثلة' : 'Similar products',
+                      title: getTranslated('similar_products', context)!,
                       isDetailsPage: true))
               : const SizedBox();
         }),

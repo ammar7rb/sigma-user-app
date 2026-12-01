@@ -231,7 +231,7 @@ class AddressItemWidget extends StatelessWidget {
               Flexible(
                   child: Text.rich(TextSpan(children: [
                 TextSpan(
-                    text: '${getTranslated('city', context)} : ',
+                    text: '${getTranslated('address_city_center', context)} : ',
                     style: textRegular.copyWith(
                       fontSize: Dimensions.fontSizeSmall,
                       color: Theme.of(context).hintColor,

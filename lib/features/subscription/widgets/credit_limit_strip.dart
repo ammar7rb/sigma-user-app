@@ -1,3 +1,4 @@
+import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'dart:async';
@@ -8,6 +9,13 @@ import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_clien
 import 'package:flutter_sixvalley_ecommerce/features/cart/controllers/cart_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/screens/monthly_subscription_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
+
+String _creditAdvice(BuildContext context, double amount) {
+  final available = getTranslated('credit_available', context);
+  final currency = getTranslated('currency_egp', context);
+  final advice = getTranslated('credit_advice', context);
+  return '$available ${amount.toStringAsFixed(2)} $currency. $advice';
+}
 
 Future<bool> validateCustomerCartLimit(
     BuildContext context, double amount) async {
@@ -32,19 +40,20 @@ Future<bool> validateCustomerCartLimit(
       return true;
     }
     if (!context.mounted) return false;
+    final creditAdvice = _creditAdvice(context, available);
     await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
                 title: Text(insufficient
-                    ? 'الحد الائتماني غير كافٍ'
-                    : 'متطلبات الشراء'),
+                    ? getTranslated('credit_insufficient', context)!
+                    : getTranslated('credit_requirements', context)!),
                 content: Text(insufficient
-                    ? 'الحد الائتماني المتاح ${available.toStringAsFixed(2)} ج.م. جدّد حدك الائتماني أو رقّي باقتك، أو قلّل المنتجات.'
-                    : '${eligibility?['message'] ?? 'أكمل تفعيل الحساب والباقة الشهرية.'}'),
+                    ? creditAdvice
+                    : eligibility?['message']?.toString() ?? getTranslated('credit_requirements_hint', context)!),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('العودة للسلة وتقليل المنتجات')),
+                      child: Text(getTranslated('credit_return_to_cart', context)!)),
                   FilledButton(
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -54,13 +63,13 @@ Future<bool> validateCustomerCartLimit(
                                 builder: (_) =>
                                     const MonthlySubscriptionScreen()));
                       },
-                      child: const Text('تجديد الحد أو الترقية'))
+                      child: Text(getTranslated('credit_renew_or_upgrade', context)!))
                 ]));
     return false;
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('تعذر التحقق من الحد. أعد المحاولة قبل الدفع.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(getTranslated('credit_check_failed', context)!)));
     }
     return false;
   }
@@ -135,7 +144,7 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
     if (failed) {
       return TextButton(
           onPressed: load,
-          child: const Text('تعذر تحميل الحد الائتماني. إعادة المحاولة'));
+          child: Text(getTranslated('credit_load_failed', context)!));
     }
     if (limit == null) return const SizedBox.shrink();
     final profileEligibility =
@@ -166,12 +175,12 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
             ? SigmaCare.warning
             : SigmaCare.danger;
     final text = projected < 0
-        ? 'الحد الائتماني غير كافٍ'
+        ? getTranslated('credit_insufficient', context)!
         : ratio > .5
-            ? 'الحد المتبقي متاح'
+            ? getTranslated('credit_available_status', context)!
             : ratio > .1
-                ? 'انخفض الحد المتبقي'
-                : 'الحد المتبقي منخفض';
+                ? getTranslated('credit_reduced_status', context)!
+                : getTranslated('credit_low_status', context)!;
     return Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
@@ -181,15 +190,15 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
             borderRadius: BorderRadius.circular(12)),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.cart ? 'مؤشر الائتمان' : 'الحد الائتماني',
+          Text(widget.cart ? getTranslated('credit_indicator', context)! : getTranslated('credit_title', context)!,
               style: Theme.of(context).textTheme.titleMedium),
-          Text('المتاح ${available.toStringAsFixed(2)} ج.م · $text',
+          Text('${getTranslated('credit_available', context)!} ${available.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!} · $text',
               style: TextStyle(color: color, fontWeight: FontWeight.w700)),
           if (widget.profile)
             Text(
-                'الممنوح ${granted.toStringAsFixed(2)} ج.م · المستخدم أو المحجوز ${current['committed_limit']} ج.م'),
+                '${getTranslated('credit_granted', context)!} ${granted.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!} · ${getTranslated('credit_committed', context)!} ${current['committed_limit']} ${getTranslated('currency_egp', context)!}'),
           Text(
-              'السلة ${amount.toStringAsFixed(2)} ج.م · المتبقي المتوقع ${projected.toStringAsFixed(2)} ج.م'),
+              '${getTranslated('credit_cart', context)!} ${amount.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!} · ${getTranslated('credit_remaining', context)!} ${projected.toStringAsFixed(2)} ${getTranslated('currency_egp', context)!}'),
           if (widget.profile)
             TextButton(
                 onPressed: () async {
@@ -200,20 +209,20 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
                   await load();
                 },
                 child: Text(current['has_active_package'] == true
-                    ? 'تجديد الحد أو الترقية'
-                    : 'اختيار باقة شهرية')),
+                    ? getTranslated('credit_renew_or_upgrade', context)!
+                    : getTranslated('credit_choose_package', context)!)),
           if (projected < 0)
             TextButton(
                 onPressed: () => showDialog<void>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                            title: const Text('الحد الائتماني غير كافٍ'),
+                            title: Text(getTranslated('credit_insufficient', context)!),
                             content: Text(
-                                'الحد المتاح ${available.toStringAsFixed(2)} ج.م. جدّد حدك الائتماني أو رقّي باقتك، أو قلّل المنتجات.'),
+                                _creditAdvice(context, available)),
                             actions: [
                               TextButton(
                                   onPressed: () => Navigator.pop(ctx),
-                                  child: const Text('تقليل المنتجات')),
+                                  child: Text(getTranslated('credit_return_to_cart', context)!)),
                               FilledButton(
                                   onPressed: () {
                                     Navigator.pop(ctx);
@@ -224,9 +233,9 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
                                                 const MonthlySubscriptionScreen()));
                                   },
                                   child:
-                                      const Text('تجديد الحد أو الترقية'))
+                                      Text(getTranslated('credit_renew_or_upgrade', context)!))
                             ])),
-                child: const Text('عرض الحلول')),
+                child: Text(getTranslated('credit_show_options', context)!)),
         ]));
   }
 }
