@@ -15,7 +15,6 @@ abstract class OrderDetailsServiceInterface {
 
   Future<dynamic> trackOrder(String orderId, String phoneNumber);
 
-  Future<dynamic> getTrackOrderDetailsId(String orderId);
 
   Future<dynamic> confirmReceipt(int orderId);
 

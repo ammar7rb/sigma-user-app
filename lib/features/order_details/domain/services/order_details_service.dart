@@ -40,11 +40,6 @@ class OrderDetailsService implements OrderDetailsServiceInterface{
   }
 
   @override
-  Future getTrackOrderDetailsId(String orderId) async{
-    return await orderDetailsRepositoryInterface.getTrackOrderDetailsId(orderId);
-  }
-
-  @override
   Future confirmReceipt(int orderId) async {
     return await orderDetailsRepositoryInterface.confirmReceipt(orderId);
   }

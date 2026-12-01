@@ -14,7 +14,6 @@ abstract class OrderDetailsRepositoryInterface<T> extends RepositoryInterface{
 
   Future<dynamic> trackYourOrder(String orderId, String phoneNumber);
 
-  Future<dynamic> getTrackOrderDetailsId(String orderId);
 
   Future<dynamic> confirmReceipt(int orderId);
 

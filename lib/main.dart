@@ -55,13 +55,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'di_container.dart' as di;
 import 'features/splash/domain/models/config_model.dart';
-import 'features/dashboard/screens/phase_one_preview.dart';
-import 'features/dashboard/screens/phase_five_preview.dart';
-import 'features/dashboard/screens/phase_six_preview.dart';
-import 'features/home/screens/home_design_preview.dart';
-import 'features/more/screens/profile_dashboard_preview.dart';
-import 'features/checkout/screens/checkout_phase_preview.dart';
-import 'features/dashboard/screens/customer_polish_preview.dart';
 import 'helper/custom_delegate.dart';
 import 'localization/app_localization.dart';
 
@@ -73,70 +66,6 @@ final database = AppDatabase();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // A deterministic, dependency-free entry point used only for visual QA.
-  // Production builds never enable this flag and keep the normal startup flow.
-  if (const bool.fromEnvironment('SCREENSHOT_MODE')) {
-    if (const String.fromEnvironment('SCREENSHOT_PAGE') == 'phase_one_shell') {
-      final homeDesign =
-          int.tryParse(Uri.base.queryParameters['design'] ?? '0') ?? 0;
-      if (homeDesign > 0) {
-        if (homeDesign == 4) {
-          runApp(ProfileDashboardPreview(
-            isDark: Uri.base.queryParameters['theme'] == 'dark',
-          ));
-          return;
-        }
-        if (homeDesign == 5) {
-          runApp(CheckoutPhasePreview(
-            isDark: Uri.base.queryParameters['theme'] == 'dark',
-          ));
-          return;
-        }
-        if (homeDesign == 6) {
-          runApp(PhaseFivePreview(
-            isDark: Uri.base.queryParameters['theme'] == 'dark',
-            page: Uri.base.queryParameters['page'] ?? 'cart',
-          ));
-          return;
-        }
-        if (homeDesign == 7) {
-          runApp(PhaseSixPreview(
-            isDark: Uri.base.queryParameters['theme'] == 'dark',
-            page: Uri.base.queryParameters['page'] ?? 'login',
-          ));
-          return;
-        }
-        if (homeDesign == 8) {
-          runApp(CustomerPolishPreview(
-            isDark: Uri.base.queryParameters['theme'] == 'dark',
-            page: Uri.base.queryParameters['page'] ?? 'home',
-          ));
-          return;
-        }
-        runApp(HomeDesignPreview(
-          design: homeDesign,
-          isDark: Uri.base.queryParameters['theme'] == 'dark',
-        ));
-        return;
-      }
-      runApp(PhaseOnePreview(
-        isDark: Uri.base.queryParameters['theme'] == 'dark' ||
-            const bool.fromEnvironment('SCREENSHOT_DARK_MODE'),
-        headerStyle:
-            int.tryParse(Uri.base.queryParameters['header'] ?? '1') ?? 1,
-      ));
-      return;
-    }
-    runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: light(),
-        home: const Scaffold(body: SplashWidget()),
-      ),
-    );
-    return;
-  }
 
   // Firebase and flutter_downloader use native Android/iOS configuration.
   // Skipping them on Web keeps the production UI preview functional instead

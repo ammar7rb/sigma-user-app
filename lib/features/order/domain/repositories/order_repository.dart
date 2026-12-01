@@ -23,16 +23,6 @@ class OrderRepository implements OrderRepositoryInterface{
 
 
   @override
-  Future<ApiResponseModel> getTrackingInfo(String orderID) async {
-    try {
-      final response = await dioClient!.get(AppConstants.trackingUri+orderID);
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-  @override
   Future<ApiResponseModel> cancelOrder(int? orderId) async {
     try {
       final response = await dioClient!.post(AppConstants.cancelOrderUri, data: {'order_id': orderId});

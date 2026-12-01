@@ -6,7 +6,6 @@ import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checko
 import 'package:flutter_sixvalley_ecommerce/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order/domain/models/order_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/models/order_details_model.dart';
-import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/models/track_order_details_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:flutter_sixvalley_ecommerce/features/review/controllers/review_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/splash/controllers/splash_controller.dart';
@@ -65,8 +64,6 @@ class OrderDetailsController with ChangeNotifier {
   List<OrderDetailsModel>? _orderDetails;
   List<OrderDetailsModel>? get orderDetails => _orderDetails;
 
-  TrackOrderDetailsModel? _trackOrderDetailsModel;
-  TrackOrderDetailsModel? get trackOrderDetailsModel => _trackOrderDetailsModel;
 
   // bool isRefundRequestedForOrder(int orderId) {
   //   if (_orderDetails == null || _orderDetails!.isEmpty) return false;
@@ -194,26 +191,6 @@ class OrderDetailsController with ChangeNotifier {
       searching = false;
       _orderDetails = [];
       apiResponse.response!.data.forEach((order) => _orderDetails!.add(OrderDetailsModel.fromJson(order)));
-    } else {
-      searching = false;
-      ApiChecker.checkApi( apiResponse);
-    }
-    notifyListeners();
-    return apiResponse;
-  }
-
-
-  Future<ApiResponseModel> getTrackOrderDetailsId({String? orderId, bool isUpdate = true}) async {
-    searching = true;
-    if(isUpdate) {
-      notifyListeners();
-    }
-
-    ApiResponseModel apiResponse = await orderDetailsServiceInterface.getTrackOrderDetailsId(orderId!);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      searching = false;
-      _trackOrderDetailsModel = null;
-      _trackOrderDetailsModel  =  TrackOrderDetailsModel.fromJson(apiResponse.response?.data);
     } else {
       searching = false;
       ApiChecker.checkApi( apiResponse);

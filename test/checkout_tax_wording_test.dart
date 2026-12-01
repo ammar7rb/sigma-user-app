@@ -3,7 +3,7 @@ import 'package:flutter_sixvalley_ecommerce/helper/cart_healper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('sales and shipping tax remain separate for checked cart lines', () {
+  test('checkout charges only product tax even with legacy shipping tax in the payload', () {
     CartModel line({required bool checked, double? sales, double? shipping}) =>
         CartModel.fromJson({
           'product_id': 1, 'seller_id': 0, 'price': 100.0, 'quantity': 1,
@@ -17,8 +17,7 @@ void main() {
     ];
 
     final helper = CartHelper();
-    expect(helper.vatTaxBreakdown(cart), (sales: 10.0, shipping: 5.0, total: 15.0));
-    expect(helper.calculateVatTax(cart), 15.0);
+    expect(helper.calculateVatTax(cart), 10.0);
     expect(helper.calculateVatTax(null), 0.0);
   });
 }

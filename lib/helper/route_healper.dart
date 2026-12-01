@@ -51,7 +51,6 @@ import 'package:flutter_sixvalley_ecommerce/features/support/domain/models/suppo
 import 'package:flutter_sixvalley_ecommerce/features/support/screens/support_conversation_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/support/screens/support_ticket_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/support/widgets/support_ticket_type_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/tracking/screens/tracking_result_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/update/screen/update_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/screens/add_fund_to_wallet_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/features/wallet/screens/customer_wallet_screen.dart';
@@ -145,7 +144,6 @@ class RouterHelper {
   static const String searchScreen = '/search';
   static const String addTicketScreen = '/add-ticket';
   static const String supportConversationScreen = '/support-conversation';
-  static const String trackingResultScreen = '/tracking-result';
   static const String updateScreen = '/update';
   static const String walletScreen = '/wallet';
   static const String monthlySubscriptionScreen = '/monthly-subscription';
@@ -753,21 +751,6 @@ class RouterHelper {
     final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
     return _navigateRoute(
       '$supportConversationScreen${query.isNotEmpty ? '?$query' : ''}',
-      route: action,
-    );
-  }
-
-  static String getTrackingResultRoute({
-    RouteAction? action,
-    required String orderID,
-  }) {
-    final params = <String, String>{
-      'orderID': Uri.encodeComponent(orderID),
-    };
-
-    final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
-    return _navigateRoute(
-      '$trackingResultScreen${query.isNotEmpty ? '?$query' : ''}',
       route: action,
     );
   }
@@ -1471,13 +1454,6 @@ class RouterHelper {
             return SupportConversationScreen(
               supportTicketModel: supportTicketModel,
             );
-          },
-        ),
-        GoRoute(
-          path: trackingResultScreen,
-          builder: (context, state) {
-            final orderID = state.uri.queryParameters['orderID'] ?? '';
-            return TrackingResultScreen(orderID: orderID);
           },
         ),
         GoRoute(

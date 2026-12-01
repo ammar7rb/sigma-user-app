@@ -105,16 +105,6 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface{
   }
 
   @override
-  Future<ApiResponseModel> getTrackOrderDetailsId(String orderID) async {
-    try {
-      final response = await dioClient!.get('${AppConstants.orderDetailsTrack}$orderID');
-      return ApiResponseModel.withSuccess(response);
-    } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-  @override
   Future add(value) {
     // TODO: implement add
     throw UnimplementedError();

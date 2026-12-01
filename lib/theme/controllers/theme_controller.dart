@@ -19,19 +19,4 @@ class ThemeController with ChangeNotifier {
   void _loadCurrentTheme() async {
     await sharedPreferences?.setBool(AppConstants.theme, false);
   }
-
-  Color? selectedPrimaryColor;
-  Color? selectedSecondaryColor;
-
-
-
-  void setThemeColor({Color? primaryColor, Color? secondaryColor}) {
-    selectedPrimaryColor = primaryColor;
-    selectedPrimaryColor = secondaryColor;
-
-    notifyListeners();
-  }
-
-
-
 }

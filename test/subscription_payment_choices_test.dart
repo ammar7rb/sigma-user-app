@@ -1,7 +1,7 @@
+import 'support/legacy_dark_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/light_theme.dart';
-import 'package:flutter_sixvalley_ecommerce/theme/dark_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/subscription_payment_choices.dart';
 

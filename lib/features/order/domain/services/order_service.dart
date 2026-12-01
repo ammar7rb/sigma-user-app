@@ -16,11 +16,4 @@ class OrderService implements OrderServiceInterface{
   Future<void> getOrderList(int offset, String status, {String? type}) async {
     return await orderRepositoryInterface.getOrderList(offset, status);
   }
-
-  @override
-  Future getTrackingInfo(String orderID)  async{
-    return await orderRepositoryInterface.getTrackingInfo(orderID);
-  }
-
-
 }

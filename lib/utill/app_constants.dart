@@ -78,7 +78,6 @@ class AppConstants {
   static const String confirmOrderReceiptUri =
       '/api/v1/customer/order/confirm-receipt/';
   static const String orderPlaceUri = '/api/v1/customer/order/place';
-  static const String trackingUri = '/api/v1/order/track?order_id=';
   static const String forgetPasswordUri = '/api/v1/auth/forgot-password';
   static const String getSupportTicketUri =
       '/api/v1/customer/support-ticket/get';
@@ -170,8 +169,6 @@ class AppConstants {
   static const String submitDeliveryManReview =
       '/api/v1/customer/order/deliveryman-review/update?order_id=';
   static const String mergeGuestCart = '/api/v1/cart/get-merge-guest-cart';
-  static const String orderDetailsTrack =
-      '/api/v1/order/track-order-details?order_id=';
 
   //address
   static const String updateAddressUri = '/api/v1/customer/address/update';

@@ -1,3 +1,4 @@
+// Test palette for historical golden screenshots.
 import 'package:flutter/material.dart';
 
 Color _primaryColor = const Color(0xFF3B9BFF);

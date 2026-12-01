@@ -133,8 +133,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
             : 0.0;
     final taxIncluded = splashController.configModel?.systemTaxIncludeStatus == 1;
     final cart = context.watch<CartController>();
-    final taxes = CartHelper().vatTaxBreakdown(cart.cartList);
-    final tax = taxIncluded ? 0.0 : taxes.total;
+    final tax = taxIncluded ? 0.0 : CartHelper().calculateVatTax(cart.cartList);
     final payableAmount = widget.totalOrderAmount + selectedShippingFee + tax;
     final deliveryIsConfirmed = !widget.hasPhysical ||
         shippingController.hasSelectedQuoteForAddress(selectedAddressId);
@@ -478,15 +477,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                           amount: PriceConverter.convertPrice(
                                               context, selectedShippingFee),
                                         ),
-                                        if (!taxIncluded && taxes.sales > 0)
+                                        if (!taxIncluded && tax > 0)
                                           AmountWidget(
-                                            title: getTranslated('sales_tax', context),
-                                            amount: PriceConverter.convertPrice(context, taxes.sales),
-                                          ),
-                                        if (!taxIncluded && taxes.shipping > 0)
-                                          AmountWidget(
-                                            title: getTranslated('shipping_tax', context),
-                                            amount: PriceConverter.convertPrice(context, taxes.shipping),
+                                            title: getTranslated('product_tax', context),
+                                            amount: PriceConverter.convertPrice(context, tax),
                                           ),
                                         Divider(
                                             height: 5,

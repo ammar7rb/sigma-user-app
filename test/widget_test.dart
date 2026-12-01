@@ -79,10 +79,6 @@ void main() {
     final paymentSheet = File(
             'lib/features/checkout/widgets/payment_method_bottom_sheet_widget.dart')
         .readAsStringSync();
-    final preview =
-        File('lib/features/dashboard/screens/customer_polish_preview.dart')
-            .readAsStringSync();
-
     expect(paymentSheet, contains('selectPurchaseWallet'));
     expect(paymentSheet, contains("_channelIndex(methods, 'wallet')"));
     expect(paymentSheet, contains("_channelIndex(methods, 'instapay')"));
@@ -91,11 +87,6 @@ void main() {
     expect(paymentSheet, isNot(contains("name.contains('insta')")));
     expect(paymentSheet, isNot(contains("name.contains('wallet')")));
     expect(paymentSheet, isNot(contains('methods.length > 1 ? 1 : 0')));
-    expect(preview, contains('رصيد المحفظة'));
-    expect(preview, contains('محفظة إلكترونية'));
-    expect(preview, contains('إنستا باي'));
-    expect(preview,
-        isNot(contains('ستختار عنوان وطريقة الشحن في الخطوة التالية')));
   });
 
   test('fashion theme renders its matching production home', () {
@@ -129,7 +120,7 @@ void main() {
     final pubspec = File('pubspec.yaml').readAsStringSync();
 
     expect(mainSource,
-        contains("if (const bool.fromEnvironment('SCREENSHOT_MODE'))"));
+        isNot(contains('SCREENSHOT_MODE')));
     expect(routes, contains('return CartScreen('));
     expect(routes, contains('return CheckoutScreen('));
     expect(routes, contains('return OfflinePaymentScreen('));
@@ -144,46 +135,20 @@ void main() {
     expect(pubspec, contains('family: Care'));
   });
 
-  test('every visual preview has an API-backed production counterpart', () {
-    const counterparts = <String, List<String>>{
-      'lib/features/home/screens/home_design_preview.dart': [
-        'lib/features/home/screens/home_screens.dart',
-        'ProductController',
-      ],
-      'lib/features/more/screens/profile_dashboard_preview.dart': [
-        'lib/features/more/screens/more_screen_view.dart',
-        'ProfileController',
-      ],
-      'lib/features/checkout/screens/checkout_phase_preview.dart': [
-        'lib/features/checkout/screens/checkout_screen.dart',
-        'CheckoutController',
-      ],
-      'lib/features/dashboard/screens/phase_five_preview.dart': [
-        'lib/features/cart/screens/cart_screen.dart',
-        'CartController',
-      ],
-      'lib/features/dashboard/screens/phase_six_preview.dart': [
-        'lib/features/dashboard/screens/dashboard_screen.dart',
-        'HomePage',
-      ],
-      'lib/features/dashboard/screens/phase_one_preview.dart': [
-        'lib/features/dashboard/screens/dashboard_screen.dart',
-        'CategoryScreen',
-      ],
-      'lib/features/dashboard/screens/customer_polish_preview.dart': [
-        'lib/features/offline_payment/screens/offline_payment_screen.dart',
-        'CheckoutController',
-      ],
-    };
-
-    for (final entry in counterparts.entries) {
-      expect(File(entry.key).existsSync(), isTrue,
-          reason: 'Missing visual reference ${entry.key}');
-      final productionFile = File(entry.value.first);
-      expect(productionFile.existsSync(), isTrue,
-          reason: 'Missing production counterpart for ${entry.key}');
-      expect(productionFile.readAsStringSync(), contains(entry.value.last),
-          reason: '${entry.key} is not connected to its production state');
+  test('retired preview entry points are absent from production', () {
+    final main = File('lib/main.dart').readAsStringSync();
+    expect(main, isNot(contains('SCREENSHOT_MODE')));
+    for (final file in [
+      'lib/features/home/screens/home_design_preview.dart',
+      'lib/features/more/screens/profile_dashboard_preview.dart',
+      'lib/features/checkout/screens/checkout_phase_preview.dart',
+      'lib/features/dashboard/screens/phase_five_preview.dart',
+      'lib/features/dashboard/screens/phase_six_preview.dart',
+      'lib/features/dashboard/screens/phase_one_preview.dart',
+      'lib/features/dashboard/screens/customer_polish_preview.dart',
+      'lib/features/profile/screens/profile_screen.dart',
+    ]) {
+      expect(File(file).existsSync(), isFalse, reason: file);
     }
 
     final routes = File('lib/helper/route_healper.dart').readAsStringSync();
