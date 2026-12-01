@@ -166,7 +166,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                               : () => widget.onBuy(p['id'] as int),
                           icon: const Icon(SigmaIcons.wallet2, size: 16),
                           label: Text(upgrade
-                              ? 'ترقية من رصيد المحفظة'
+                              ? 'ترقية الباقة'
                               : 'اشترك الآن'))
                     else if (current) ...[
                       if (widget.data['auto_renew_enabled'] == true)

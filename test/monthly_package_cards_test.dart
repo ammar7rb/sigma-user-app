@@ -76,8 +76,8 @@ void main() {
     expect(find.text('الاشتراك في الباقة'), findsNothing);
     expect(find.textContaining('حد الشراء'), findsNothing);
     expect(find.textContaining('المدة 30'), findsNothing);
-    await tester.ensureVisible(find.text('ترقية من رصيد المحفظة'));
-    await tester.tap(find.text('ترقية من رصيد المحفظة'));
+    await tester.ensureVisible(find.text('ترقية الباقة'));
+    await tester.tap(find.text('ترقية الباقة'));
     expect(chosenPackage, 2);
     expect(find.text('زيادة الحد الائتماني'), findsNothing);
     expect(find.text('زيادة الحد من رصيد المحفظة'), findsNothing);
