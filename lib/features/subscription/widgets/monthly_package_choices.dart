@@ -3,8 +3,8 @@ import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:intl/intl.dart';
 
-/// The package cards. Everything is paid from the wallet balance: subscribe or
-/// upgrade, turn on automatic renewal for the current package, or renew only its
+/// The package cards. Everything is paid from the wallet balance: subscribe,
+/// upgrade or move to a lower package, turn on automatic renewal for the current package, or renew only its
 /// credit limit (own price, same end date). There is no limit purchase.
 class MonthlyPackageChoices extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -92,10 +92,11 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
               : selected
                   ? pending!['granted_allowance']
                   : p['purchase_limit'];
-          final eligible = !active ||
-              (p['id'] != sub['package_id'] &&
-                  number(p['purchase_limit']) >
-                      number(allowance['base_limit']));
+          // Like the website, any other package can be taken, also a lower one.
+          // The server refuses a package without a price.
+          final eligible = number(p['package_price']) > 0;
+          final upgrade = active &&
+              number(p['purchase_limit']) > number(allowance['base_limit']);
           final description = '${p['description'] ?? ''}'.trim();
           return Container(
               margin: const EdgeInsets.only(top: 12),
@@ -164,7 +165,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                               ? null
                               : () => widget.onBuy(p['id'] as int),
                           icon: const Icon(SigmaIcons.wallet2, size: 16),
-                          label: Text(active
+                          label: Text(upgrade
                               ? 'ترقية من رصيد المحفظة'
                               : 'اشتراك من رصيد المحفظة'))
                     else if (current) ...[
@@ -198,7 +199,7 @@ class _MonthlyPackageChoicesState extends State<MonthlyPackageChoices> {
                           style:
                               TextStyle(fontSize: 11.5, color: SigmaCare.muted)),
                     ] else
-                      const Text('باقة غير متاحة للترقية',
+                      const Text('باقة غير متاحة للاشتراك',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 12.5, color: SigmaCare.muted)),

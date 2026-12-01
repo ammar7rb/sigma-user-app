@@ -187,13 +187,19 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
     final balance = double.tryParse('${data?['purchase_balance']}');
     final short = balance != null && balance < amount;
     final active = subscription['active'] == true;
+    final allowance = subscription['allowance'] as Map?;
+    final lower = active &&
+        (double.tryParse('${item['purchase_limit']}') ?? 0) <
+            (double.tryParse('${allowance?['base_limit']}') ?? 0);
     String money(double value) =>
         '${NumberFormat('#,##0.###', 'ar').format(value)} ج.م';
     final title = renew
         ? 'تجديد حد الباقة'
-        : active
-            ? 'ترقية الباقة'
-            : 'الاشتراك في الباقة';
+        : !active
+            ? 'الاشتراك في الباقة'
+            : lower
+                ? 'الانتقال لباقة أقل'
+                : 'ترقية الباقة';
     Widget line(String label, String value, [Color? color]) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
@@ -226,7 +232,9 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen>
                             ? 'رصيد المحفظة غير كافٍ. اشحن المحفظة ثم أعد المحاولة.'
                             : renew
                                 ? 'يعود حد باقتك كاملًا ويبقى تاريخ الانتهاء كما هو.'
-                                : 'تبدأ مدة جديدة 30 يومًا من الآن.',
+                                : lower
+                                    ? 'تحل محل باقتك الحالية بحد ائتماني أقل، وتبدأ مدة جديدة 30 يومًا من الآن.'
+                                    : 'تبدأ مدة جديدة 30 يومًا من الآن.',
                         style: TextStyle(
                             fontSize: 12.5,
                             color:

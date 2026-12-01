@@ -86,4 +86,35 @@ void main() {
     await expectLater(find.byType(Scaffold),
         matchesGoldenFile('goldens/customer_monthly_packages.png'));
   });
+
+  testWidgets('a lower package can be taken, like on the website',
+      (tester) async {
+    int? chosenPackage;
+    await tester.pumpWidget(MaterialApp(
+        home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+                body: SingleChildScrollView(
+                    child: MonthlyPackageChoices(
+                        busy: false,
+                        data: const {
+                          'subscription': {
+                            'active': true,
+                            'package_id': 2,
+                            'allowance': {'base_limit': 5000, 'package_price': 200}
+                          },
+                          'packages': [
+                            {'id': 1, 'name': 'Silver', 'package_price': 100, 'purchase_limit': 3000},
+                            {'id': 2, 'name': 'Gold', 'package_price': 200, 'purchase_limit': 5000},
+                            {'id': 3, 'name': 'Unpriced', 'package_price': 0, 'purchase_limit': 0}
+                          ]
+                        },
+                        onBuy: (package) => chosenPackage = package))))));
+    final button = find.text('اشتراك من رصيد المحفظة');
+    expect(button, findsOneWidget);
+    expect(find.text('باقة غير متاحة للاشتراك'), findsOneWidget);
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    expect(chosenPackage, 1);
+  });
 }
