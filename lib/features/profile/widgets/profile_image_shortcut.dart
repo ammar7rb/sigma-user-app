@@ -44,8 +44,9 @@ Future<void> changeCustomerProfileImage(BuildContext context) async {
     try {
       await di.sl<DioClient>().post('/api/v1/customer/profile-image',
           data: FormData.fromMap({
-            'image':
-                await MultipartFile.fromFile(image.path, filename: image.name)
+            // Bytes work on every platform (a file path does not exist on web).
+            'image': MultipartFile.fromBytes(await image.readAsBytes(),
+                filename: image.name)
           }), onSendProgress: (sent, total) {
         progress.value = total > 0 ? sent / total : null;
       });

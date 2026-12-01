@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_section.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/di_container.dart' as di;
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
@@ -41,52 +44,57 @@ class SettingsScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.only(top: SigmaCare.space16),
             children: [
-              if (signedIn)
-                ListTile(
-                  leading: const Icon(Icons.lock_outline),
-                  title: Text(ar ? 'تغيير كلمة المرور' : 'Change password'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => const _ChangePasswordScreen(),
-                  )),
+              SigmaSection(title: ar ? 'التفضيلات' : 'Preferences', children: [
+                SigmaMenuTile(
+                  icon: SigmaIcons.translate,
+                  title: ar ? 'اللغة' : 'Language',
+                  subtitle: ar ? 'العربية' : 'English',
+                  onTap: chooseLanguage,
                 ),
-              ListTile(
-                leading: const Icon(Icons.language),
-                title: Text(ar ? 'اللغة' : 'Language'),
-                subtitle: Text(ar ? 'العربية' : 'English'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: chooseLanguage,
-              ),
+              ]),
               if (signedIn) ...[
-                ListTile(
-                  leading: const Icon(Icons.logout),
-                  title: Text(ar ? 'تسجيل الخروج' : 'Sign out'),
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => const LogoutCustomBottomSheetWidget(),
+                SigmaSection(title: ar ? 'الأمان' : 'Security', children: [
+                  SigmaMenuTile(
+                    icon: SigmaIcons.lock,
+                    title: ar ? 'تغيير كلمة المرور' : 'Change password',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const _ChangePasswordScreen(),
+                    )),
                   ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.delete_outline),
-                  textColor: Theme.of(context).colorScheme.error,
-                  iconColor: Theme.of(context).colorScheme.error,
-                  title: Text(ar ? 'حذف الحساب' : 'Delete account'),
-                  onTap: () async {
-                    final id = profile.userInfoModel?.id?.toString()
-                        ?? await profile.getUserInfo(context);
-                    if (context.mounted && (int.tryParse(id) ?? 0) > 0) {
-                      await showModalBottomSheet<void>(
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        context: context,
-                        builder: (_) => DeleteAccountBottomSheet(customerId: id),
-                      );
-                    }
-                  },
-                ),
+                ]),
+                SigmaSection(title: ar ? 'الحساب' : 'Account', children: [
+                  SigmaMenuTile(
+                    icon: SigmaIcons.boxArrowLeft,
+                    title: ar ? 'تسجيل الخروج' : 'Sign out',
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const LogoutCustomBottomSheetWidget(),
+                    ),
+                  ),
+                  SigmaMenuTile(
+                    icon: SigmaIcons.trash3,
+                    danger: true,
+                    title: ar ? 'حذف الحساب' : 'Delete account',
+                    subtitle: ar
+                        ? 'يتطلب كلمة المرور، ولا يتم مع وجود طلبات نشطة.'
+                        : 'Needs your password; not possible with active orders.',
+                    onTap: () async {
+                      final id = profile.userInfoModel?.id?.toString()
+                          ?? await profile.getUserInfo(context);
+                      if (context.mounted && (int.tryParse(id) ?? 0) > 0) {
+                        await showModalBottomSheet<void>(
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          context: context,
+                          builder: (_) => DeleteAccountBottomSheet(customerId: id),
+                        );
+                      }
+                    },
+                  ),
+                ]),
               ],
             ],
           ),

@@ -1,4 +1,3 @@
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_line_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
@@ -98,6 +97,7 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
       'featured_deals': ProductType.discountedProduct,
       'savings_offers': ProductType.allProduct,
     };
+    // Medical devices open from the bottom bar, so home has no extra link.
     return SafeArea(
         child: RefreshIndicator(
             onRefresh: () async {
@@ -117,16 +117,10 @@ class _SigmaCareHomeScreenState extends State<SigmaCareHomeScreen> {
                     onTap: () =>
                         RouterHelper.getSearchRoute(action: RouteAction.push),
                     child: const SearchHomePageWidget()),
+                // Slim credit line right under the search bar.
+                const CreditLimitStrip(),
                 BannersWidget(),
                 const _CategoriesSection(),
-                ListTile(
-                  leading: const SigmaLineIcon(SigmaLine.stethoscope),
-                  title: Text(arabic ? 'الأجهزة الطبية' : 'Medical devices'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => RouterHelper.getDashboardRoute(
-                      page: 'medical_devices', action: RouteAction.push),
-                ),
-                const CreditLimitStrip(),
                 if (_sections == null && !_failed)
                   const Padding(
                       padding: EdgeInsets.all(32),

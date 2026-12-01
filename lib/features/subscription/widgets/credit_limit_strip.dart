@@ -187,7 +187,6 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
     final remainingText = '${_short(projected)} $currency';
     final grantedText = '${_short(granted)} $currency';
     final muted = SigmaCare.muted.withValues(alpha: .7);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final committed = double.tryParse('${current['committed_limit']}');
 
     // One slim line: "Credit left  1,900 EGP / 3,000 EGP". The granted
@@ -248,7 +247,7 @@ class _CreditLimitStripState extends State<CreditLimitStrip>
                           style: const TextStyle(
                               fontFeatures: [FontFeature.tabularFigures()])),
                       const SizedBox(width: SigmaCare.space4),
-                      Icon(rtl ? Icons.chevron_left : Icons.chevron_right,
+                      Icon(Icons.chevron_right,
                           size: 18, color: muted),
                     ]),
                   ),

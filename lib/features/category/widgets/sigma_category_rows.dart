@@ -45,7 +45,8 @@ class SigmaCategoryCircle extends StatelessWidget {
 }
 
 /// Home categories: two rows under each other that keep moving slowly, like the website's marquee.
-/// The first row moves one way and the second the other way; touching a row pauses it.
+/// Both rows scroll as one block, in the same direction and at the same speed,
+/// so they stay lined up; touching them pauses both.
 class SigmaCategoryRows extends StatelessWidget {
   final List<CategoryModel> categories;
   const SigmaCategoryRows({super.key, required this.categories});
@@ -53,16 +54,14 @@ class SigmaCategoryRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (categories.length < 4) {
-      return _CategoryRow(categories: categories, reverse: false);
+      return _CategoryRow(columns: [for (final c in categories) [c]]);
     }
-    final first = <CategoryModel>[], second = <CategoryModel>[];
-    for (var i = 0; i < categories.length; i++) {
-      (i.isEven ? first : second).add(categories[i]);
-    }
-    return Column(children: [
-      _CategoryRow(categories: first, reverse: false),
-      const SizedBox(height: SigmaCare.space8),
-      _CategoryRow(categories: second, reverse: true),
+    // Column i holds category 2i on top and 2i+1 under it. With an odd count
+    // the list is used twice so the last column is never half empty.
+    final list =
+        categories.length.isOdd ? [...categories, ...categories] : categories;
+    return _CategoryRow(columns: [
+      for (var i = 0; i < list.length; i += 2) [list[i], list[i + 1]],
     ]);
   }
 }
@@ -71,9 +70,8 @@ const double _itemExtent = 80;
 const double _rowHeight = 96;
 
 class _CategoryRow extends StatefulWidget {
-  final List<CategoryModel> categories;
-  final bool reverse;
-  const _CategoryRow({required this.categories, required this.reverse});
+  final List<List<CategoryModel>> columns;
+  const _CategoryRow({required this.columns});
 
   @override
   State<_CategoryRow> createState() => _CategoryRowState();
@@ -87,7 +85,9 @@ class _CategoryRowState extends State<_CategoryRow>
   bool _paused = false;
   int _copies = 1;
 
-  double get _cycle => widget.categories.length * _itemExtent;
+  double get _cycle => widget.columns.length * _itemExtent;
+
+  int get _rows => widget.columns.any((c) => c.length > 1) ? 2 : 1;
 
   @override
   void initState() {
@@ -110,7 +110,7 @@ class _CategoryRowState extends State<_CategoryRow>
       return;
     }
     final step = elapsed.clamp(0.0, .1) * 14;
-    var offset = _scroll.offset + (widget.reverse ? -step : step);
+    var offset = _scroll.offset + step;
     // Stay inside the middle copies so the row never reaches an end.
     if (offset >= _cycle * 2) offset -= _cycle;
     if (offset < _cycle) offset += _cycle;
@@ -144,20 +144,27 @@ class _CategoryRowState extends State<_CategoryRow>
             onEnter: (_) => _paused = true,
             onExit: (_) => _paused = false,
             child: SizedBox(
-              height: _rowHeight,
+              height: _rowHeight * _rows + SigmaCare.space8 * (_rows - 1),
               child: ListView.builder(
                 controller: _scroll,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 itemExtent: _itemExtent,
                 physics: fits ? const NeverScrollableScrollPhysics() : null,
-                itemCount: widget.categories.length * _copies,
+                itemCount: widget.columns.length * _copies,
                 itemBuilder: (context, index) {
-                  final category =
-                      widget.categories[index % widget.categories.length];
-                  final copy = index >= widget.categories.length;
+                  final column = widget.columns[index % widget.columns.length];
+                  final copy = index >= widget.columns.length;
                   return ExcludeSemantics(
-                      excluding: copy, child: _CategoryTile(category: category));
+                      excluding: copy,
+                      child: Column(children: [
+                        for (var r = 0; r < column.length; r++) ...[
+                          if (r > 0) const SizedBox(height: SigmaCare.space8),
+                          SizedBox(
+                              height: _rowHeight,
+                              child: _CategoryTile(category: column[r])),
+                        ],
+                      ]));
                 },
               ),
             ),
