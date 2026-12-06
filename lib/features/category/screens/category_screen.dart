@@ -42,15 +42,15 @@ class CategoryScreen extends StatelessWidget {
                   child: categories.isEmpty
                       ? const Center(child: CircularProgressIndicator())
                       : LayoutBuilder(builder: (context, box) {
-                          final columns = box.maxWidth >= 640 ? 3 : 2;
+                          final columns = box.maxWidth >= 900 ? 4 : 3;
                           return GridView.builder(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: columns,
-                              mainAxisSpacing: 12,
-                              crossAxisSpacing: 12,
-                              mainAxisExtent: 150,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                              mainAxisExtent: 132,
                             ),
                             itemCount: categories.length,
                             itemBuilder: (context, index) => _CategoryTile(
@@ -134,24 +134,24 @@ class _CategoryTile extends StatelessWidget {
       child: Material(
         color: SigmaCare.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SigmaCare.radiusHero),
+          borderRadius: BorderRadius.circular(SigmaCare.radiusCard),
           side: const BorderSide(color: SigmaCare.subtleBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+            padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              SigmaCategoryCircle(category: category, size: 62),
-              const SizedBox(height: 10),
+              SigmaCategoryCircle(category: category, size: 54),
+              const SizedBox(height: 8),
               Text(category.name ?? '',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.35,
+                      fontSize: 12,
+                      height: 1.3,
                       fontWeight: FontWeight.w700,
                       color: SigmaCare.ink)),
               if (count > 0) ...[
@@ -161,7 +161,7 @@ class _CategoryTile extends StatelessWidget {
                         ? '\u2066$count\u2069 منتج'
                         : '\u2066$count\u2069 products',
                     style: const TextStyle(
-                        fontSize: 11.5, color: SigmaCare.muted)),
+                        fontSize: 10.5, color: SigmaCare.muted)),
               ],
             ]),
           ),
