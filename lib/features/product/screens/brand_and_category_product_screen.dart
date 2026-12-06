@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/credit_limit_strip.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/paginated_list_view_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/category/domain/models/category_model.dart';
 import 'package:flutter_sixvalley_ecommerce/features/product/controllers/product_controller.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/debounce_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/main.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
@@ -46,59 +44,6 @@ class BrandAndCategoryProductScreen extends StatefulWidget {
 class _BrandAndCategoryProductScreenState extends State<BrandAndCategoryProductScreen> {
   final TextEditingController searchTextEditingController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final ScrollController _categoryScrollController = ScrollController();
-  late List<SubSubCategory>? subSubCategoryList;
-  late List<SubCategory>? subCategoryList;
-
-  final DebounceHelper debounceHelper = DebounceHelper(milliseconds: 500);
-
-
-  void _initializeCategoryList(String categoryName) {
-    subCategoryList = [];
-    subSubCategoryList = [];
-
-    if((widget.subCategory?.subSubCategories?.isNotEmpty ?? false) && widget.id != null){
-      subSubCategoryList = widget.subCategory?.subSubCategories?.map((element) => element).toList() ?? [];
-      subSubCategoryList?.insert(0, SubSubCategory(
-        name: categoryName,
-        id: widget.subCategory?.id,
-        totalProductCount: widget.subCategory?.totalProductCount,
-      ));
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        int index = subSubCategoryList!.indexWhere((category) => category.id == widget.id);
-        if (index != -1) {
-          _horizontalScrollToIndex(index);
-        }
-      });
-
-    } else if((widget.categoryModel?.subCategories?.isNotEmpty ?? false ) && widget.id != null) {
-      subCategoryList = widget.categoryModel?.subCategories?.map((element) => element).toList() ?? [];
-      subCategoryList?.insert(0, SubCategory(
-        name: categoryName,
-        id: widget.categoryModel?.id,
-        totalProductCount: widget.categoryModel?.totalProductCount,
-      ));
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        int index = subCategoryList!.indexWhere((category) => category.id == widget.id);
-        if (index != -1) {
-          _horizontalScrollToIndex(index);
-        }
-      });
-    }
-  }
-
-  void _horizontalScrollToIndex(int index) {
-    if(index > 1){
-      _categoryScrollController.animateTo(
-        index * 100,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
   void _getProducts(int? id) async {
     await Provider.of<ProductController>(context, listen: false).initBrandOrCategoryProductList(isBrand: widget.isBrand, id: id, offset: 1, isUpdate: false);
   }
@@ -115,7 +60,6 @@ class _BrandAndCategoryProductScreenState extends State<BrandAndCategoryProductS
     }
     _getProducts(widget.id);
 
-    _initializeCategoryList(getTranslated('all_products', Get.context!)!);
     super.initState();
   }
   @override
@@ -126,163 +70,38 @@ class _BrandAndCategoryProductScreenState extends State<BrandAndCategoryProductS
         builder: (context, productController, child) {
           return Column(children: [
             const CreditLimitStrip(),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall).copyWith(right: Dimensions.paddingSizeDefault),
-              child: TextFormField(
-                controller: searchTextEditingController,
-                textInputAction: TextInputAction.search,
-                onChanged: (value) {
-                  productController.setCategorySearchProductText(value);
-                },
-                onFieldSubmitted: (value) {
-                  productController.initBrandOrCategoryProductList(
-                    isBrand: widget.isBrand,
-                    id: productController.selectedCategoryId,
-                    searchProduct: searchTextEditingController.text.trim(),
-                    offset: 1,
-                    isUpdate: true,
-                  );
-                },
-                style: textMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
-                decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        borderSide: BorderSide(color: Theme.of(context).dividerColor)),
-                    focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        borderSide: BorderSide(color: Theme.of(context).dividerColor)),
-                    enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        borderSide: BorderSide(color: Theme.of(context).dividerColor)),
-                    hintText: getTranslated('search_products', context),
-                    hintStyle: textRegular.copyWith(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.9)),
-                    suffixIcon: SizedBox(width: searchTextEditingController.text.isNotEmpty ? 70 : 50,
-                      child: Row(children: [
-                        if(searchTextEditingController.text.isNotEmpty)
-                          InkWell(
-                            onTap: (){
-                              searchTextEditingController.clear();
-                              productController.setCategorySearchProductText('');
-
-                              productController.initBrandOrCategoryProductList(
-                                isBrand: widget.isBrand,
-                                id: productController.selectedCategoryId,
-                                offset: 1,
-                                isUpdate: true,
-                              );
-                            },
-                            child: const Icon(Icons.clear, size: 20,),
-                          ),
-
-
-                        InkWell(onTap: (){
-                          if(searchTextEditingController.text.trim().isNotEmpty) {
-                            debounceHelper.run((){
-                              Provider.of<ProductController>(context, listen: false).initBrandOrCategoryProductList(
-                                isBrand: widget.isBrand,
-                                id: productController.selectedCategoryId,
-                                searchProduct: searchTextEditingController.text.trim(),
-                                offset: 1,
-                                isUpdate: true,
-                              );
-                            });
-                          } else {
-                            showCustomSnackBarWidget(getTranslated('enter_somethings', context), Get.context!, snackBarType: SnackBarType.warning);
-                          }
-                        },
-                          child: Container(
-                            margin: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                            ),
-                            child: Image.asset(Images.search, color: Colors.white, height: Dimensions.iconSizeSmall, width: Dimensions.iconSizeSmall, fit: BoxFit.contain),
-                          ),
-                        ),
-                      ]),
-                    )
-                ),
+            _SearchBar(
+              controller: searchTextEditingController,
+              hint: getTranslated('search_products', context) ?? '',
+              onChanged: productController.setCategorySearchProductText,
+              onSearch: () => productController.initBrandOrCategoryProductList(
+                isBrand: widget.isBrand,
+                id: productController.selectedCategoryId,
+                searchProduct: searchTextEditingController.text.trim(),
+                offset: 1,
+                isUpdate: true,
               ),
+              onClear: () {
+                searchTextEditingController.clear();
+                productController.setCategorySearchProductText('');
+                productController.initBrandOrCategoryProductList(
+                  isBrand: widget.isBrand,
+                  id: productController.selectedCategoryId,
+                  offset: 1,
+                  isUpdate: true,
+                );
+              },
             ),
-
-            if(subCategoryList?.isNotEmpty ?? false)
+            if ((productController.brandOrCategoryProductList?.totalSize ?? 0) > 0)
               Padding(
-                padding: const EdgeInsets.only(
-                  left: Dimensions.paddingSizeLarge,
-                  top: Dimensions.paddingSizeSmall,
-                  right: Dimensions.paddingSizeDefault,
-                  bottom: Dimensions.paddingSizeSmall,
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: ListView.separated(
-                    controller: _categoryScrollController,
-                    scrollDirection: Axis.horizontal,
-                    itemCount: subCategoryList!.length,
-                    itemBuilder: (context, index){
-                      final bool isSubCategorySelected = subCategoryList?[index].id == productController.selectedCategoryId;
-
-                      return _CategoryItemWidget(
-                        categoryName: subCategoryList?[index].name ?? '',
-                        totalProductCount: '(${subCategoryList?[index].totalProductCount.toString() ?? ''})',
-                        isSelected: isSubCategorySelected,
-                        onTap: () {
-                          searchTextEditingController.clear();
-
-                          if(productController.selectedCategoryId != subCategoryList?[index].id){
-                            debounceHelper.run(() {
-                              productController.updateSelectedCategoryId(id: subCategoryList![index].id!);
-                              _getProducts(subCategoryList?[index].id);
-                            });
-                          }
-                        },
-                      );
-                    },
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(width: Dimensions.paddingSizeSmall),
-                  ),
-                ),
-              ),
-
-            if(subSubCategoryList?.isNotEmpty ?? false)
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: Dimensions.paddingSizeLarge,
-                  top: Dimensions.paddingSizeSmall,
-                  right: Dimensions.paddingSizeDefault,
-                  bottom: Dimensions.paddingSizeSmall,
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: ListView.separated(
-                    controller: _categoryScrollController,
-                    scrollDirection: Axis.horizontal,
-                    itemCount: subSubCategoryList!.length,
-                    itemBuilder: (context, index){
-
-                      final bool isSubSubCategorySelected = subSubCategoryList?[index].id == productController.selectedCategoryId;
-
-                      return _CategoryItemWidget(
-                        categoryName: subSubCategoryList?[index].name ?? '',
-                        totalProductCount: '(${subSubCategoryList?[index].totalProductCount.toString() ?? ''})',
-                        isSelected: isSubSubCategorySelected,
-                        onTap: () {
-                          searchTextEditingController.clear();
-
-                          if(productController.selectedCategoryId != subSubCategoryList?[index].id){
-                            debounceHelper.run((){
-                              productController.updateSelectedCategoryId(id: subSubCategoryList![index].id!);
-                              _getProducts(subSubCategoryList?[index].id);
-                            });
-                          }
-                        },
-                      );
-                    },
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(width: Dimensions.paddingSizeSmall),
-                  ),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 4),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? '\u2066${productController.brandOrCategoryProductList!.totalSize}\u2069 منتج'
+                          : '\u2066${productController.brandOrCategoryProductList!.totalSize}\u2069 products',
+                      style: const TextStyle(fontSize: 12, color: SigmaCare.muted)),
                 ),
               ),
 
@@ -323,56 +142,56 @@ class _BrandAndCategoryProductScreenState extends State<BrandAndCategoryProductS
   }
 }
 
-class _CategoryItemWidget extends StatelessWidget {
-  final String categoryName;
-  final String totalProductCount;
-  final bool isSelected;
-  final Function()? onTap;
-  const _CategoryItemWidget({
-    required this.categoryName,
-    required this.totalProductCount,
-    required this.isSelected,
-    this.onTap,
+class _SearchBar extends StatelessWidget {
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onSearch;
+  final VoidCallback onClear;
+  const _SearchBar({
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    required this.onSearch,
+    required this.onClear,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeEight, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeEight),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              offset: const Offset(0, 1),
-              spreadRadius: 0,
-              blurRadius: 4,
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) => TextField(
+            controller: controller,
+            textInputAction: TextInputAction.search,
+            onChanged: onChanged,
+            onSubmitted: (_) => onSearch(),
+            style: const TextStyle(fontSize: 14, color: SigmaCare.ink),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: SigmaCare.surface,
+              hintText: hint,
+              hintStyle: const TextStyle(fontSize: 13, color: SigmaCare.placeholder),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              prefixIcon: const Icon(SigmaIcons.search, size: 17, color: SigmaCare.muted),
+              suffixIcon: value.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'x',
+                      onPressed: onClear,
+                      icon: const Icon(SigmaIcons.xLg, size: 14, color: SigmaCare.muted)),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
+                  borderSide: const BorderSide(color: SigmaCare.border)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
+                  borderSide: const BorderSide(color: SigmaCare.border)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
+                  borderSide: const BorderSide(color: SigmaCare.primary, width: 1.4)),
             ),
-          ],
+          ),
         ),
-        child: Center(
-          child: Row(children: [
-            Text(categoryName, style: isSelected ? textBold.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall,
-                color: Theme.of(context).cardColor) : textRegular.copyWith(
-              fontSize: Dimensions.fontSizeExtraSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.70),
-            )),
-            const SizedBox(width: Dimensions.paddingSizeExtraExtraSmall),
-
-            Text(totalProductCount, style: isSelected ? textBold.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall,
-                color: Theme.of(context).cardColor.withValues(alpha: 0.70)) : textRegular.copyWith(
-              fontSize: Dimensions.fontSizeExtraSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.70),
-            )),
-
-          ]),
-        ),
-      ),
-    );
-  }
+      );
 }
