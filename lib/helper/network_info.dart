@@ -19,22 +19,44 @@ class NetworkInfo {
   }
 
 
+  static bool _online = true;
+  static Timer? _debounce;
+
+  static bool _hasNetwork(List<ConnectivityResult> result) =>
+      result.any((r) => r != ConnectivityResult.none && r != ConnectivityResult.bluetooth);
+
+  /// Shows a banner only while the phone really has no network. Switching
+  /// between Wi-Fi, mobile data, VPN or tethering fires many events in a row,
+  /// so they are debounced and a restored connection just hides the banner.
   static void checkConnectivity(BuildContext context) {
     Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> result) {
-      if(Provider.of<SplashController>(Get.context!, listen: false).firstTimeConnectionCheck) {
-        Provider.of<SplashController>(Get.context!, listen: false).setFirstTimeConnectionCheck(false);
-      }else {
-        bool isConnected = result.contains(ConnectivityResult.wifi)  || result.contains(ConnectivityResult.mobile);
-        !isConnected ? const SizedBox() : ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
-        ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
-          backgroundColor: !isConnected ? Colors.red : Colors.green,
-          duration: Duration(seconds: !isConnected ? 6000 : 3),
+      final splash = Provider.of<SplashController>(Get.context!, listen: false);
+      if (splash.firstTimeConnectionCheck) {
+        splash.setFirstTimeConnectionCheck(false);
+        return;
+      }
+      _debounce?.cancel();
+      _debounce = Timer(const Duration(seconds: 3), () {
+        final ctx = Get.context;
+        if (ctx == null) return;
+        final online = _hasNetwork(result);
+        if (online == _online) return;
+        _online = online;
+        final messenger = ScaffoldMessenger.of(ctx);
+        messenger.hideCurrentSnackBar();
+        if (online) return;
+        messenger.showSnackBar(SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 90),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          backgroundColor: const Color(0xFF1F2A44),
+          duration: const Duration(seconds: 6),
           content: Text(
-            !isConnected ? getTranslated('no_connection', Get.context!)! : getTranslated('connected', Get.context!)!,
+            getTranslated('no_connection', ctx) ?? '',
             textAlign: TextAlign.center,
           ),
         ));
-      }
+      });
     });
   }
 }
