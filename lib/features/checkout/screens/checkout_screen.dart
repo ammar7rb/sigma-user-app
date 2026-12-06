@@ -24,7 +24,6 @@ import 'package:flutter_sixvalley_ecommerce/common/basewidget/amount_widget.dart
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_app_bar_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_button_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/choose_payment_widget.dart';
 
 import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:provider/provider.dart';
@@ -237,6 +236,22 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                     false)) {
                                               return;
                                             }
+                                            final picked =
+                                                await showModalBottomSheet<
+                                                    bool>(
+                                              context: context,
+                                              isScrollControlled: true,
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              builder: (_) =>
+                                                  PaymentMethodBottomSheetWidget(
+                                                      onlyDigital:
+                                                          widget.onlyDigital),
+                                            );
+                                            if (picked != true ||
+                                                !context.mounted) {
+                                              return;
+                                            }
                                             const orderNote = '';
                                             final addressId = selectedAddressId?.toString() ?? '';
                                             if (orderProvider.isWalletChecked) {
@@ -308,8 +323,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                               .onlyDigital));
                                             }
                                           },
-                                    buttonText:
-                                        '${getTranslated('proceed', context)}',
+                                    buttonText: Directionality.of(context) ==
+                                            TextDirection.rtl
+                                        ? 'إكمال الطلب'
+                                        : 'Complete order',
                                   )
                                 ],
                               ),
@@ -375,14 +392,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                   passwordFormKey: passwordFormKey,
                                 ),
                               ),
-                              if (deliveryIsConfirmed)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 0),
-                                  child: ChoosePaymentWidget(
-                                      onlyDigital: widget.onlyDigital),
-                                )
-                              else
+                              if (!deliveryIsConfirmed)
                                 Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(

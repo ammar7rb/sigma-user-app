@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -91,9 +92,13 @@ class _CheckoutRegistrationScreenState
         }
       }
     } catch (error) {
-      if (mounted)
-        setState(() => _error =
-            'تعذر إنشاء الحساب. تحقق من البيانات والاتصال. إذا كان الرقم مسجلًا، سجّل الدخول.');
+      final status = error is DioException ? error.response?.statusCode : null;
+      final message = error is DioException && error.response == null
+          ? 'تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.'
+          : status == 422 || status == 409
+              ? 'تعذّر إنشاء الحساب. راجع بياناتك، أو سجّل الدخول إن كان لديك حساب.'
+              : 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+      if (mounted) setState(() => _error = message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

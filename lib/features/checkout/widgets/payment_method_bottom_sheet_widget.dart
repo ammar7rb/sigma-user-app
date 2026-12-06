@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_button_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/no_internet_screen_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/features/checkout/controllers/checkout_controller.dart';
 import 'package:flutter_sixvalley_ecommerce/features/auth/controllers/auth_controller.dart';
@@ -39,9 +38,12 @@ class PaymentMethodBottomSheetWidget extends StatelessWidget {
         final hasAnyMethod =
             hasPurchaseBalance || walletIndex >= 0 || instaPayIndex >= 0;
 
+        final canContinue = checkoutController.isWalletChecked ||
+            (checkoutController.isOfflineChecked &&
+                checkoutController.hasValidSelectedTransferMethod);
         return Container(
           constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * .7),
+              maxHeight: MediaQuery.of(context).size.height * .8),
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
             color: Theme.of(context).highlightColor,
@@ -60,15 +62,6 @@ class PaymentMethodBottomSheetWidget extends StatelessWidget {
                 Text(getTranslated('choose_payment_method', context) ?? '',
                     style: titilliumSemiBold.copyWith(
                         fontSize: Dimensions.fontSizeDefault)),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                Expanded(
-                    child: Text(
-                        getTranslated(
-                                'click_one_of_the_option_below', context) ??
-                            '',
-                        style: textRegular.copyWith(
-                            color: Theme.of(context).hintColor,
-                            fontSize: Dimensions.fontSizeSmall))),
               ]),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               Expanded(
@@ -82,10 +75,6 @@ class PaymentMethodBottomSheetWidget extends StatelessWidget {
                                   icon: Icons.account_balance_wallet_outlined,
                                   title: getTranslated(
                                           'purchase_wallet', context) ??
-                                      '',
-                                  subtitle: getTranslated(
-                                          'purchase_wallet_only_notice',
-                                          context) ??
                                       '',
                                   selected: checkoutController.isWalletChecked,
                                   onTap:
@@ -156,9 +145,21 @@ class PaymentMethodBottomSheetWidget extends StatelessWidget {
                         isNoInternet: false,
                         message: 'no_payment_method_available_right_now'),
               ),
-              CustomButton(
-                  buttonText: getTranslated('save', context) ?? '',
-                  onTap: () => Navigator.of(context).pop()),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: canContinue ? () => Navigator.of(context).pop(true) : null,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  child: Text(Directionality.of(context) == TextDirection.rtl
+                      ? 'إكمال الدفع'
+                      : 'Complete payment'),
+                ),
+              ),
             ],
           ),
         );
@@ -176,13 +177,13 @@ class PaymentMethodBottomSheetWidget extends StatelessWidget {
 class _PaymentOptionTile extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
   const _PaymentOptionTile(
       {required this.icon,
       required this.title,
-      required this.subtitle,
+      this.subtitle,
       required this.selected,
       required this.onTap});
 
@@ -219,12 +220,14 @@ class _PaymentOptionTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: textBold),
-                  const SizedBox(height: 3),
-                  Text(subtitle,
-                      style: textRegular.copyWith(
-                        color: Theme.of(context).hintColor,
-                        fontSize: Dimensions.fontSizeSmall,
-                      )),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 3),
+                    Text(subtitle!,
+                        style: textRegular.copyWith(
+                          color: Theme.of(context).hintColor,
+                          fontSize: Dimensions.fontSizeSmall,
+                        )),
+                  ],
                 ],
               )),
               Icon(

@@ -1,6 +1,8 @@
 import 'package:flutter_sixvalley_ecommerce/features/checkout/widgets/customer_checkout_steps.dart';
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_care_tokens.dart';
+import 'package:flutter_sixvalley_ecommerce/theme/sigma_icons.dart';
 import 'package:flutter_sixvalley_ecommerce/features/subscription/widgets/credit_limit_strip.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/sigma_responsive_content.dart';
 import 'package:flutter_sixvalley_ecommerce/common/basewidget/custom_asset_image_widget.dart';
@@ -133,7 +135,6 @@ class CartScreenState extends State<CartScreen> {
           List<CartModel> cartList = [];
           cartList.addAll(cart.cartList);
           bool isItemChecked = false;
-          int totalItemCheckedCount = 0;
 
           for (CartModel cart in cartList) {
             if (cart.productType == "physical" && cart.isChecked!) {
@@ -156,9 +157,6 @@ class CartScreenState extends State<CartScreen> {
               sellerList.add(cart.cartGroupId);
               cart.isGroupChecked = false;
               sellerGroupList.add(cart);
-            }
-            if (cart.isChecked ?? false) {
-              totalItemCheckedCount += 1;
             }
           }
 
@@ -229,111 +227,60 @@ class CartScreenState extends State<CartScreen> {
                 ? Consumer<SplashController>(
                     builder: (context, configProvider, _) {
                     return Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeDefault,
-                            vertical: Dimensions.paddingSizeSmall),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                         decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(10)),
+                            color: SigmaCare.surface,
+                            borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(24)),
+                            boxShadow: [
+                              BoxShadow(
+                                  color: Colors.black.withValues(alpha: .07),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, -5))
+                            ]),
                         child: cartList.isNotEmpty
                             ? Column(mainAxisSize: MainAxisSize.min, children: [
                                 const CreditLimitStrip(cart: true),
                                 Padding(
-                                  padding: const EdgeInsets.only(
-                                      bottom: Dimensions.paddingSizeSmall),
-                                  child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(children: [
-                                          Text(
-                                              '${getTranslated('total_price', context)}  ',
-                                              style: titilliumSemiBold.copyWith(
-                                                  fontSize:
-                                                      Dimensions.fontSizeLarge,
-                                                  color:
-                                                      Provider.of<ThemeController>(
-                                                                  context,
-                                                                  listen: false)
-                                                              .darkTheme
-                                                          ? Theme.of(context)
-                                                              .hintColor
-                                                          : Theme.of(context)
-                                                              .primaryColor)),
-                                          if (Provider.of<SplashController>(
-                                                      Get.context!,
-                                                      listen: false)
-                                                  .configModel
-                                                  ?.systemTaxIncludeStatus ==
-                                              1)
-                                            Text(
-                                                '${getTranslated('inc_vat_tax', context)}',
-                                                style:
-                                                    titilliumSemiBold.copyWith(
-                                                        fontSize: Dimensions
-                                                            .fontSizeSmall,
-                                                        color: Theme.of(context)
-                                                            .hintColor)),
-                                        ]),
-                                        Text(
-                                            PriceConverter.convertPrice(
-                                                context,
-                                                amount +
-                                                    tax +
-                                                    shippingAmount -
-                                                    freeDeliveryAmountDiscount),
-                                            style: titilliumSemiBold.copyWith(
-                                                color:
-                                                    Provider.of<ThemeController>(
-                                                                context,
-                                                                listen: false)
-                                                            .darkTheme
-                                                        ? Theme.of(context)
-                                                            .hintColor
-                                                        : Theme.of(context)
-                                                            .primaryColor,
-                                                fontSize:
-                                                    Dimensions.fontSizeLarge)),
-                                      ]),
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(children: [
+                                    Text(
+                                        '${getTranslated('total_price', context) ?? ''}',
+                                        style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: SigmaCare.muted)),
+                                    if (Provider.of<SplashController>(
+                                                Get.context!,
+                                                listen: false)
+                                            .configModel
+                                            ?.systemTaxIncludeStatus ==
+                                        1)
+                                      Padding(
+                                        padding: const EdgeInsetsDirectional.only(
+                                            start: 6),
+                                        child: Text(
+                                            '${getTranslated('inc_vat_tax', context)}',
+                                            style: const TextStyle(
+                                                fontSize: 12,
+                                                color: SigmaCare.muted)),
+                                      ),
+                                    const Spacer(),
+                                    Text(
+                                        PriceConverter.convertPrice(
+                                            context,
+                                            amount +
+                                                tax +
+                                                shippingAmount -
+                                                freeDeliveryAmountDiscount),
+                                        style: const TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800,
+                                            color: SigmaCare.primary)),
+                                  ]),
                                 ),
                                 Row(
                                   children: [
-                                    Stack(children: [
-                                      Padding(
-                                        padding: EdgeInsetsGeometry.only(
-                                            right: Dimensions.paddingSizeSmall,
-                                            top: Dimensions.paddingSizeSmall,
-                                            bottom:
-                                                Dimensions.paddingSizeSmall),
-                                        child: Icon(Icons.shopping_cart_outlined,
-                                            size: 28,
-                                            color: Theme.of(context).primaryColor),
-                                      ),
-                                      Positioned(
-                                        top: 2,
-                                        right: 5,
-                                        child: Container(
-                                          padding: EdgeInsetsGeometry.all(5),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(
-                                                width: 2,
-                                                color: Theme.of(context)
-                                                    .cardColor),
-                                            shape: BoxShape.circle,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error,
-                                          ),
-                                          child: Text(
-                                              totalItemCheckedCount.toString(),
-                                              style: titleRegular.copyWith(
-                                                  color: Theme.of(context)
-                                                      .cardColor,
-                                                  fontSize: Dimensions
-                                                      .fontSizeSmall)),
-                                        ),
-                                      ),
-                                    ]),
                                     Expanded(
                                       child: InkWell(
                                         onTap: () async {
@@ -612,29 +559,35 @@ class CartScreenState extends State<CartScreen> {
                                           }
                                         },
                                         child: Container(
+                                          height: 54,
                                           decoration: BoxDecoration(
-                                              color: Theme.of(context)
-                                                  .primaryColor,
+                                              color: SigmaCare.primary,
                                               borderRadius:
                                                   BorderRadius.circular(
-                                                      Dimensions
-                                                          .paddingSizeSmall)),
-                                          child: Center(
-                                            child: Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: Dimensions
-                                                      .paddingSizeSmall,
-                                                  vertical:
-                                                      Dimensions.fontSizeSmall),
-                                              child: Text(
-                                                  getTranslated('continue_to_payment', context)!,
-                                                  style: titilliumSemiBold
-                                                      .copyWith(
-                                                          fontSize: Dimensions
-                                                              .fontSizeDefault,
-                                                          color: Colors.white)),
-                                            ),
-                                          ),
+                                                      SigmaCare.radiusCard)),
+                                          child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                    getTranslated(
+                                                        'continue_to_payment',
+                                                        context)!,
+                                                    style: const TextStyle(
+                                                        fontSize: 15.5,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: Colors.white)),
+                                                const SizedBox(width: 8),
+                                                Icon(
+                                                    Directionality.of(
+                                                                context) ==
+                                                            TextDirection.rtl
+                                                        ? SigmaIcons.arrowLeft
+                                                        : SigmaIcons.arrowRight,
+                                                    size: 18,
+                                                    color: Colors.white),
+                                              ]),
                                         ),
                                       ),
                                     ),
@@ -827,7 +780,7 @@ class CartScreenState extends State<CartScreen> {
                                                               children: [
                                                                 Expanded(
                                                                     child: Padding(
-                                                                        padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
+                                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
                                                                         child: Column(
                                                                           children: [
                                                                             Row(children: [
@@ -1036,8 +989,7 @@ class CartScreenState extends State<CartScreen> {
                                                   Container(
                                                       padding: const EdgeInsets
                                                           .only(
-                                                          bottom: Dimensions
-                                                              .paddingSizeDefault),
+                                                          bottom: 0),
                                                       // decoration: BoxDecoration(color: Theme.of(context).cardColor),
                                                       child: Column(
                                                         children: [

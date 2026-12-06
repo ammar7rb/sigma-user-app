@@ -143,15 +143,25 @@ class _CheckoutRegistrationFormState extends State<CheckoutRegistrationForm> {
         if (widget.error != null)
           Container(
             margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
                 color: const Color(0xFFFFF6F5),
                 borderRadius: BorderRadius.circular(SigmaCare.radiusControl),
                 border: Border.all(color: const Color(0xFFF1D5D2))),
             child: Semantics(
-                liveRegion: true,
-                child: Text(widget.error!,
-                    style: const TextStyle(color: SigmaCare.danger, fontSize: 13, height: 1.5))),
+              liveRegion: true,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(SigmaIcons.exclamationCircle, size: 18, color: SigmaCare.danger),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(widget.error!,
+                      style: const TextStyle(color: SigmaCare.danger, fontSize: 13, height: 1.55, fontWeight: FontWeight.w600)),
+                ),
+              ]),
+            ),
           ),
         TextFormField(
           controller: _name,
