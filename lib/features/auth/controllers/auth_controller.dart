@@ -293,7 +293,6 @@ class AuthController with ChangeNotifier {
       final ConfigModel config =
           Provider.of<SplashController>(Get.context!, listen: false)
               .configModel!;
-      clearGuestId();
       Map map = apiResponse.response!.data;
 
       String? temporaryToken = '', token = '', email, phone;
@@ -1221,16 +1220,37 @@ class AuthController with ChangeNotifier {
     return (responseModel, tempToken);
   }
 
+  bool get hasVerifiedGuestSession =>
+      isGuestIdExist() &&
+      (int.tryParse(getGuestToken() ?? '') ?? 0) > 0 &&
+      getGuestOrderToken()?.length == 64;
+
+  Future<void>? _guestSessionRequest;
+
   Future<void> getGuestIdUrl() async {
+    if (hasVerifiedGuestSession) return;
+
+    final request = _guestSessionRequest ??= _createGuestSession();
+    try {
+      await request;
+    } finally {
+      if (identical(_guestSessionRequest, request)) _guestSessionRequest = null;
+    }
+  }
+
+  Future<void> _createGuestSession() async {
     ApiResponseModel apiResponse = await authServiceInterface.getGuestId();
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      await authServiceInterface
-          .saveGuestId(apiResponse.response!.data['guest_id'].toString());
-      await authServiceInterface.saveGuestOrderToken(
-          apiResponse.response!.data['guest_token'] as String?);
-      await authServiceInterface
-          .saveGuestCartId(apiResponse.response!.data['guest_id'].toString());
+      final data = apiResponse.response!.data;
+      final id = data is Map ? int.tryParse(data['guest_id'].toString()) : null;
+      final proof = data is Map ? data['guest_token'] : null;
+      if (id == null || id <= 0 || proof is! String || proof.length != 64) return;
+
+      final guestId = id.toString();
+      await authServiceInterface.saveGuestId(guestId);
+      await authServiceInterface.saveGuestCartId(guestId);
+      await authServiceInterface.saveGuestOrderToken(proof);
     } else {
       ApiChecker.checkApi(apiResponse);
     }

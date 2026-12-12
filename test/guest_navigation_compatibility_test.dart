@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('existing-id splash branches route directly and no-id branches await guests', () {
+  test('splash reuses a verified guest session and awaits a new session otherwise', () {
     final source = File('lib/features/splash/screens/splash_screen.dart')
         .readAsStringSync();
     final branches = RegExp(
-      r"\.getGuestToken\(\) !=\s*'1'\) \{\s*"
+      r'\.hasVerifiedGuestSession\) \{\s*'
       r'([\s\S]*?)RouterHelper\.getDashboardRoute\(\s*'
       r'action: RouteAction\.(\w+),\s*\);\s*'
       r'\} else \{\s*await Provider\.of<AuthController>\(\s*'

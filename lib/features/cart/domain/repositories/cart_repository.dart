@@ -138,11 +138,18 @@ class CartRepository extends DataSyncService implements CartRepositoryInterface 
   @override
   Future<ApiResponseModel> mergeGuestCart() async {
     try {
-      final response = await dioClient.post(AppConstants.mergeGuestCart,
-        data: {
-          'cart_guest_id' : Provider.of<AuthController>(Get.context!, listen: false).getGuestCartId(),
-        }
-      );
+      final auth = Provider.of<AuthController>(Get.context!, listen: false);
+      final guestId = auth.getGuestCartId();
+      final guestToken = auth.getGuestOrderToken();
+      final hasGuestCart = auth.hasVerifiedGuestSession &&
+          guestId == auth.getGuestToken();
+      final response = await dioClient.post(AppConstants.mergeGuestCart, data: {
+        if (hasGuestCart) 'cart_guest_id': guestId,
+      });
+      if (hasGuestCart && auth.getGuestCartId() == guestId &&
+          auth.getGuestOrderToken() == guestToken) {
+        await auth.clearGuestId();
+      }
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

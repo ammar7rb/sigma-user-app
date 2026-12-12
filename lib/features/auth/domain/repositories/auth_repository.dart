@@ -188,6 +188,7 @@ class AuthRepository implements AuthRepoInterface{
   Future<bool> clearGuestId() async {
     await sharedPreferences!.remove(AppConstants.guestId);
     await sharedPreferences!.remove(AppConstants.guestOrderToken);
+    await sharedPreferences!.remove(AppConstants.guestCartId);
     return true;
   }
 
@@ -203,9 +204,7 @@ class AuthRepository implements AuthRepoInterface{
   Future<bool> clearSharedData() async {
     await sharedPreferences?.remove(AppConstants.userLoginToken);
     dioClient?.updateHeader('', null);
-    await sharedPreferences?.remove(AppConstants.guestId);
-    await sharedPreferences?.remove(AppConstants.guestOrderToken);
-    return true;
+    return clearGuestId();
   }
 
 

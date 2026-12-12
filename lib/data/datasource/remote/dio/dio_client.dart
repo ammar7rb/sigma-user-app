@@ -39,7 +39,35 @@ class DioClient {
 
       };
     dio!.interceptors.add(loggingInterceptor);
-    dio!.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
+    dio!.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
+      final uri = request.uri;
+      final api = Uri.parse(baseUrl);
+      final endpoint = uri.path.replaceFirst(RegExp(r'/$'), '');
+      final sameOrigin =
+          uri.scheme == api.scheme && uri.host == api.host && uri.port == api.port;
+      final merge = endpoint == AppConstants.mergeGuestCart;
+      final guestEndpoint = endpoint == '/api/v1/cart' ||
+          endpoint.startsWith('/api/v1/cart/') ||
+          endpoint == '/api/v1/customer/address' ||
+          endpoint.startsWith('/api/v1/customer/address/') ||
+          endpoint.startsWith('/api/v1/shipping-method/') ||
+          endpoint == '/api/v1/auth/checkout-register' ||
+          endpoint == '/api/v1/digital-payment' ||
+          endpoint == '/api/v1/customer/order/place' ||
+          endpoint == '/api/v1/customer/order/place-by-offline-payment';
+      final customerToken =
+          sharedPreferences.getString(AppConstants.userLoginToken)?.trim();
+      final signedIn =
+          customerToken != null && customerToken.isNotEmpty && customerToken != 'null';
+      final guestToken = sharedPreferences.getString(AppConstants.guestOrderToken);
+      if (sameOrigin && guestEndpoint && (merge || !signedIn) &&
+          guestToken != null && guestToken.length == 64) {
+        // Native HTTP clients can forward custom headers when following redirects.
+        request.followRedirects = false;
+        request.headers['X-Guest-Token'] = guestToken;
+      }
+      handler.next(request);
+    }, onError: (error, handler) {
       final body = error.response?.data;
       final currentToken = sharedPreferences.getString(AppConstants.userLoginToken);
       if (currentToken != null &&

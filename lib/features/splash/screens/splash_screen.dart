@@ -190,16 +190,8 @@ class SplashScreenState extends State<SplashScreen> {
               selectedIndicatorColor: Theme.of(Get.context!).primaryColor,
             );
           } else {
-            if (Provider.of<AuthController>(
-                      Get.context!,
-                      listen: false,
-                    ).getGuestToken() !=
-                    null &&
-                Provider.of<AuthController>(
-                      Get.context!,
-                      listen: false,
-                    ).getGuestToken() !=
-                    '1') {
+            if (Provider.of<AuthController>(Get.context!, listen: false)
+                    .hasVerifiedGuestSession) {
               // Navigator.of(Get.context!).pushReplacement(
               //   PageRouteBuilder(
               //     pageBuilder: (context, animation, secondaryAnimation) => const DashBoardScreen(),
@@ -342,16 +334,8 @@ class SplashScreenState extends State<SplashScreen> {
                     config?.maintenanceModeData?.selectedMaintenanceSystem
                             ?.customerApp ==
                         1))) {
-          if (Provider.of<AuthController>(
-                    Get.context!,
-                    listen: false,
-                  ).getGuestToken() !=
-                  null &&
-              Provider.of<AuthController>(
-                    Get.context!,
-                    listen: false,
-                  ).getGuestToken() !=
-                  '1') {
+          if (Provider.of<AuthController>(Get.context!, listen: false)
+                    .hasVerifiedGuestSession) {
             RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement,
             );
